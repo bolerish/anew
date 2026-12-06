@@ -5,9 +5,8 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useLanguage } from "~shared/lib/preferences";
 
 import type { FeedGroup } from "../lib/sources";
+import { ALL_VIEW } from "../model/useFeedView";
 import { useFolderLabel } from "./messages";
-
-export const ALL_VIEW = "all";
 
 const styles = stylex.create({
   nav: {

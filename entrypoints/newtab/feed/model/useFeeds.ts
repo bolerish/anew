@@ -39,8 +39,14 @@ export function useFeeds() {
   useEffect(() => {
     copy.current = feedCopy;
   }, [feedCopy]);
+  const feeds = useRef(sources.feeds);
+  useEffect(() => {
+    feeds.current = sources.feeds;
+  }, [sources.feeds]);
 
-  async function refresh(force: boolean) {
+  /** Resolves to how many active feeds could not be reached. Waiting for access is not counted. */
+  async function refresh(force: boolean): Promise<number> {
+    const counted = feeds.current;
     setRefreshing(true);
     try {
       await refreshFeeds(force);
@@ -51,6 +57,8 @@ export function useFeeds() {
     } finally {
       setRefreshing(false);
     }
+    const saved = sanitizeFeedCache(await feedCacheStorage.getValue());
+    return counted.filter((feed) => !feed.disabled && saved[feed.key]?.error === "network").length;
   }
   const signature = sources.feeds.map((feed) => `${feed.key}:${feed.disabled}`).join("\n");
   // Also when the set of sites still waiting for access changes: a grant should load those feeds right away.
