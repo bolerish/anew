@@ -15,7 +15,7 @@ import { weatherMessages } from "~shared/i18n/weather";
 import { usePreferences } from "~shared/lib/preferences";
 
 import { useWeather } from "../model/useWeather";
-import { defaults, weatherSettings, formatTemperature, CACHE_MS } from "../model/weather";
+import { getInitialWeatherSettings, weatherSettings, formatTemperature, CACHE_MS } from "../model/weather";
 const styles = stylex.create({
   separator: {
     height: "1em",
@@ -35,7 +35,7 @@ const styles = stylex.create({
   icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
 });
 export function Weather() {
-  const settings = useStorageValue(weatherSettings, () => defaults);
+  const settings = useStorageValue(weatherSettings, getInitialWeatherSettings);
   const { language } = usePreferences();
   const copy = weatherMessages[language];
   const { data, loading } = useWeather(settings, language);

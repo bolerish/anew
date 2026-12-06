@@ -52,6 +52,17 @@ const cache = validateStorage(
   }),
   cacheSchema,
 );
+let initialSettings: WeatherSettings = defaults;
+let initialWeather: Weather | null = null;
+/** Read the saved settings and the last reading before the page is drawn, so a new tab starts with them. */
+export async function loadInitialWeather() {
+  const [settings, saved] = await Promise.all([weatherSettings.getValue(), cache.getValue()]);
+  initialSettings = settings;
+  initialWeather = saved.weather;
+}
+export const getInitialWeatherSettings = () => initialSettings;
+export const getInitialWeather = () => initialWeather;
+
 export function formatTemperature(celsius: number, unit: "celsius" | "fahrenheit" = "celsius") {
   const isFahrenheit = unit === "fahrenheit";
   const temperature = isFahrenheit ? celsius * FAHRENHEIT_SCALE + FAHRENHEIT_OFFSET : celsius;

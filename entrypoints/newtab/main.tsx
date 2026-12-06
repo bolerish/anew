@@ -14,7 +14,7 @@ import { loadInitialAppearanceSettings } from "./settings/appearance";
 import { loadInitialBookmarkSettings } from "./settings/bookmark/model/settings";
 import { loadInitialDateSettings, loadInitialTimeSettings } from "./settings/format";
 import { loadInitialShortcutSettings } from "./settings/shortcut";
-
+import { loadInitialWeather } from "./weather/model/weather";
 const iconDefaults = { size: "1em", style: { fontSize: "calc(1em / var(--mds-content-scale, 1))" } };
 
 async function main() {
@@ -29,6 +29,7 @@ async function main() {
     loadInitialDateSettings(),
     loadInitialTimeSettings(),
     loadInitialShortcutSettings(),
+    loadInitialWeather(),
   ]);
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
