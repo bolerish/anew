@@ -4,7 +4,7 @@ import { getMessages } from "~shared/i18n";
 
 import { LocationPicker } from "./LocationPicker";
 vi.mock("~shared/lib/preferences", () => ({ useLanguage: () => getMessages("ko") }));
-test("browser roots translate while custom folder names stay intact", async () => {
+test("a selected root reads as All, and the list groups translate while custom folder names stay intact", async () => {
   const { getByRole, findByText } = render(
     <LocationPicker
       selectedLocationId="1"
@@ -16,8 +16,10 @@ test("browser roots translate while custom folder names stay intact", async () =
       ]}
     />,
   );
-  expect(getByRole("combobox").textContent).toContain("북마크바");
+  expect(getByRole("combobox").textContent).toContain("전체");
+  expect(getByRole("combobox").textContent).not.toContain("북마크바");
   fireEvent.click(getByRole("combobox"));
+  expect(await findByText("북마크바")).toBeTruthy();
   expect(await findByText("My folder")).toBeTruthy();
   expect(await findByText("Managed")).toBeTruthy();
 });
