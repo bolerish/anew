@@ -30,9 +30,10 @@ import { inputFocusStyles } from "~shared/styles/input-focus";
 
 import { moveItem as moveBookmarkItem } from "../api/move";
 import { deleteItem as deleteBookmarkItem } from "../api/update";
-import { resolveBookmarkView, deriveBookmarkItemView, deriveItemLabel, type BookmarkItemEntry } from "../lib/item-view";
+import { deriveBookmarkItemView, deriveItemLabel, type BookmarkItemEntry } from "../lib/item-view";
 import { canNormalizeUrl } from "../lib/url";
 import { useBookmarkContext } from "../model/Provider";
+import { useFolderDisplay } from "../model/useFolderDisplay";
 import { useItemDnd } from "../model/useItemDnd";
 import { DragHandle } from "./DragHandle";
 import { DropIndicator } from "./DropIndicator";
@@ -161,31 +162,17 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
   const UI_LANGUAGE = useLanguage();
   const { item, itemIndex } = itemEntry;
   const label = deriveItemLabel(item);
-  const {
-    editor,
-    activeBookmark,
-    isEditMode,
-    folderDisplays,
-    folderViews,
-    defaultView,
-    bookmarkIconMode,
-    folders,
-    isSearchActive,
-    onBookmarksChange,
-  } = useBookmarkContext();
-
-  const display = folderDisplays?.[item.parentId];
-  const iconMode = display?.icon ?? bookmarkIconMode;
-  const displayMode = resolveBookmarkView(iconMode, folderViews[item.parentId] ?? defaultView);
+  const { editor, activeBookmark, isEditMode, folders, isSearchActive, onBookmarksChange } = useBookmarkContext();
+  const { display, view: displayMode, iconMode } = useFolderDisplay(item.parentId);
   let domain = "";
-  if (displayMode === "list" && display?.showUrl) {
+  if (displayMode === "list" && display.showUrl) {
     try {
       domain = new URL(item.url).hostname;
     } catch {
       /* Invalid legacy URLs have no domain. */
     }
   }
-  const hideTitle = displayMode === "icons" && iconMode === "original" && display?.showTitle === false;
+  const hideTitle = displayMode === "icons" && iconMode === "original" && display.showTitle === false;
   const view = deriveBookmarkItemView(item, iconMode);
   const { icon, iconMarker, showBookmarkIcon } = view;
   const titleInputRef = useRef<HTMLInputElement | null>(null);
