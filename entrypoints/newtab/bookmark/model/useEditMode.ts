@@ -1,95 +1,46 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { useLanguage } from "~shared/lib/preferences";
 
 import { saveEditedBookmarkSettings, useBookmarkSettings } from "../../settings/bookmark/model/settings";
 import { useEditSession, beginEditing, saveEditing, cancelEditing } from "./edit-session";
-import { isKeyboardShortcutTarget } from "./useKeyboardNavigation";
+import { useEditShortcuts } from "./useEditShortcuts";
+import { useHasDraft } from "./useHasDraft";
+import { useUnsavedGuard } from "./useUnsavedGuard";
 
+/** The edit session as the page sees it: its state, its keys, and saving or discarding with the toolbar's focus kept. */
 export function useEditMode({
-  open,
+  settingsOpen,
   enabled,
-  setOpen,
   loadBookmarks,
 }: {
-  open: boolean;
+  /** While the settings drawer is open, editing keys do nothing. */
+  settingsOpen: boolean;
   /** False while another page, such as the feed, is showing: editing keys then do nothing. */
   enabled: boolean;
-  setOpen: (open: boolean) => void;
   loadBookmarks: () => Promise<void>;
 }) {
   const UI_LANGUAGE = useLanguage();
   const storedBookmarkSettings = useBookmarkSettings();
   const session = useEditSession();
-  const isEditMode = session.active;
-  const [hasDraft, setHasDraft] = useState(false);
-  useEffect(() => {
-    const update = () => setHasDraft(Boolean(document.querySelector("[data-bookmark-draft]")));
-    const observer = new MutationObserver(update);
-    observer.observe(document.body, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ["data-bookmark-draft"],
-    });
-    update();
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    function preventLoss(e: BeforeUnloadEvent) {
-      if (session.active) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    }
-    window.addEventListener("beforeunload", preventLoss);
-    return () => window.removeEventListener("beforeunload", preventLoss);
-  }, [session.active]);
+  const hasDraft = useHasDraft();
+  useUnsavedGuard(session.active);
   const [editMessage, setEditMessage] = useState("");
-  const saveFromShortcut = useEffectEvent(() => {
-    void finishEditing();
+  useEditShortcuts({
+    settingsOpen,
+    enabled,
+    isEditMode: session.active,
+    onBegin: () => {
+      void beginEditing(storedBookmarkSettings).catch((error) => {
+        console.error("[bookmark] Could not start editing", error);
+        setEditMessage(UI_LANGUAGE.bookmark.saveError);
+      });
+    },
+    onSave: () => void finishEditing(),
+    onCancel: () => {
+      cancelEditing();
+      setEditMessage("");
+    },
   });
-  useEffect(() => {
-    function handleEditShortcut(e: KeyboardEvent) {
-      const isEventHandled = open || e.defaultPrevented || e.isComposing;
-      const isSettingsTrigger = e.target instanceof HTMLElement && Boolean(e.target.closest("[data-settings-trigger]"));
-      const isFolderEditShortcut =
-        e.code === "KeyE" && e.target instanceof HTMLElement && Boolean(e.target.closest("[data-folder-trigger]"));
-      const isInteractiveTarget = isKeyboardShortcutTarget(e.target);
-      if (e.key === "Escape" && !isEventHandled) {
-        if (!document.querySelector("[data-bookmark-draft]")) {
-          if (isEditMode) {
-            cancelEditing();
-            setEditMessage("");
-            e.preventDefault();
-          } else if (
-            (!isInteractiveTarget || isSettingsTrigger) &&
-            !document.querySelector('[role="menu"], [role="listbox"]')
-          ) {
-            e.preventDefault();
-            setOpen(true);
-          }
-        }
-        return;
-      }
-      const hasModifier = e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
-      const isTargetBlocked = isInteractiveTarget && !isFolderEditShortcut;
-      if (isEventHandled || !enabled || e.repeat || hasModifier || isTargetBlocked) return;
-      if (e.key === "Enter" && isEditMode) {
-        e.preventDefault();
-        saveFromShortcut();
-        return;
-      }
-      if (e.code === "KeyE") {
-        e.preventDefault();
-        void beginEditing(storedBookmarkSettings).catch((error) => {
-          console.error("[bookmark] Could not start editing", error);
-          setEditMessage(UI_LANGUAGE.bookmark.saveError);
-        });
-      }
-    }
-    window.addEventListener("keydown", handleEditShortcut);
-    return () => window.removeEventListener("keydown", handleEditShortcut);
-  }, [open, enabled, isEditMode, storedBookmarkSettings, setOpen, UI_LANGUAGE.bookmark.saveError]);
 
   function restoreToolbarFocus() {
     const focused = document.activeElement;

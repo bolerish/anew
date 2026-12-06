@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 
 import type { BookmarkContextValue } from "./Provider";
 
@@ -121,15 +122,4 @@ export function useKeyboardNavigation({
       window.removeEventListener("keydown", handleListKeyDown, true);
     };
   }, [isEditMode, activeBookmark, editor, keyboardItems, setActiveBookmark]);
-}
-
-export function isKeyboardShortcutTarget(target: EventTarget | null, allowButtons = false): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-
-  const protectedControl = target.closest(
-    "input, textarea, select, [contenteditable]:not([contenteditable='false']), [data-bookmark-resize], [role='slider'], [role='separator'], [role='combobox'], [role='tablist'], [role='toolbar'], [role='dialog'], [role='listbox'], [role='menu'], [role='menubar'], [role='switch']",
-  );
-  return Boolean(protectedControl || (!allowButtons && target.closest("a, button, [role='button']")));
 }

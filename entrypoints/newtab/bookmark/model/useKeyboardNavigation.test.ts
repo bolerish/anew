@@ -4,14 +4,6 @@ import { expect, test, vi } from "vitest";
 import type { InlineEditingBookmark } from "./types";
 import { useEditor } from "./useEditor";
 import { useKeyboardNavigation } from "./useKeyboardNavigation";
-import { isKeyboardShortcutTarget } from "./useKeyboardNavigation";
-test.each(["separator", "slider", "combobox", "toolbar", "menu", "dialog"])("protects %s keyboard controls", (role) => {
-  const parent = document.createElement("div");
-  parent.setAttribute("role", role);
-  const button = document.createElement("button");
-  parent.append(button);
-  expect(isKeyboardShortcutTarget(button, true)).toBe(true);
-});
 
 test("arrows skip collapsed items and move across adjacent columns", () => {
   const selected = vi.fn<() => void>();

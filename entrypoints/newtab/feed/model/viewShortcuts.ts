@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
-import { isKeyboardShortcutTarget } from "~newtab/bookmark/model/useKeyboardNavigation";
+import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 
 import type { View } from "./view";
 

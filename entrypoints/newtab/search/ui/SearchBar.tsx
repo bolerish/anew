@@ -3,9 +3,9 @@ import * as stylex from "@stylexjs/stylex";
 import { resolvePageIconUrl } from "~newtab/bookmark/lib/item-view";
 import type { BookmarkItem } from "~newtab/bookmark/model/types";
 import { ItemIcon } from "~newtab/bookmark/ui/ItemIcon";
-import { EngineSelect } from "~newtab/settings/ui/Preferences";
 import { useLanguage } from "~shared/lib/preferences";
 
+import { EngineSelect } from "./EngineSelect";
 import { SearchField } from "./SearchField";
 
 const styles = stylex.create({

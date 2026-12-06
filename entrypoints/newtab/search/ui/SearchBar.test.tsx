@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, test, vi } from "vitest";
 
 import { SearchBar } from "./SearchBar";
-vi.mock("~newtab/settings/ui/Preferences", () => ({ EngineSelect: () => null }));
+vi.mock("./EngineSelect", () => ({ EngineSelect: () => null }));
 test("typing submits web search; Escape clears and blurs; IME Enter does not submit", async () => {
   const search = vi.fn<() => Promise<void>>(async () => {});
   function Search() {
