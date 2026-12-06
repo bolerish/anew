@@ -11,11 +11,11 @@ import { useLanguage, usePreferences } from "~shared/lib/preferences";
 
 import { setFolderDisplay } from "../../settings/bookmark/model/settings";
 import { isItemDragData } from "../lib/dnd";
-import { resolveBookmarkView } from "../lib/item-view";
 import { collapsedFoldersStorage, getInitialCollapsedFolders, setFolderExpanded } from "../model/expansion";
 import { useBookmarkContext } from "../model/Provider";
 import type { BookmarkFolder } from "../model/types";
 import { useAddForm } from "../model/useAddForm";
+import { useFolderDisplay } from "../model/useFolderDisplay";
 import { useFolderDnd } from "../model/useFolderDnd";
 import { useFolderResize } from "../model/useFolderResize";
 import { AddFolder } from "./AddFolder";
@@ -130,19 +130,14 @@ type ItemStartDropZoneProps = {
 export function Folder({ folder, parentId, onMove }: FolderProps) {
   const UI_LANGUAGE = useLanguage();
   const { folderDividers } = usePreferences();
-  const { folderViews, folderDisplays, bookmarkIconMode, defaultView, isSearchActive, isEditMode, onBookmarksChange } =
-    useBookmarkContext();
-  const view = resolveBookmarkView(
-    folderDisplays?.[folder.id]?.icon ?? bookmarkIconMode,
-    folderViews[folder.id] ?? defaultView,
-  );
+  const { isSearchActive, isEditMode, onBookmarksChange } = useBookmarkContext();
+  const { display, view } = useFolderDisplay(folder.id);
   const { drop, sort } = useFolderDnd(folder);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const addForm = useAddForm({
     parentId: folder.id,
     onCreated: onBookmarksChange,
   });
-  const display = folderDisplays?.[folder.id] ?? { icon: bookmarkIconMode, showTitle: true };
   const heightResize = useFolderResize((minHeight) => setFolderDisplay(folder.id, { ...display, minHeight }));
   const collapsedFolders = useStorageValue(collapsedFoldersStorage, getInitialCollapsedFolders);
   const isExpanded = addForm.isAddingBookmark || collapsedFolders?.[folder.id] !== true;

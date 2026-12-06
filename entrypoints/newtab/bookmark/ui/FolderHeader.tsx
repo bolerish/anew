@@ -35,9 +35,9 @@ import { MenuCheckboxItem, MenuRadioItem } from "~shared/ui/menu/CheckItems";
 
 import { setFolderView, setFolderDisplay } from "../../settings/bookmark/model/settings";
 import { deleteFolder as deleteBookmarkFolder } from "../api/update";
-import { resolveBookmarkView } from "../lib/item-view";
 import { useBookmarkContext } from "../model/Provider";
 import { isRootBookmarkFolder, type BookmarkFolder } from "../model/types";
+import { useFolderDisplay } from "../model/useFolderDisplay";
 import { DragHandle } from "./DragHandle";
 import { editorStyles } from "./editor-styles";
 import { SaveError } from "./SaveError";
@@ -139,9 +139,8 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
   const UI_LANGUAGE = useLanguage();
   const toggleRef = useRef<HTMLButtonElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
-  const { editor, folderViews, folderDisplays, bookmarkIconMode, defaultView, isEditMode } = useBookmarkContext();
-  const display = folderDisplays?.[folder.id] ?? { icon: bookmarkIconMode, showTitle: true };
-  const view = resolveBookmarkView(display.icon, folderViews[folder.id] ?? defaultView);
+  const { editor, isEditMode } = useBookmarkContext();
+  const { display, view } = useFolderDisplay(folder.id);
   const canModify = !isRootBookmarkFolder(folder);
   const isEditing = editor.inlineEditingBookmark?.kind === "folder" && editor.inlineEditingBookmark.id === folder.id;
 
