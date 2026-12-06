@@ -1,7 +1,6 @@
 import { useState } from "react";
+import type { BookmarkFolder } from "~newtab/bookmark/model/types";
 import { usePreferences } from "~shared/lib/preferences";
-
-import type { BookmarkFolder } from "~/entrypoints/newtab/bookmark";
 
 import { deriveVisibleBookmarkFolders } from "../lib/filter";
 import { executeSearchQuery } from "../lib/navigation";

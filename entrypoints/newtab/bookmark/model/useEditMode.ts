@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useLanguage } from "~shared/lib/preferences";
 
-import { saveEditedBookmarkSettings, type BookmarkSettings } from "../../settings/bookmark/model/settings";
+import { saveEditedBookmarkSettings, useBookmarkSettings } from "../../settings/bookmark/model/settings";
 import { useEditSession, beginEditing, saveEditing, cancelEditing } from "./edit-session";
 import { isKeyboardShortcutTarget } from "./useKeyboardNavigation";
 
@@ -9,17 +9,16 @@ export function useEditMode({
   open,
   enabled,
   setOpen,
-  settings: storedBookmarkSettings,
   loadBookmarks,
 }: {
   open: boolean;
   /** False while another page, such as the feed, is showing: editing keys then do nothing. */
   enabled: boolean;
   setOpen: (open: boolean) => void;
-  settings: BookmarkSettings;
   loadBookmarks: () => Promise<void>;
 }) {
   const UI_LANGUAGE = useLanguage();
+  const storedBookmarkSettings = useBookmarkSettings();
   const session = useEditSession();
   const isEditMode = session.active;
   const [hasDraft, setHasDraft] = useState(false);

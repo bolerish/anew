@@ -24,8 +24,7 @@ vi.mock("~newtab/date", () => ({ DateTime: () => null }));
 vi.mock("./weather/ui/Weather", () => ({ Weather: () => null }));
 vi.mock("./settings/ui/Setting", () => ({ Setting: () => null }));
 vi.mock("~/entrypoints/newtab/bookmark", () => ({
-  Bookmark: () => null,
-  LocationPicker: () => null,
+  BookmarkPage: () => null,
   useFolders: () => ({
     folders: [],
     locations: [],

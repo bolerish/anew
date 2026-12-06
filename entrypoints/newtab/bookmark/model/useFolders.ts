@@ -3,7 +3,7 @@ import type { BookmarkFolder, BookmarkLocation } from "./types";
 import { useLocation } from "./useLocation";
 import { useTree } from "./useTree";
 
-type FoldersState = {
+export type FoldersState = {
   folders: BookmarkFolder[];
   loadBookmarks: () => Promise<void>;
   locations: BookmarkLocation[];

@@ -1,4 +1,5 @@
 import { clamp } from "es-toolkit";
+import { useEffect } from "react";
 import { z } from "zod";
 import { useStorageValue } from "~shared/hooks/useStorageValue";
 import { notifyError } from "~shared/lib/notify-error";
@@ -94,4 +95,11 @@ export function usePreferences() {
 }
 export function useLanguage() {
   return getMessages(usePreferences().language);
+}
+/** Set the page's `lang` to the chosen language, so screen readers and fonts follow it. */
+export function useLanguageSync() {
+  const { language } = usePreferences();
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 }

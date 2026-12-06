@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bookmarkIconDisplayModeSchema } from "~shared/config/appearance";
+import { useStorageValue } from "~shared/hooks/useStorageValue";
 import { notifyError } from "~shared/lib/notify-error";
 import { updateStoredValue } from "~shared/lib/write-lock";
 
@@ -75,6 +76,10 @@ export async function loadInitialBookmarkSettings() {
 }
 export function getInitialBookmarkSettings() {
   return initialSettings;
+}
+/** The saved bookmark settings, kept current as they change. */
+export function useBookmarkSettings(): BookmarkSettings {
+  return sanitizeBookmarkSettings(useStorageValue(bookmarkSettingsStorage, getInitialBookmarkSettings));
 }
 export function sanitizeBookmarkSettings(value: unknown): BookmarkSettings {
   const input = storedSettingsSchema.parse(value);
