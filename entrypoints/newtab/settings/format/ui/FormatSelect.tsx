@@ -1,7 +1,7 @@
 import { spacingVars } from "@bolerish/tokens/semantic.stylex";
 import { Field, FieldDescription, FieldError } from "@bolerish/ui/field";
 import { Input } from "@bolerish/ui/input";
-import { Select, SelectPopup, SelectList, SelectItem, SelectTrigger, SelectValue } from "@bolerish/ui/select";
+import { Select, SelectPopup, SelectList, SelectTrigger, SelectValue, SelectItem } from "@bolerish/ui/select";
 import * as stylex from "@stylexjs/stylex";
 import { formatDate } from "~newtab/date/lib/format";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
@@ -63,7 +63,7 @@ export function FormatSelect({
         <SelectTrigger aria-label={UI_LANGUAGE.settings.dateFormat} xstyle={styles.fullWidth} disabled={disabled}>
           <SelectValue>{(value) => formatLabels.get(value) ?? value}</SelectValue>
         </SelectTrigger>
-        <SelectPopup align="start" alignItemWithTrigger={false} side="bottom">
+        <SelectPopup>
           <SelectList>
             {DATE_FORMAT_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
