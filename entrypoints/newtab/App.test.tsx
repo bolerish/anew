@@ -4,7 +4,7 @@ import { getMessages } from "~shared/i18n";
 import { preferenceDefaults, preferenceStorage, type Preferences } from "~shared/lib/preferences";
 
 import App from "./App";
-import { cancelEditing, saveEditing, undoEditing } from "./bookmark/model/edit-session";
+import { beginEditing, cancelEditing, saveEditing, undoEditing } from "./bookmark/model/edit-session";
 import { viewStorage } from "./feed";
 import { appearanceStorage } from "./settings/appearance";
 import { shortcutStorage } from "./settings/shortcut";
@@ -61,6 +61,7 @@ beforeEach(() => {
   vi.mocked(saveEditing).mockClear();
   vi.mocked(cancelEditing).mockClear();
   vi.mocked(undoEditing).mockClear();
+  vi.mocked(beginEditing).mockClear();
 });
 
 async function setPreferences(preferences: Partial<Preferences>) {
@@ -219,4 +220,15 @@ test("system motion follows the reduced-motion media query", async () => {
   const root = document.documentElement;
   await waitFor(() => expect(root.dataset.bolerishMotion).toBe("system"));
   expect(root.dataset.motionReduced).toBe("false");
+});
+
+test("on the RSS page Escape still opens the settings, and E does not start editing", async () => {
+  await setPreferences({});
+  await viewStorage.setValue("feeds");
+  render(<App />);
+  await waitFor(() => expect(screen.getByTestId("feed-page")).toBeTruthy());
+  fireEvent.keyDown(document.body, { key: "e", code: "KeyE" });
+  expect(beginEditing).not.toHaveBeenCalled();
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(screen.getByTestId("setting").dataset.open).toBe("true");
 });
