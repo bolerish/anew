@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor, within } from "@testing-library/react";
+import { Toaster, toast } from "@bolerish/ui/toast";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { BookmarkTreeNode } from "~newtab/bookmark/model/types";
 import { preferenceDefaults, preferenceStorage } from "~shared/lib/preferences";
@@ -865,4 +866,79 @@ test("posts are grouped by day, dim once opened, and can be filtered to unread",
   fireEvent.click(getByRole("checkbox", { name: "Select all posts" }));
   fireEvent.click(getByRole("button", { name: "Mark as read" }));
   expect(await findByText("No unread posts.")).toBeTruthy();
+});
+
+test("a refresh says how many RSS could not be loaded", async () => {
+  allowAccess(true);
+  showBookmarks(
+    treeOf(
+      folder("20", "RSS", [
+        mark("21", "Feed A", "https://a.example/rss"),
+        mark("22", "Feed B", "https://b.example/rss"),
+      ]),
+    ),
+  );
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [] });
+  const old = { ...fresh, fetchedAt: 0, items: [] };
+  await feedCacheStorage.setValue({
+    [normalizeFeedUrl("https://a.example/rss")]: old,
+    [normalizeFeedUrl("https://b.example/rss")]: old,
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input) => {
+      if (String(input).startsWith("https://a.example")) throw new TypeError("offline");
+      return new Response(RSS);
+    }),
+  );
+  const { findByRole, findByText } = render(
+    <>
+      <FeedPage />
+      <Toaster />
+    </>,
+  );
+
+  fireEvent.click(await findByRole("button", { name: "Refresh" }));
+  expect(await findByText("Could not load 1 feed", {}, { timeout: 3000 })).toBeTruthy();
+  act(() => toast.close());
+});
+
+test("marking picked posts read can be undone from its notice", async () => {
+  await seedOnePost();
+  const { findByRole, findByText, getByRole } = render(
+    <>
+      <FeedPage />
+      <Toaster />
+    </>,
+  );
+
+  fireEvent.click(await findByRole("checkbox", { name: "Select post: Only post" }));
+  fireEvent.click(getByRole("button", { name: "Mark as read" }));
+  expect(await findByText("Marked 1 post as read")).toBeTruthy();
+  await waitFor(async () =>
+    expect((await findByText("Only post")).closest("article")?.hasAttribute("data-read")).toBe(true),
+  );
+
+  fireEvent.click(getByRole("button", { name: "Undo" }));
+  await waitFor(async () =>
+    expect((await findByText("Only post")).closest("article")?.hasAttribute("data-read")).toBe(false),
+  );
+  act(() => toast.close());
+});
+
+test("picked posts are let go when the folder or the unread filter changes", async () => {
+  await seedOnePost();
+  const { findByRole, getByRole, queryByRole } = render(<FeedPage />);
+
+  fireEvent.click(await findByRole("checkbox", { name: "Select post: Only post" }));
+  expect(getByRole("button", { name: "Mark as read" })).toBeTruthy();
+  fireEvent.click(getByRole("button", { name: "News (1)" }));
+  await waitFor(() => expect(queryByRole("button", { name: "Mark as read" })).toBeNull());
+  expect(getByRole("checkbox", { name: "Select post: Only post" }).getAttribute("aria-checked")).toBe("false");
+
+  fireEvent.click(getByRole("checkbox", { name: "Select post: Only post" }));
+  expect(getByRole("button", { name: "Mark as read" })).toBeTruthy();
+  fireEvent.click(getByRole("button", { name: "Unread" }));
+  await waitFor(() => expect(queryByRole("button", { name: "Mark as read" })).toBeNull());
+  expect(getByRole("checkbox", { name: "Select post: Only post" }).getAttribute("aria-checked")).toBe("false");
 });
