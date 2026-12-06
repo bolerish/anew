@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { createItem } from "~newtab/bookmark/api/create";
 
-import { FeedLoadError, loadFeed } from "../api/load";
-import { hasFeedAccess, requestFeedAccess } from "../api/permission";
+import { FeedLoadError } from "../api/load";
+import { requestFeedAccess } from "../api/permission";
+import { loadResolvedFeed } from "../api/resolve";
 import { toWebUrl } from "../lib/text";
 import { refreshFeeds } from "./refresh";
 
@@ -46,17 +47,11 @@ export function useAddFeed() {
 
   async function addFromUrl(url: string, folderId: string, finish: () => void) {
     try {
-      const loaded = await loadFeed(url);
+      const resolved = await loadResolvedFeed(url);
       // No validators are sent here, so a "not modified" reply cannot happen; treat it as not a feed.
-      if (loaded.type === "unchanged") return setState({ status: "failed", problem: "notAFeed" });
-      if (loaded.type === "feed") return await save(url, loaded.feed.title, folderId, finish);
-      const access = await Promise.all(loaded.urls.map((candidate) => hasFeedAccess([candidate])));
-      const candidate = loaded.urls.find((_, index) => access[index]);
-      if (candidate) {
-        const feed = await loadFeed(candidate);
-        if (feed.type === "feed") return await save(candidate, feed.feed.title, folderId, finish);
-      }
-      setState({ status: "choose", candidates: loaded.urls });
+      if (resolved.type === "unchanged") return setState({ status: "failed", problem: "notAFeed" });
+      if (resolved.type === "feed") return await save(resolved.feedUrl, resolved.feed.title, folderId, finish);
+      setState({ status: "choose", candidates: resolved.urls });
     } catch (error) {
       setState({ status: "failed", problem: problemOf(error) });
       if (!(error instanceof FeedLoadError)) console.error("[feed] Could not add feed", error);
