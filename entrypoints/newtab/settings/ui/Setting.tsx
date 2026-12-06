@@ -338,7 +338,8 @@ function SettingsHome({
   onNavigate: (page: SettingsPage) => void;
   updates: UpdatesNavigation;
 }) {
-  const weatherLabel = weatherMessages[usePreferences().language].title;
+  const { language } = usePreferences();
+  const weatherLabel = weatherMessages[language].title;
   const { settings: labels, search } = useLanguage();
 
   const sections: { title: string; icon: ReactNode; items: [SettingsPage, string][] }[] = [
@@ -377,19 +378,22 @@ function SettingsHome({
             {icon} {title}
           </h2>
           <div {...stylex.props(styles.navigationList)}>
-            {items.map(([page, label]) => (
-              <Button
-                key={page}
-                type="button"
-                variant="ghost"
-                align="space-between"
-                xstyle={styles.navigation}
-                onClick={() => onNavigate(page)}
-              >
-                {label}
-                <CaretRightIcon aria-hidden="true" />
-              </Button>
-            ))}
+            {/* In the order of the alphabet of the language, so an entry is found by its name. */}
+            {items
+              .toSorted(([, a], [, b]) => a.localeCompare(b, language))
+              .map(([page, label]) => (
+                <Button
+                  key={page}
+                  type="button"
+                  variant="ghost"
+                  align="space-between"
+                  xstyle={styles.navigation}
+                  onClick={() => onNavigate(page)}
+                >
+                  {label}
+                  <CaretRightIcon aria-hidden="true" />
+                </Button>
+              ))}
           </div>
         </section>
       ))}

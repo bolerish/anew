@@ -57,7 +57,7 @@ export function Time() {
                 }
               </SelectValue>
             </SelectTrigger>
-            <SelectPopup align="start" alignItemWithTrigger={false} side="bottom">
+            <SelectPopup>
               <SelectList>
                 {formats.map((format) => (
                   <SelectItem key={format.value} value={format.value}>

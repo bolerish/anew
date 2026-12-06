@@ -29,3 +29,21 @@ test("settings detail and update reader restore on browser back/forward", async 
   fireEvent.click(await within(reader).findByRole("button", { name: "Back to settings" }));
   await waitFor(() => expect(queryByRole("heading", { name: "Update history", level: 1 })).toBeNull());
 });
+
+test("the entries of each section are in alphabetical order", async () => {
+  window.history.replaceState(null, "");
+  const { findByRole, getAllByRole } = render(<Setting open onOpenChange={vi.fn<() => void>()} />);
+  await findByRole("button", { name: "Theme" });
+
+  const names = getAllByRole("button").map((button) => button.textContent ?? "");
+  const order = (entries: string[]) => entries.map((name) => names.indexOf(name));
+  for (const section of [
+    ["Font and text size", "Layout", "Theme"],
+    ["Date and time", "Search", "Weather"],
+    ["Animation", "Language"],
+  ]) {
+    const positions = order(section);
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual(positions.toSorted((a, b) => a - b));
+  }
+});

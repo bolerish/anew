@@ -5,7 +5,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
 } from "@bolerish/ui/dropdown-menu";
 import { FieldGroup } from "@bolerish/ui/field";
 import { Field, FieldLabel, FieldDescription } from "@bolerish/ui/field";
@@ -17,11 +16,25 @@ import { ToggleGroup, ToggleGroupItem } from "@bolerish/ui/toggle-group";
 import { CaretDownIcon, GlobeIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
 import { useLanguage, usePreferences, updatePreference, languages, CONTENT_WIDTH } from "~shared/lib/preferences";
+import { MenuRadioItem } from "~shared/ui/menu/CheckItems";
+
 const engineStyles = stylex.create({
   fieldHeading: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: spacingVars.space2 },
   visibility: { justifyContent: "space-between" },
+  // A choice that takes the width of the panel, its options sharing it equally.
+  fill: { width: "100%" },
+  option: { flexGrow: 1, flexBasis: 0 },
   trigger: { width: "100%" },
   label: { display: "inline-flex", alignItems: "center", gap: spacingVars.space2 },
+  // The engine's logo takes the place the design system keeps free at the start of a menu item.
+  menuLogo: {
+    position: "absolute",
+    insetInlineStart: spacingVars.space2,
+    display: "flex",
+    alignItems: "center",
+    width: sizeVars.iconMd,
+    height: sizeVars.iconMd,
+  },
   logo: { width: sizeVars.iconMd, height: sizeVars.iconMd, objectFit: "contain", flexShrink: 0 },
 });
 
@@ -37,7 +50,7 @@ export function LanguageSetting() {
           if (value && Object.hasOwn(languages, value)) void updatePreference("language", value);
         }}
       >
-        <SelectTrigger aria-labelledby="language-label">
+        <SelectTrigger aria-labelledby="language-label" xstyle={engineStyles.fill}>
           <SelectValue>{(value) => languages[value as keyof typeof languages]}</SelectValue>
         </SelectTrigger>
         <SelectPopup>
@@ -128,9 +141,12 @@ export function EngineSelect({ compact = false }: { compact?: boolean }) {
           }}
         >
           {Object.entries(options).map(([value, label]) => (
-            <DropdownMenuRadioItem key={value} value={value}>
+            <MenuRadioItem key={value} value={value}>
+              <span aria-hidden="true" {...stylex.props(engineStyles.menuLogo)}>
+                <EngineLogo engine={value} />
+              </span>
               {label}
-            </DropdownMenuRadioItem>
+            </MenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
@@ -161,6 +177,7 @@ export function EngineSetting() {
             <ToggleGroup
               size="sm"
               variant="soft"
+              xstyle={engineStyles.fill}
               aria-labelledby="engine-display-label"
               value={[engineDisplay]}
               onValueChange={(values) => {
@@ -169,11 +186,18 @@ export function EngineSetting() {
                   void updatePreference("engineDisplay", value);
               }}
             >
-              <ToggleGroupItem value="none">{labels.none}</ToggleGroupItem>
-              <ToggleGroupItem value="logo" aria-label={labels.icons} title={labels.icons}>
+              <ToggleGroupItem value="none" xstyle={engineStyles.option}>
+                {labels.none}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="logo" aria-label={labels.icons} title={labels.icons} xstyle={engineStyles.option}>
                 <EngineLogo engine={engine} />
               </ToggleGroupItem>
-              <ToggleGroupItem value="letter" aria-label={labels.initialLetter} title={labels.initialLetter}>
+              <ToggleGroupItem
+                value="letter"
+                aria-label={labels.initialLetter}
+                title={labels.initialLetter}
+                xstyle={engineStyles.option}
+              >
                 {engine[0].toUpperCase()}
               </ToggleGroupItem>
             </ToggleGroup>
@@ -204,23 +228,36 @@ export function MotionSetting() {
   return (
     <Field>
       <FieldLabel id="motion-label">{labels.motion}</FieldLabel>
+      <FieldDescription id="motion-description">{labels.motionDescription}</FieldDescription>
       <ToggleGroup
         variant="soft"
         size="sm"
+        xstyle={engineStyles.fill}
         aria-labelledby="motion-label"
+        aria-describedby="motion-description"
         value={[motion]}
         onValueChange={(values) => {
           const value = values[0];
           if (value === "system" || value === "on" || value === "off") void updatePreference("motion", value);
         }}
       >
-        <ToggleGroupItem value="system" aria-label={labels.motionSystem} title={labels.motionSystem}>
+        <ToggleGroupItem
+          value="system"
+          aria-label={labels.motionSystem}
+          title={labels.motionSystem}
+          xstyle={engineStyles.option}
+        >
           {labels.motionSystem}
         </ToggleGroupItem>
-        <ToggleGroupItem value="on" aria-label={labels.motionOn} title={labels.motionOn}>
+        <ToggleGroupItem value="on" aria-label={labels.motionOn} title={labels.motionOn} xstyle={engineStyles.option}>
           {labels.motionOn}
         </ToggleGroupItem>
-        <ToggleGroupItem value="off" aria-label={labels.motionOff} title={labels.motionOff}>
+        <ToggleGroupItem
+          value="off"
+          aria-label={labels.motionOff}
+          title={labels.motionOff}
+          xstyle={engineStyles.option}
+        >
           {labels.motionOff}
         </ToggleGroupItem>
       </ToggleGroup>

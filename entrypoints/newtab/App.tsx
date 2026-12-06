@@ -8,7 +8,6 @@ import {
   radiusVars,
   layerVars,
 } from "@bolerish/tokens/semantic.stylex";
-import { Badge } from "@bolerish/ui/badge";
 import { Banner, BannerDescription } from "@bolerish/ui/banner";
 import { Button } from "@bolerish/ui/button";
 import { Kbd, KbdGroup } from "@bolerish/ui/kbd";
@@ -307,7 +306,6 @@ export default function App() {
               inert={!isEditMode}
               {...stylex.props(styles.editMenubar, isEditMode && styles.editMenubarOpen)}
             >
-              <Badge variant="primary">{UI_LANGUAGE.bookmark.editMode}</Badge>
               <output {...stylex.props(styles.editMessage)}>
                 {hasChangesToSave || hasDraft ? UI_LANGUAGE.bookmark.unsavedChanges : UI_LANGUAGE.bookmark.noChanges}
               </output>

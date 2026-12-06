@@ -9,10 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuGroup,
-  DropdownMenuCheckboxItem,
   DropdownMenuSeparator,
   DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
 } from "@bolerish/ui/dropdown-menu";
 import { Input } from "@bolerish/ui/input";
 import {
@@ -28,11 +26,12 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useRef, type ComponentProps, type Ref, type SubmitEvent, type MouseEvent } from "react";
+import { useEffect, useRef, type Ref, type SubmitEvent, type MouseEvent } from "react";
 import { stopInteraction } from "~shared/lib/event";
 import { notifyError } from "~shared/lib/notify-error";
 import { useLanguage } from "~shared/lib/preferences";
 import { inputFocusStyles } from "~shared/styles/input-focus";
+import { MenuCheckboxItem, MenuRadioItem } from "~shared/ui/menu/CheckItems";
 
 import { setFolderView, setFolderDisplay } from "../../settings/bookmark/model/settings";
 import { deleteFolder as deleteBookmarkFolder } from "../api/update";
@@ -53,13 +52,6 @@ const styles = stylex.create({
     width: sizeVars.iconMd,
     height: sizeVars.iconMd,
   },
-  menuCheck: {
-    marginInlineStart: "auto",
-    flexShrink: 0,
-    width: sizeVars.iconMd,
-    height: sizeVars.iconMd,
-  },
-  menuCheckHidden: { visibility: "hidden" },
   actions: {
     alignSelf: "center",
     display: "flex",
@@ -297,14 +289,14 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
                   }}
                 >
                   <DropdownMenuLabel>{UI_LANGUAGE.settings.viewOptions}</DropdownMenuLabel>
-                  <FolderMenuRadioItem value="list">
+                  <MenuRadioItem value="list">
                     <ListIcon aria-hidden="true" {...stylex.props(styles.menuPreview)} />
                     {UI_LANGUAGE.settings.listView}
-                  </FolderMenuRadioItem>
-                  <FolderMenuRadioItem value="icons" disabled={display.icon !== "original"}>
+                  </MenuRadioItem>
+                  <MenuRadioItem value="icons" disabled={display.icon !== "original"}>
                     <SquaresFourIcon aria-hidden="true" {...stylex.props(styles.menuPreview)} />
                     {UI_LANGUAGE.settings.iconView}
-                  </FolderMenuRadioItem>
+                  </MenuRadioItem>
                 </DropdownMenuRadioGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuRadioGroup
@@ -323,7 +315,7 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
                       ["none", UI_LANGUAGE.settings.none, null],
                     ] as const
                   ).map(([value, label, Icon]) => (
-                    <FolderMenuRadioItem key={value} value={value}>
+                    <MenuRadioItem key={value} value={value}>
                       {Icon ? (
                         <Icon
                           aria-hidden="true"
@@ -332,7 +324,7 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
                         />
                       ) : null}
                       {label}
-                    </FolderMenuRadioItem>
+                    </MenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
                 {view === "icons" ? (
@@ -340,12 +332,12 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
                     <DropdownMenuSeparator />
                     <DropdownMenuGroup>
                       <DropdownMenuLabel>{UI_LANGUAGE.settings.displayOptions}</DropdownMenuLabel>
-                      <FolderMenuCheckboxItem
+                      <MenuCheckboxItem
                         checked={display.showTitle}
                         onCheckedChange={(showTitle) => void setFolderDisplay(folder.id, { ...display, showTitle })}
                       >
                         {UI_LANGUAGE.settings.showTitle}
-                      </FolderMenuCheckboxItem>
+                      </MenuCheckboxItem>
                     </DropdownMenuGroup>
                   </>
                 ) : null}
@@ -354,12 +346,12 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
                     <DropdownMenuSeparator />
                     <DropdownMenuGroup>
                       <DropdownMenuLabel>{UI_LANGUAGE.settings.displayOptions}</DropdownMenuLabel>
-                      <FolderMenuCheckboxItem
+                      <MenuCheckboxItem
                         checked={display.showUrl ?? false}
                         onCheckedChange={(showUrl) => void setFolderDisplay(folder.id, { ...display, showUrl })}
                       >
                         {UI_LANGUAGE.settings.showUrl}
-                      </FolderMenuCheckboxItem>
+                      </MenuCheckboxItem>
                     </DropdownMenuGroup>
                   </>
                 ) : null}
@@ -378,38 +370,5 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
         </>
       )}
     </header>
-  );
-}
-
-// Replace the DS's fixed left indicator through its public render API,
-// retaining its styles, interaction handlers, ref and accessibility attributes.
-function FolderMenuRadioItem({ children, ...props }: Omit<ComponentProps<typeof DropdownMenuRadioItem>, "render">) {
-  return (
-    <DropdownMenuRadioItem
-      {...props}
-      render={(itemProps, { checked }) => (
-        <div {...itemProps}>
-          {children}
-          <CheckIcon aria-hidden="true" {...stylex.props(styles.menuCheck, !checked && styles.menuCheckHidden)} />
-        </div>
-      )}
-    />
-  );
-}
-
-function FolderMenuCheckboxItem({
-  children,
-  ...props
-}: Omit<ComponentProps<typeof DropdownMenuCheckboxItem>, "render">) {
-  return (
-    <DropdownMenuCheckboxItem
-      {...props}
-      render={(itemProps, { checked }) => (
-        <div {...itemProps}>
-          {children}
-          <CheckIcon aria-hidden="true" {...stylex.props(styles.menuCheck, !checked && styles.menuCheckHidden)} />
-        </div>
-      )}
-    />
   );
 }
