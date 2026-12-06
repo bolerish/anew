@@ -1,51 +1,25 @@
 import { colorVars, spacingVars, sizeVars, radiusVars, motionVars, typo } from "@bolerish/tokens/semantic.stylex";
-import { Button } from "@bolerish/ui/button";
-import { ButtonGroup } from "@bolerish/ui/button-group";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@bolerish/ui/dropdown-menu";
-import { Field, FieldError } from "@bolerish/ui/field";
-import { Input } from "@bolerish/ui/input";
-import { InputGroup } from "@bolerish/ui/input-group";
 import { Item as BookmarkRow, ItemContent, ItemActions } from "@bolerish/ui/item";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@bolerish/ui/tooltip";
-import {
-  DotsThreeVerticalIcon,
-  DotsThreeIcon,
-  CheckIcon,
-  PencilSimpleIcon,
-  TrashSimpleIcon,
-  XIcon,
-} from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useId, useRef, type SubmitEvent, type MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { stopInteraction } from "~shared/lib/event";
-import { notifyError } from "~shared/lib/notify-error";
 import { useLanguage } from "~shared/lib/preferences";
-import { inputFocusStyles } from "~shared/styles/input-focus";
 
-import { moveItem as moveBookmarkItem } from "../api/move";
-import { deleteItem as deleteBookmarkItem } from "../api/update";
 import { deriveBookmarkItemView, deriveItemLabel, type BookmarkItemEntry } from "../lib/item-view";
-import { canNormalizeUrl } from "../lib/url";
 import { useBookmarkContext } from "../model/Provider";
 import { useFolderDisplay } from "../model/useFolderDisplay";
+import { useItemActions } from "../model/useItemActions";
 import { useItemDnd } from "../model/useItemDnd";
 import { DragHandle } from "./DragHandle";
 import { DropIndicator } from "./DropIndicator";
-import { editorStyles } from "./editor-styles";
+import { ItemEditor } from "./ItemEditor";
 import { ItemIcon } from "./ItemIcon";
+import { ItemMenu } from "./ItemMenu";
 import { rowStyles } from "./row-styles";
-import { SaveError } from "./SaveError";
 import { tileStyles } from "./tile-styles";
 
 const styles = stylex.create({
-  menuIcon: { width: sizeVars.iconLg, height: sizeVars.iconLg },
-  icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
   tile: { marginBlock: 0, marginInlineStart: 0, marginInlineEnd: 0, minWidth: 0 },
   floatingActions: {
     flexDirection: "column",
@@ -70,7 +44,6 @@ const styles = stylex.create({
     justifyContent: "flex-end",
     gap: spacingVars.space1,
   },
-  input: { minWidth: 0, width: "100%", flexGrow: 1 },
 
   actionVisibility: {
     opacity: { default: "var(--bookmark-actions-opacity, 0)", ":focus-within": 1 },
@@ -134,20 +107,6 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     ":focus-visible": { outlineStyle: "solid", outlineColor: colorVars.strokeFocus, outlineWidth: sizeVars.focusRing },
   },
-  form: {
-    width: "100%",
-    display: "grid",
-    gridTemplateColumns: "minmax(0,1fr) auto",
-    gap: spacingVars.space2,
-    alignItems: "start",
-    paddingInline: spacingVars.space2,
-  },
-  tileForm: { padding: 0, gridTemplateColumns: "minmax(0,1fr)", textAlign: "center" },
-  tileMarkerForm: { gridTemplateColumns: "auto minmax(0,1fr)", textAlign: "start" },
-  tileEditIcon: { justifyContent: "center" },
-  tileEditActions: { gridColumn: "1 / -1", justifySelf: "center" },
-  formWithIcon: { gridTemplateColumns: "auto minmax(0,1fr) auto" },
-  editIcon: { display: "flex", alignItems: "center", minHeight: sizeVars.controlMd },
 });
 
 type ItemProps = {
@@ -162,7 +121,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
   const UI_LANGUAGE = useLanguage();
   const { item, itemIndex } = itemEntry;
   const label = deriveItemLabel(item);
-  const { editor, activeBookmark, isEditMode, folders, isSearchActive, onBookmarksChange } = useBookmarkContext();
+  const { editor, activeBookmark, isEditMode } = useBookmarkContext();
   const { display, view: displayMode, iconMode } = useFolderDisplay(item.parentId);
   let domain = "";
   if (displayMode === "list" && display.showUrl) {
@@ -175,20 +134,12 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
   const hideTitle = displayMode === "icons" && iconMode === "original" && display.showTitle === false;
   const view = deriveBookmarkItemView(item, iconMode);
   const { icon, iconMarker, showBookmarkIcon } = view;
-  const titleInputRef = useRef<HTMLInputElement | null>(null);
-  const urlErrorId = useId();
   const isActive = activeBookmark?.kind === "item" && activeBookmark.id === item.id;
   const isEditing = editor.inlineEditingBookmark?.kind === "item" && editor.inlineEditingBookmark.id === item.id;
-  const isUrlValid = !isEditing || canNormalizeUrl(editor.inlineUrl);
 
   function openEditor(event: MouseEvent<HTMLElement>) {
     stopInteraction(event);
     editor.openInlineItemEditor(item);
-  }
-
-  async function handleSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    await editor.updateCurrentInlineEditor();
   }
 
   const { handleRef, isDragSource, isSelfDrop, setItemElement } = useItemDnd({
@@ -200,38 +151,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
     onDropIndexChange,
   });
 
-  function deleteItem() {
-    void deleteBookmarkItem(item).catch(notifyError);
-  }
-
-  async function moveItem(direction: "down" | "up") {
-    if (isSearchActive || item.bookmarkIndex === undefined) {
-      return;
-    }
-
-    const parentFolder = folders.find((folder) => folder.id === item.parentId);
-    const nextItem = parentFolder?.items[itemIndex + (direction === "up" ? -1 : 1)];
-
-    if (!nextItem) {
-      return;
-    }
-
-    const targetIndex = direction === "up" ? item.bookmarkIndex - 1 : item.bookmarkIndex + 2;
-
-    try {
-      await moveBookmarkItem(item, { index: targetIndex, parentId: item.parentId });
-      await onBookmarksChange();
-    } catch (error) {
-      console.error("[newtab:bookmark] failed to move bookmark item", error);
-    }
-  }
-
-  useEffect(() => {
-    if (!isEditing) return;
-
-    titleInputRef.current?.focus();
-    titleInputRef.current?.select();
-  }, [isEditing]);
+  const { deleteItem, moveItem } = useItemActions(itemEntry);
 
   return (
     <div
@@ -321,128 +241,11 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
             <ItemActions
               xstyle={[styles.actions, styles.actionVisibility, displayMode === "icons" && styles.floatingActions]}
             >
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      style={{ height: sizeVars.controlXs, width: sizeVars.controlXs }}
-                      aria-label={`${label} ${UI_LANGUAGE.settings.actions}`}
-                    >
-                      {displayMode === "icons" ? (
-                        <DotsThreeVerticalIcon weight="bold" aria-hidden="true" {...stylex.props(styles.menuIcon)} />
-                      ) : (
-                        <DotsThreeIcon weight="bold" aria-hidden="true" {...stylex.props(styles.menuIcon)} />
-                      )}
-                    </Button>
-                  }
-                />
-                <DropdownMenuContent>
-                  <DropdownMenuItem onClick={openEditor}>
-                    <PencilSimpleIcon aria-hidden="true" />
-                    {UI_LANGUAGE.bookmark.edit}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={deleteItem}>
-                    <TrashSimpleIcon aria-hidden="true" />
-                    {UI_LANGUAGE.bookmark.remove}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <ItemMenu label={label} displayMode={displayMode} onEdit={openEditor} onDelete={deleteItem} />
             </ItemActions>
           </BookmarkRow>
         ) : null}
-        {isEditing ? (
-          <InputGroup
-            className={stylex.props(inputFocusStyles.underline).className}
-            invalid={!isUrlValid}
-            xstyle={[editorStyles.group, editorStyles.inputGroup, !isUrlValid && editorStyles.invalid]}
-          >
-            <form
-              {...stylex.props(
-                styles.form,
-                showBookmarkIcon && styles.formWithIcon,
-                displayMode === "icons" && styles.tileForm,
-                displayMode === "icons" && iconMarker && styles.tileMarkerForm,
-              )}
-              data-inline-bookmark-editor=""
-              data-bookmark-draft=""
-              onSubmit={handleSubmit}
-            >
-              {showBookmarkIcon ? (
-                <div
-                  {...stylex.props(styles.editIcon, displayMode === "icons" && styles.tileEditIcon)}
-                  data-bookmark-edit-icon=""
-                >
-                  <ItemIcon
-                    icon={icon}
-                    label={label}
-                    marker={iconMarker}
-                    size={displayMode === "icons" ? "grid" : "default"}
-                  />
-                </div>
-              ) : null}
-              <div {...stylex.props(editorStyles.fields)}>
-                <Input
-                  variant="inline"
-                  aria-label={UI_LANGUAGE.bookmark.title}
-                  xstyle={styles.input}
-                  ref={titleInputRef}
-                  value={editor.inlineTitle}
-                  onChange={(e) => editor.setInlineTitle(e.target.value)}
-                />
-                <Field invalid={!isUrlValid}>
-                  <Input
-                    variant="inline"
-                    aria-label={UI_LANGUAGE.bookmark.url}
-                    aria-describedby={isUrlValid ? undefined : urlErrorId}
-                    aria-invalid={!isUrlValid}
-                    xstyle={styles.input}
-                    title={isUrlValid ? undefined : UI_LANGUAGE.bookmark.invalidUrl}
-                    value={editor.inlineUrl}
-                    onChange={(e) => editor.setInlineUrl(e.target.value)}
-                  />
-                  {!isUrlValid ? (
-                    <FieldError match={true} id={urlErrorId} role="alert">
-                      {UI_LANGUAGE.bookmark.invalidUrl}
-                    </FieldError>
-                  ) : null}
-                </Field>
-              </div>
-              <ButtonGroup xstyle={[editorStyles.actions, displayMode === "icons" && styles.tileEditActions]}>
-                <Button
-                  aria-label={UI_LANGUAGE.bookmark.save}
-                  disabled={!isUrlValid}
-                  size="icon"
-                  style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                  title={UI_LANGUAGE.bookmark.save}
-                  variant="ghost"
-                  onMouseDown={stopInteraction}
-                  onClick={(e) => {
-                    stopInteraction(e);
-                    void editor.updateCurrentInlineEditor();
-                  }}
-                >
-                  <CheckIcon {...stylex.props(styles.icon)} />
-                </Button>
-                <Button
-                  aria-label={UI_LANGUAGE.bookmark.cancel}
-                  size="icon"
-                  style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                  title={UI_LANGUAGE.bookmark.cancel}
-                  variant="ghost"
-                  type="button"
-                  onMouseDown={stopInteraction}
-                  onClick={editor.cancelInlineEditor}
-                >
-                  <XIcon {...stylex.props(styles.icon)} />
-                </Button>
-              </ButtonGroup>
-              {editor.hasSaveError ? <SaveError /> : null}
-            </form>
-          </InputGroup>
-        ) : null}
+        {isEditing ? <ItemEditor view={view} displayMode={displayMode} /> : null}
       </div>
     </div>
   );
