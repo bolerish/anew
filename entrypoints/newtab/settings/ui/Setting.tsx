@@ -37,7 +37,14 @@ import { FontField } from "../appearance/ui/FontField";
 import { ThemeSelect } from "../appearance/ui/ThemeSelect";
 import { Date, Time } from "../format";
 import { Shortcut } from "../shortcut";
-import { LanguageSetting, EngineSetting, MotionSetting, WidthSetting, FolderDividersSetting } from "./Preferences";
+import {
+  LanguageSetting,
+  EngineSetting,
+  MotionSetting,
+  RssSetting,
+  WidthSetting,
+  FolderDividersSetting,
+} from "./Preferences";
 
 const UpdatesPage = lazy(() =>
   import("~newtab/changelog/ui/UpdatesPage").then((module) => ({ default: module.UpdatesPage })),
@@ -156,7 +163,7 @@ const styles = stylex.create({
   home: { display: "grid", gap: spacingVars.space6 },
 });
 
-type SettingsPage = "theme" | "text" | "layout" | "dateTime" | "search" | "language" | "motion" | "weather";
+type SettingsPage = "theme" | "text" | "layout" | "dateTime" | "search" | "rss" | "language" | "motion" | "weather";
 
 type SettingProps = {
   xstyle?: ButtonProps["xstyle"];
@@ -253,6 +260,7 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
     weather: weatherMessages[usePreferences().language].title,
     dateTime: labels.dateTime,
     search: UI_LANGUAGE.search.label,
+    rss: UI_LANGUAGE.feed.feeds,
   };
 
   return (
@@ -326,6 +334,7 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
         motion={() => <MotionSetting />}
         weather={() => <WeatherSettings />}
         search={() => <EngineSetting />}
+        rss={() => <RssSetting />}
       />
     </div>
   );
@@ -340,7 +349,7 @@ function SettingsHome({
 }) {
   const { language } = usePreferences();
   const weatherLabel = weatherMessages[language].title;
-  const { settings: labels, search } = useLanguage();
+  const { settings: labels, search, feed } = useLanguage();
 
   const sections: { title: string; icon: ReactNode; items: [SettingsPage, string][] }[] = [
     {
@@ -359,6 +368,7 @@ function SettingsHome({
         ["dateTime", labels.dateTime],
         ["weather", weatherLabel],
         ["search", search.label],
+        ["rss", feed.feeds],
       ],
     },
     {
