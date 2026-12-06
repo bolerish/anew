@@ -32,7 +32,8 @@ html[data-motion-reduced="true"] *::after {
   scroll-margin-block: 2rem 5rem;
 }
 /* The editor's shared bottom border carries focus for its nested inputs. */
-[data-bookmark-draft] input:focus-visible {
+[data-bookmark-draft] input:focus-visible,
+[data-feed-draft] input:focus-visible {
   outline-style: none;
 }
 @media (forced-colors: active) {

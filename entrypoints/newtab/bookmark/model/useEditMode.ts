@@ -7,11 +7,14 @@ import { isKeyboardShortcutTarget } from "./useKeyboardNavigation";
 
 export function useEditMode({
   open,
+  enabled,
   setOpen,
   settings: storedBookmarkSettings,
   loadBookmarks,
 }: {
   open: boolean;
+  /** False while another page, such as the feed, is showing: editing keys then do nothing. */
+  enabled: boolean;
   setOpen: (open: boolean) => void;
   settings: BookmarkSettings;
   loadBookmarks: () => Promise<void>;
@@ -71,7 +74,7 @@ export function useEditMode({
       }
       const hasModifier = e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
       const isTargetBlocked = isInteractiveTarget && !isFolderEditShortcut;
-      if (isEventHandled || e.repeat || hasModifier || isTargetBlocked) return;
+      if (isEventHandled || !enabled || e.repeat || hasModifier || isTargetBlocked) return;
       if (e.key === "Enter" && isEditMode) {
         e.preventDefault();
         saveFromShortcut();
@@ -87,7 +90,7 @@ export function useEditMode({
     }
     window.addEventListener("keydown", handleEditShortcut);
     return () => window.removeEventListener("keydown", handleEditShortcut);
-  }, [open, isEditMode, storedBookmarkSettings, setOpen, UI_LANGUAGE.bookmark.saveError]);
+  }, [open, enabled, isEditMode, storedBookmarkSettings, setOpen, UI_LANGUAGE.bookmark.saveError]);
 
   function restoreToolbarFocus() {
     const focused = document.activeElement;
