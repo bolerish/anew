@@ -22,11 +22,10 @@ import {
   WrenchIcon,
 } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { lazy, Suspense, useEffect, type Dispatch, type SetStateAction, type ReactNode } from "react";
+import { lazy, Suspense, type Dispatch, type SetStateAction, type ReactNode } from "react";
 import { weatherMessages } from "~shared/i18n/weather";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
 import { Stack } from "~shared/ui/stack/Stack";
-import { useStack } from "~shared/ui/stack/useStack";
 
 import { version } from "../../../../package.json";
 import { useUpdateAnnouncement } from "../../changelog/model/useUpdateAnnouncement";
@@ -36,6 +35,7 @@ import { CornerRadiusField } from "../appearance/ui/CornerRadius";
 import { FontField } from "../appearance/ui/FontField";
 import { ThemeSelect } from "../appearance/ui/ThemeSelect";
 import { Date, Time } from "../format";
+import { useSettingsNavigation, type SettingsPage } from "../model/useSettingsNavigation";
 import { Shortcut } from "../shortcut";
 import {
   LanguageSetting,
@@ -147,8 +147,6 @@ const styles = stylex.create({
   home: { display: "grid", gap: spacingVars.space6 },
 });
 
-type SettingsPage = "theme" | "text" | "layout" | "dateTime" | "search" | "rss" | "language" | "motion" | "weather";
-
 type SettingProps = {
   xstyle?: ButtonProps["xstyle"];
   open: boolean;
@@ -217,22 +215,7 @@ type UpdatesNavigation = ReturnType<typeof useUpdatesPage>;
 
 function Screens({ updates }: { updates: UpdatesNavigation }) {
   const UI_LANGUAGE = useLanguage();
-  const stack = useStack<Record<"home" | SettingsPage, Record<string, never>>>({
-    id: "settings-stack",
-    initial: { step: "home", context: {} },
-  });
-  useEffect(() => {
-    function restoreSettings() {
-      const index = window.history.state?.minSettingsIndex ?? 0;
-      if (Number.isInteger(index) && index !== stack.index) void stack.history.go(index - stack.index);
-    }
-    window.addEventListener("popstate", restoreSettings);
-    return () => window.removeEventListener("popstate", restoreSettings);
-  }, [stack.index, stack.history]);
-  function navigateSettings(page: SettingsPage) {
-    window.history.pushState({ ...window.history.state, minSettingsIndex: stack.index + 1 }, "");
-    void stack.history.push(page, {});
-  }
+  const { stack, navigate } = useSettingsNavigation();
   const labels = UI_LANGUAGE.settings;
   const titles = {
     home: labels.settings,
@@ -297,7 +280,7 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
 
       <Separator />
       <stack.Render
-        home={() => <SettingsHome onNavigate={navigateSettings} updates={updates} />}
+        home={() => <SettingsHome onNavigate={navigate} updates={updates} />}
         dateTime={() => (
           <div {...stylex.props(styles.home)}>
             <Date />
