@@ -1,5 +1,4 @@
-import { colorVars, sizeVars, spacingVars, typo, layerVars } from "@bolerish/tokens/semantic.stylex";
-import { Badge } from "@bolerish/ui/badge";
+import { colorVars, sizeVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -8,26 +7,16 @@ import {
   BreadcrumbSeparator,
 } from "@bolerish/ui/breadcrumb";
 import { Button, type ButtonProps } from "@bolerish/ui/button";
-import { Dialog, DialogTitle } from "@bolerish/ui/dialog";
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger, DrawerClose } from "@bolerish/ui/drawer";
-import { Dialog as DialogPrimitive } from "@bolerish/ui/primitives";
 import { Separator } from "@bolerish/ui/separator";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@bolerish/ui/tooltip";
-import {
-  CaretRightIcon,
-  GearSixIcon,
-  XIcon,
-  PaintBrushIcon,
-  SlidersHorizontalIcon,
-  WrenchIcon,
-} from "@phosphor-icons/react";
+import { GearSixIcon, XIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { lazy, Suspense, type Dispatch, type SetStateAction, type ReactNode } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { weatherMessages } from "~shared/i18n/weather";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
 import { Stack } from "~shared/ui/stack/Stack";
 
-import { version } from "../../../../package.json";
 import { useUpdateAnnouncement } from "../../changelog/model/useUpdateAnnouncement";
 import { useUpdatesPage } from "../../changelog/model/useUpdatesPage";
 import { WeatherSettings } from "../../weather/ui/WeatherSettings";
@@ -35,7 +24,7 @@ import { CornerRadiusField } from "../appearance/ui/CornerRadius";
 import { FontField } from "../appearance/ui/FontField";
 import { ThemeSelect } from "../appearance/ui/ThemeSelect";
 import { Date, Time } from "../format";
-import { useSettingsNavigation, type SettingsPage } from "../model/useSettingsNavigation";
+import { useSettingsNavigation } from "../model/useSettingsNavigation";
 import { Shortcut } from "../shortcut";
 import {
   LanguageSetting,
@@ -45,33 +34,11 @@ import {
   WidthSetting,
   FolderDividersSetting,
 } from "./Preferences";
+import { SettingsHome } from "./SettingsHome";
+import { settingsStyles } from "./styles";
+import { UpdatesDialog } from "./UpdatesDialog";
 
-const UpdatesPage = lazy(() =>
-  import("~newtab/changelog/ui/UpdatesPage").then((module) => ({ default: module.UpdatesPage })),
-);
 const styles = stylex.create({
-  reader: {
-    display: "flex",
-    flexDirection: "column",
-    overflow: "auto",
-    outline: "none",
-    zIndex: layerVars.modal,
-    position: "fixed",
-    inset: 0,
-    width: "100vw",
-    height: "100dvh",
-    maxWidth: "none",
-    maxHeight: "none",
-    borderWidth: 0,
-    borderRadius: 0,
-    backgroundColor: colorVars.bgSurface,
-    padding: 0,
-    gap: 0,
-    justifyContent: "flex-start",
-    transitionProperty: "none",
-    ":is([data-starting-style], [data-ending-style])": { opacity: 1, transform: "none" },
-  },
-
   heading: {
     color: colorVars.fgPrimary,
     fontWeight: typo.fontWeightSemibold,
@@ -87,14 +54,6 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderColor: "transparent",
     lineHeight: typo.lineHeightTight,
-  },
-  hiddenTitle: {
-    position: "absolute",
-    width: 1,
-    height: 1,
-    overflow: "hidden",
-    clipPath: "inset(50%)",
-    whiteSpace: "nowrap",
   },
   ancestor: { color: colorVars.fgSecondary, fontWeight: typo.fontWeightRegular },
   screen: {
@@ -124,27 +83,6 @@ const styles = stylex.create({
   },
   close: { gridColumn: 2 },
   breadcrumbBack: { marginInlineStart: `calc(${spacingVars.space3} * -1)` },
-  linkLabel: { display: "inline-flex", alignItems: "center", gap: spacingVars.space2 },
-
-  navigation: { marginInline: `calc(${spacingVars.space4} * -1)` },
-  navigationList: {
-    display: "grid",
-    gap: 0,
-    paddingBlock: spacingVars.space1,
-    marginInlineStart: `calc(${sizeVars.iconMd} + ${spacingVars.space2})`,
-  },
-  sectionIcon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
-  sectionHeading: {
-    display: "flex",
-    alignItems: "center",
-    gap: spacingVars.space2,
-    color: colorVars.fgSecondary,
-    fontWeight: typo.fontWeightSemibold,
-    fontFamily: typo.fontFamilyHeading,
-    fontSize: `calc(${typo.fontSizeSm} / var(--mds-content-scale, 1) * var(--mds-heading-scale, 1))`,
-    marginBottom: spacingVars.space2,
-  },
-  home: { display: "grid", gap: spacingVars.space6 },
 });
 
 type SettingProps = {
@@ -186,35 +124,18 @@ export function Setting({ open, onOpenChange, xstyle }: SettingProps) {
         </TooltipProvider>
         <DrawerContent xstyle={styles.content}>
           <Stack>
-            <Screens updates={updates} />
+            <Screens onOpenUpdates={updates.open} />
           </Stack>
         </DrawerContent>
       </Drawer>
-      <Dialog
-        open={updates.isOpen}
-        onOpenChange={(open) => {
-          if (!open) updates.close();
-        }}
-      >
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Popup {...stylex.props(styles.reader)}>
-            <div {...stylex.props(styles.hiddenTitle)}>
-              <DialogTitle>{UI_LANGUAGE.settings.updates}</DialogTitle>
-            </div>
-            <Suspense fallback={<output>{UI_LANGUAGE.settings.updates}</output>}>
-              <UpdatesPage onBack={updates.close} />
-            </Suspense>
-          </DialogPrimitive.Popup>
-        </DialogPrimitive.Portal>
-      </Dialog>
+      <UpdatesDialog open={updates.isOpen} onClose={updates.close} />
     </>
   );
 }
 
-type UpdatesNavigation = ReturnType<typeof useUpdatesPage>;
-
-function Screens({ updates }: { updates: UpdatesNavigation }) {
+function Screens({ onOpenUpdates }: { onOpenUpdates: () => void }) {
   const UI_LANGUAGE = useLanguage();
+  const { language } = usePreferences();
   const { stack, navigate } = useSettingsNavigation();
   const labels = UI_LANGUAGE.settings;
   const titles = {
@@ -224,7 +145,7 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
     layout: labels.layout,
     language: labels.language,
     motion: labels.motion,
-    weather: weatherMessages[usePreferences().language].title,
+    weather: weatherMessages[language].title,
     dateTime: labels.dateTime,
     search: UI_LANGUAGE.search.label,
     rss: UI_LANGUAGE.feed.feeds,
@@ -233,7 +154,7 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
   return (
     <div {...stylex.props(styles.screen)}>
       <div {...stylex.props(styles.header)}>
-        <div {...stylex.props(styles.hiddenTitle)}>
+        <div {...stylex.props(settingsStyles.hiddenTitle)}>
           <DrawerTitle>{titles[stack.step]}</DrawerTitle>
         </div>
         <Breadcrumb aria-label={labels.settings}>
@@ -280,9 +201,9 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
 
       <Separator />
       <stack.Render
-        home={() => <SettingsHome onNavigate={navigate} updates={updates} />}
+        home={() => <SettingsHome onNavigate={navigate} onOpenUpdates={onOpenUpdates} />}
         dateTime={() => (
-          <div {...stylex.props(styles.home)}>
+          <div {...stylex.props(settingsStyles.home)}>
             <Date />
             <Time />
           </div>
@@ -290,7 +211,7 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
         theme={() => <ThemeSelect />}
         text={() => <FontField />}
         layout={() => (
-          <div {...stylex.props(styles.home)}>
+          <div {...stylex.props(settingsStyles.home)}>
             <WidthSetting />
             <CornerRadiusField />
             <FolderDividersSetting />
@@ -303,88 +224,6 @@ function Screens({ updates }: { updates: UpdatesNavigation }) {
         search={() => <EngineSetting />}
         rss={() => <RssSetting />}
       />
-    </div>
-  );
-}
-
-function SettingsHome({
-  onNavigate,
-  updates,
-}: {
-  onNavigate: (page: SettingsPage) => void;
-  updates: UpdatesNavigation;
-}) {
-  const { language } = usePreferences();
-  const weatherLabel = weatherMessages[language].title;
-  const { settings: labels, search, feed } = useLanguage();
-
-  const sections: { title: string; icon: ReactNode; items: [SettingsPage, string][] }[] = [
-    {
-      title: labels.appearance,
-      icon: <PaintBrushIcon aria-hidden="true" {...stylex.props(styles.sectionIcon)} />,
-      items: [
-        ["theme", labels.theme],
-        ["text", labels.text],
-        ["layout", labels.layout],
-      ],
-    },
-    {
-      title: labels.tools,
-      icon: <WrenchIcon aria-hidden="true" {...stylex.props(styles.sectionIcon)} />,
-      items: [
-        ["dateTime", labels.dateTime],
-        ["weather", weatherLabel],
-        ["search", search.label],
-        ["rss", feed.feeds],
-      ],
-    },
-    {
-      title: labels.usage,
-      icon: <SlidersHorizontalIcon aria-hidden="true" {...stylex.props(styles.sectionIcon)} />,
-      items: [
-        ["language", labels.language],
-        ["motion", labels.motion],
-      ],
-    },
-  ];
-  return (
-    <div {...stylex.props(styles.home)}>
-      {sections.map(({ title, icon, items }) => (
-        <section key={title}>
-          <h2 {...stylex.props(styles.sectionHeading)}>
-            {icon} {title}
-          </h2>
-          <div {...stylex.props(styles.navigationList)}>
-            {/* In the order of the alphabet of the language, so an entry is found by its name. */}
-            {items
-              .toSorted(([, a], [, b]) => a.localeCompare(b, language))
-              .map(([page, label]) => (
-                <Button
-                  key={page}
-                  type="button"
-                  variant="ghost"
-                  align="space-between"
-                  xstyle={styles.navigation}
-                  onClick={() => onNavigate(page)}
-                >
-                  {label}
-                  <CaretRightIcon aria-hidden="true" />
-                </Button>
-              ))}
-          </div>
-        </section>
-      ))}
-
-      <Separator />
-      <div {...stylex.props(styles.navigationList)}>
-        <Button type="button" variant="ghost" align="space-between" xstyle={styles.navigation} onClick={updates.open}>
-          <span {...stylex.props(styles.linkLabel)}>
-            {labels.updates}
-            <Badge variant="secondary">{version}</Badge>
-          </span>
-          <CaretRightIcon aria-hidden="true" />
-        </Button>
-      </div>
     </div>
   );
 }
