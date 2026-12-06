@@ -12,7 +12,14 @@ vi.mock("@atlaskit/pragmatic-drag-and-drop/element/adapter", () => ({
 
 test("self drops remain the innermost target instead of falling through to the parent", () => {
   const item = { id: "item", parentId: "folder", title: "Item", url: "https://example.com" };
-  const folder = { id: "folder", parentId: "root", title: "Folder", displayTitle: "Folder", items: [item] };
+  const folder = {
+    id: "folder",
+    parentId: "root",
+    title: "Folder",
+    displayTitle: "Folder",
+    items: [item],
+    subfolders: [],
+  };
   const itemHook = renderHook(() =>
     useItemDnd({
       item,
@@ -53,7 +60,14 @@ test("self drops remain the innermost target instead of falling through to the p
 
 test("original position highlights only while the pointer is inside it", () => {
   const item = { id: "item", parentId: "folder", title: "Item", url: "https://example.com" };
-  const folder = { id: "folder", parentId: "root", title: "Folder", displayTitle: "Folder", items: [item] };
+  const folder = {
+    id: "folder",
+    parentId: "root",
+    title: "Folder",
+    displayTitle: "Folder",
+    items: [item],
+    subfolders: [],
+  };
   const { result } = renderHook(() => useFolderDnd(folder));
   const element = document.createElement("section");
   element.getBoundingClientRect = () => new DOMRect(10, 20, 100, 60);

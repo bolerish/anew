@@ -26,7 +26,7 @@ test("arrows skip collapsed items and move across adjacent columns", () => {
     url: "https://example.com",
     parentId: "folder",
   }));
-  const folder = { id: "folder", title: "Folder", displayTitle: "Folder", items };
+  const folder = { id: "folder", title: "Folder", displayTitle: "Folder", items, subfolders: [] };
   const { rerender } = renderHook(
     ({ activeBookmark }: { activeBookmark: InlineEditingBookmark | null }) => {
       const editor = useEditor();

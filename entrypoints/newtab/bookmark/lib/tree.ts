@@ -128,7 +128,28 @@ function createBookmarkFolder(
     parentId: node.parentId,
     title: node.title.trim() || DEFAULT_BOOKMARK_SOURCE_TITLE,
     items,
+    subfolders: deriveSubfolders(node),
   };
+}
+
+/** The folders inside a folder, each with its bookmarks and its own folders, all the way down. */
+function deriveSubfolders(node: BookmarkTreeNode): BookmarkFolder["subfolders"] {
+  const subfolders: BookmarkFolder["subfolders"] = [];
+
+  for (const child of node.children ?? []) {
+    if (isFolderNode(child)) {
+      const items = deriveBookmarkItems(child);
+      subfolders.push({
+        count: items.length,
+        id: child.id,
+        items,
+        subfolders: deriveSubfolders(child),
+        title: child.title.trim() || DEFAULT_BOOKMARK_SOURCE_TITLE,
+      });
+    }
+  }
+
+  return subfolders;
 }
 
 function deriveBookmarkItems(node: BookmarkTreeNode) {

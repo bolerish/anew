@@ -7,7 +7,13 @@ test("keeps the clicked folder active through automatic scroll events and resume
   const scroll = document.createElement("div");
   scroll.dataset.bookmarkScroll = "";
   Object.defineProperties(scroll, { scrollHeight: { value: 2000 }, clientHeight: { value: 800 } });
-  const folders = ["Learn", "Work"].map((title) => ({ id: title, title, displayTitle: title, items: [] }));
+  const folders = ["Learn", "Work"].map((title) => ({
+    id: title,
+    title,
+    displayTitle: title,
+    items: [],
+    subfolders: [],
+  }));
   for (const [index, folder] of folders.entries()) {
     const element = document.createElement("div");
     element.id = `folder-${folder.id}`;

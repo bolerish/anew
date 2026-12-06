@@ -24,7 +24,7 @@ export async function updateItem(item: BookmarkItem, input: z.input<typeof updat
   });
 }
 
-export async function deleteFolder(folder: BookmarkFolder): Promise<void> {
+export async function deleteFolder(folder: Pick<BookmarkFolder, "id" | "parentId">): Promise<void> {
   if (isRootBookmarkFolder(folder)) {
     return;
   }
