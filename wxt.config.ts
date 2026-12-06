@@ -21,6 +21,8 @@ export default defineConfig({
     description: "__MSG_extensionDescription__",
     default_locale: "en",
     permissions: ["bookmarks", "favicon", "fontSettings", "storage", "geolocation"],
+    // Feeds are fetched per site: the page asks for one origin at a time when a feed is added.
+    optional_host_permissions: ["https://*/*", "http://*/*"],
     action: {
       default_title: "__MSG_extensionName__",
     },
