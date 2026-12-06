@@ -6,12 +6,15 @@ import { notifyError } from "~shared/lib/notify-error";
 import { storage } from "#imports";
 
 import { getMessages } from "../i18n";
+import { PREFERENCES_STORAGE_KEY } from "./preference-keys";
 import { updateStoredValue } from "./write-lock";
 
 export const languages = { ko: "한국어", en: "English", zh: "中文", ja: "日本語", es: "Español" };
 const MOTION_MODES = ["system", "on", "off"] as const;
 const SEARCH_ENGINES = ["google", "bing", "duckduckgo", "brave"] as const;
 const ENGINE_DISPLAYS = ["logo", "none", "letter"] as const;
+/** How long a feed rests before it is fetched again, in minutes. */
+export const RSS_INTERVALS = [30, 60, 180, 360, 720] as const;
 export const CONTENT_WIDTH = { min: 50, max: 100, default: 85, legacyNarrow: 65 } as const;
 
 export type Language = keyof typeof languages;
@@ -23,6 +26,10 @@ export type Preferences = {
   searchEnabled: boolean;
   folderDividers: boolean;
   engineDisplay: (typeof ENGINE_DISPLAYS)[number];
+  rssEnabled: boolean;
+  rssInterval: (typeof RSS_INTERVALS)[number];
+  /** Whether a GIF in a post moves by itself. If not, it shows its first frame and moves while the post is hovered. */
+  rssGifAutoplay: boolean;
 };
 const browserLanguage = navigator.language.split("-")[0];
 export const preferenceDefaults: Preferences = {
@@ -33,8 +40,12 @@ export const preferenceDefaults: Preferences = {
   searchEnabled: true,
   folderDividers: false,
   engineDisplay: "logo",
+  rssEnabled: true,
+  // Three hours: sites are asked for their posts a few times a day, not every hour.
+  rssInterval: 180,
+  rssGifAutoplay: false,
 };
-export const preferenceStorage = storage.defineItem<Preferences>("local:newtab:preferences:v1", {
+export const preferenceStorage = storage.defineItem<Preferences>(PREFERENCES_STORAGE_KEY, {
   fallback: preferenceDefaults,
 });
 let initialPreferences = preferenceDefaults;
@@ -59,6 +70,9 @@ export const preferencesSchema = z
     engineDisplay: z.enum(ENGINE_DISPLAYS).catch(preferenceDefaults.engineDisplay),
     searchEnabled: z.boolean().catch(true),
     folderDividers: z.boolean().catch(false),
+    rssEnabled: z.boolean().catch(true),
+    rssInterval: z.literal(RSS_INTERVALS).catch(preferenceDefaults.rssInterval),
+    rssGifAutoplay: z.boolean().catch(false),
     width: contentWidthSchema,
   })
   .catch(() => ({ ...preferenceDefaults }));

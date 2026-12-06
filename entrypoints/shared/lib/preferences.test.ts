@@ -24,6 +24,16 @@ test("invalid stored values use defaults; old widths migrate and numeric widths 
     expect(sanitizePreferences({ width: input }).width).toBe(width);
   }
 });
+test("the RSS settings fall back to on and every three hours when they are not valid", () => {
+  expect(sanitizePreferences({ rssEnabled: "yes", rssInterval: 7 })).toMatchObject({
+    rssEnabled: true,
+    rssInterval: 180,
+  });
+  expect(sanitizePreferences({ rssEnabled: false, rssInterval: 360 })).toMatchObject({
+    rssEnabled: false,
+    rssInterval: 360,
+  });
+});
 test("independent updates preserve language, engine, and migrated width", async () => {
   await preferenceStorage.setValue({ ...preferenceDefaults, language: "ja", width: 73 });
   await loadInitialPreferences();

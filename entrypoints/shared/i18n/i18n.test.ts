@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
 import { bookmarkMessages } from "./bookmark";
+import { feedMessages } from "./feed";
 import { feedbackMessages } from "./feedback";
 import { getMessages } from "./index";
 import { searchMessages } from "./search";
@@ -10,15 +11,20 @@ import { weatherMessages } from "./weather";
 
 import { readFileSync } from "node:fs";
 
-test.each([feedbackMessages, bookmarkMessages, searchMessages, settingsMessages, weatherMessages, updatesMessages])(
-  "all message catalogs cover the same languages and keys",
-  (catalog) => {
-    expect(Object.keys(catalog).sort()).toEqual(["en", "es", "ja", "ko", "zh"]);
-    for (const messages of Object.values(catalog)) {
-      expect(translationShape(messages)).toEqual(translationShape(catalog.ko));
-    }
-  },
-);
+test.each([
+  feedbackMessages,
+  feedMessages,
+  bookmarkMessages,
+  searchMessages,
+  settingsMessages,
+  weatherMessages,
+  updatesMessages,
+])("all message catalogs cover the same languages and keys", (catalog) => {
+  expect(Object.keys(catalog).sort()).toEqual(["en", "es", "ja", "ko", "zh"]);
+  for (const messages of Object.values(catalog)) {
+    expect(translationShape(messages)).toEqual(translationShape(catalog.ko));
+  }
+});
 test("unsupported languages fall back to English", () => {
   expect(getMessages("fr")).toEqual(getMessages("en"));
 });
