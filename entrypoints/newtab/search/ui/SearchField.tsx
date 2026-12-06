@@ -10,7 +10,7 @@ import {
 import { Kbd } from "@bolerish/ui/kbd";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { isKeyboardShortcutTarget } from "~newtab/bookmark/model/useKeyboardNavigation";
+import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 import { inputFocusStyles } from "~shared/styles/input-focus";
 
 const styles = stylex.create({

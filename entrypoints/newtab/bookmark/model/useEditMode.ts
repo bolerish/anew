@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState } from "react";
+import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 import { useLanguage } from "~shared/lib/preferences";
 
 import { saveEditedBookmarkSettings, useBookmarkSettings } from "../../settings/bookmark/model/settings";
 import { useEditSession, beginEditing, saveEditing, cancelEditing } from "./edit-session";
-import { isKeyboardShortcutTarget } from "./useKeyboardNavigation";
 
 export function useEditMode({
   open,

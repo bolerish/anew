@@ -1,20 +1,12 @@
-import { sizeVars, spacingVars } from "@bolerish/tokens/semantic.stylex";
-import { Button } from "@bolerish/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-} from "@bolerish/ui/dropdown-menu";
+import { spacingVars } from "@bolerish/tokens/semantic.stylex";
 import { FieldGroup } from "@bolerish/ui/field";
 import { Field, FieldLabel, FieldDescription } from "@bolerish/ui/field";
-import { InputGroupButton } from "@bolerish/ui/input-group";
 import { Select, SelectTrigger, SelectValue, SelectPopup, SelectList, SelectItem } from "@bolerish/ui/select";
 import { Slider } from "@bolerish/ui/slider";
 import { Switch } from "@bolerish/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@bolerish/ui/toggle-group";
-import { CaretDownIcon, GlobeIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
+import { EngineLogo, EngineSelect } from "~newtab/search/ui/EngineSelect";
 import {
   useLanguage,
   usePreferences,
@@ -23,7 +15,6 @@ import {
   CONTENT_WIDTH,
   RSS_INTERVALS,
 } from "~shared/lib/preferences";
-import { MenuRadioItem } from "~shared/ui/menu/CheckItems";
 
 const engineStyles = stylex.create({
   fieldHeading: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: spacingVars.space2 },
@@ -31,18 +22,6 @@ const engineStyles = stylex.create({
   // A choice that takes the width of the panel, its options sharing it equally.
   fill: { width: "100%" },
   option: { flexGrow: 1, flexBasis: 0 },
-  trigger: { width: "100%" },
-  label: { display: "inline-flex", alignItems: "center", gap: spacingVars.space2 },
-  // The engine's logo takes the place the design system keeps free at the start of a menu item.
-  menuLogo: {
-    position: "absolute",
-    insetInlineStart: spacingVars.space2,
-    display: "flex",
-    alignItems: "center",
-    width: sizeVars.iconMd,
-    height: sizeVars.iconMd,
-  },
-  logo: { width: sizeVars.iconMd, height: sizeVars.iconMd, objectFit: "contain", flexShrink: 0 },
 });
 
 export function LanguageSetting() {
@@ -98,68 +77,6 @@ export function WidthSetting() {
     </Field>
   );
 }
-export function EngineSelect({ compact = false }: { compact?: boolean }) {
-  const labels = useLanguage().settings;
-  const { engine, engineDisplay } = usePreferences();
-  const options = {
-    google: "Google",
-    bing: "Bing",
-    duckduckgo: "DuckDuckGo",
-    brave: "Brave",
-  };
-  if (compact && engineDisplay === "none") return null;
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          compact ? (
-            <InputGroupButton
-              variant="ghost"
-              size="icon"
-              style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-              aria-label={`${labels.searchEngine}: ${options[engine]}`}
-            >
-              <span aria-hidden="true">
-                {engineDisplay === "letter" ? options[engine][0] : <EngineLogo engine={engine} />}
-              </span>
-            </InputGroupButton>
-          ) : (
-            <Button
-              variant="outline"
-              align="space-between"
-              xstyle={engineStyles.trigger}
-              aria-label={`${labels.searchEngine}: ${options[engine]}`}
-            >
-              <span {...stylex.props(engineStyles.label)}>
-                <EngineLogo engine={engine} />
-                {options[engine]}
-              </span>
-              <CaretDownIcon aria-hidden="true" />
-            </Button>
-          )
-        }
-      />
-      <DropdownMenuContent>
-        <DropdownMenuRadioGroup
-          value={engine}
-          onValueChange={(value) => {
-            if (value === "google" || value === "bing" || value === "duckduckgo" || value === "brave")
-              void updatePreference("engine", value);
-          }}
-        >
-          {Object.entries(options).map(([value, label]) => (
-            <MenuRadioItem key={value} value={value}>
-              <span aria-hidden="true" {...stylex.props(engineStyles.menuLogo)}>
-                <EngineLogo engine={value} />
-              </span>
-              {label}
-            </MenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 export function EngineSetting() {
   const labels = useLanguage().settings;
   const { searchEnabled, engineDisplay, engine } = usePreferences();
@@ -212,20 +129,6 @@ export function EngineSetting() {
         </>
       ) : null}
     </FieldGroup>
-  );
-}
-
-const engineLogos: Record<string, string> = {
-  google: "/search-engines/google.png",
-  bing: "/search-engines/bing.ico",
-  duckduckgo: "/search-engines/duckduckgo.ico",
-  brave: "/search-engines/brave.png",
-};
-function EngineLogo({ engine }: { engine: string }) {
-  return engineLogos[engine] ? (
-    <img src={engineLogos[engine]} alt="" {...stylex.props(engineStyles.logo)} />
-  ) : (
-    <GlobeIcon aria-hidden="true" />
   );
 }
 
