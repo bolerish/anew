@@ -1,13 +1,8 @@
 import { colorVars, motionVars, radiusVars, sizeVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@bolerish/ui/accordion";
-import { Button } from "@bolerish/ui/button";
-import { ButtonGroup } from "@bolerish/ui/button-group";
-import { Input } from "@bolerish/ui/input";
 import { Item as BookmarkRow } from "@bolerish/ui/item";
-import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { stopInteraction } from "~shared/lib/event";
+import { useRef, useState } from "react";
 import { notifyError } from "~shared/lib/notify-error";
 import { useLanguage } from "~shared/lib/preferences";
 import { inputFocusStyles } from "~shared/styles/input-focus";
@@ -18,9 +13,9 @@ import { useBookmarkContext } from "../model/Provider";
 import type { BookmarkFolder, BookmarkItem, BookmarkSubfolder } from "../model/types";
 import { editorStyles } from "./editor-styles";
 import { FolderActionsMenu } from "./FolderActionsMenu";
+import { FolderTitleEditor } from "./FolderTitleEditor";
 import { ItemIcon } from "./ItemIcon";
 import { rowStyles } from "./row-styles";
-import { SaveError } from "./SaveError";
 
 const styles = stylex.create({
   list: { display: "grid", listStyle: "none", margin: 0, padding: 0 },
@@ -82,9 +77,6 @@ const styles = stylex.create({
     transitionProperty: "opacity",
     transitionDuration: motionVars.durationFast,
   },
-  contents: { display: "contents" },
-  input: { minWidth: 0, width: "100%", flexGrow: 1 },
-  icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
   toggle: { width: sizeVars.controlSm, flexShrink: 0, margin: 0 },
   titleButton: {
     appearance: "none",
@@ -149,16 +141,9 @@ function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
   const UI_LANGUAGE = useLanguage();
   const { editor, isEditMode } = useBookmarkContext();
   const toggleRef = useRef<HTMLButtonElement | null>(null);
-  const titleInputRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
   const hasContent = subfolder.items.length > 0 || subfolder.subfolders.length > 0;
   const isEditing = editor.inlineEditingBookmark?.kind === "folder" && editor.inlineEditingBookmark.id === subfolder.id;
-
-  useEffect(() => {
-    if (!isEditing) return;
-    titleInputRef.current?.focus();
-    titleInputRef.current?.select();
-  }, [isEditing]);
 
   const toggle = (
     <AccordionTrigger
@@ -171,11 +156,6 @@ function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
     />
   );
 
-  function handleSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    void editor.updateCurrentInlineEditor();
-  }
-
   return (
     <Accordion
       xstyle={styles.accordion}
@@ -185,58 +165,7 @@ function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
       <AccordionItem xstyle={styles.item} value={subfolder.id}>
         {isEditing ? (
           <div {...stylex.props(styles.folderRow, editorStyles.group, inputFocusStyles.underline)}>
-            <form
-              {...stylex.props(styles.contents)}
-              data-inline-bookmark-editor=""
-              data-bookmark-draft=""
-              onSubmit={handleSubmit}
-            >
-              <div {...stylex.props(styles.titleRow)}>
-                {toggle}
-                <Input
-                  variant="inline"
-                  aria-label={UI_LANGUAGE.bookmark.folderName}
-                  xstyle={styles.input}
-                  style={{ fontSize: typo.fontSizeSm }}
-                  ref={titleInputRef}
-                  value={editor.inlineTitle}
-                  onChange={(event) => editor.setInlineTitle(event.target.value)}
-                />
-              </div>
-              <ButtonGroup xstyle={editorStyles.actions}>
-                <Button
-                  aria-label={UI_LANGUAGE.bookmark.saveFolder}
-                  size="icon"
-                  style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                  title={UI_LANGUAGE.bookmark.saveFolder}
-                  type="button"
-                  variant="ghost"
-                  onMouseDown={stopInteraction}
-                  onClick={(event) => {
-                    stopInteraction(event);
-                    void editor.updateCurrentInlineEditor();
-                  }}
-                >
-                  <CheckIcon {...stylex.props(styles.icon)} />
-                </Button>
-                <Button
-                  aria-label={UI_LANGUAGE.bookmark.cancel}
-                  size="icon"
-                  style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                  title={UI_LANGUAGE.bookmark.cancel}
-                  type="button"
-                  variant="ghost"
-                  onMouseDown={stopInteraction}
-                  onClick={(event) => {
-                    stopInteraction(event);
-                    editor.cancelInlineEditor();
-                  }}
-                >
-                  <XIcon {...stylex.props(styles.icon)} />
-                </Button>
-              </ButtonGroup>
-              {editor.hasSaveError ? <SaveError /> : null}
-            </form>
+            <FolderTitleEditor toggle={toggle} />
           </div>
         ) : (
           <div {...stylex.props(styles.folderRow)}>

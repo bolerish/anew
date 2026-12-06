@@ -1,57 +1,19 @@
 import { colorVars, spacingVars, sizeVars, radiusVars, motionVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { AccordionTrigger } from "@bolerish/ui/accordion";
-import { Button } from "@bolerish/ui/button";
-import { ButtonGroup } from "@bolerish/ui/button-group";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuGroup,
-  DropdownMenuSeparator,
-  DropdownMenuRadioGroup,
-} from "@bolerish/ui/dropdown-menu";
-import { Input } from "@bolerish/ui/input";
-import {
-  GlobeIcon,
-  CircleIcon,
-  MinusIcon,
-  ListIcon,
-  SquaresFourIcon,
-  DotsThreeIcon,
-  CheckIcon,
-  PencilSimpleIcon,
-  TrashSimpleIcon,
-  XIcon,
-} from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useRef, type Ref, type SubmitEvent, type MouseEvent } from "react";
+import { useRef, type Ref, type MouseEvent } from "react";
 import { stopInteraction } from "~shared/lib/event";
-import { notifyError } from "~shared/lib/notify-error";
 import { useLanguage } from "~shared/lib/preferences";
 import { inputFocusStyles } from "~shared/styles/input-focus";
-import { MenuCheckboxItem, MenuRadioItem } from "~shared/ui/menu/CheckItems";
 
-import { setFolderView, setFolderDisplay } from "../../settings/bookmark/model/settings";
-import { deleteFolder as deleteBookmarkFolder } from "../api/update";
 import { useBookmarkContext } from "../model/Provider";
 import { isRootBookmarkFolder, type BookmarkFolder } from "../model/types";
-import { useFolderDisplay } from "../model/useFolderDisplay";
 import { DragHandle } from "./DragHandle";
 import { editorStyles } from "./editor-styles";
-import { SaveError } from "./SaveError";
+import { FolderMenu } from "./FolderMenu";
+import { FolderTitleEditor } from "./FolderTitleEditor";
 
 const styles = stylex.create({
-  icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
-  dotPreview: { transform: "scale(0.25)" },
-  menuIcon: { width: sizeVars.iconLg, height: sizeVars.iconLg },
-  menuPreview: {
-    position: "absolute",
-    insetInlineStart: spacingVars.space2,
-    width: sizeVars.iconMd,
-    height: sizeVars.iconMd,
-  },
   actions: {
     alignSelf: "center",
     display: "flex",
@@ -59,7 +21,6 @@ const styles = stylex.create({
     justifyContent: "flex-end",
     gap: spacingVars.space1,
   },
-  input: { minWidth: 0, width: "100%", flexGrow: 1 },
   titleRow: {
     display: "flex",
     minWidth: 0,
@@ -120,7 +81,6 @@ const styles = stylex.create({
     "--bookmark-actions-opacity": { default: 0, ":hover": 1, ":focus-within": 1 },
     ":hover": { backgroundColor: colorVars.interactionHover },
   },
-  contents: { display: "contents" },
   folderToggle: {
     width: sizeVars.controlSm,
     flexShrink: 0,
@@ -138,20 +98,13 @@ type FolderHeaderProps = {
 export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHeaderProps) {
   const UI_LANGUAGE = useLanguage();
   const toggleRef = useRef<HTMLButtonElement | null>(null);
-  const titleInputRef = useRef<HTMLInputElement | null>(null);
   const { editor, isEditMode } = useBookmarkContext();
-  const { display, view } = useFolderDisplay(folder.id);
   const canModify = !isRootBookmarkFolder(folder);
   const isEditing = editor.inlineEditingBookmark?.kind === "folder" && editor.inlineEditingBookmark.id === folder.id;
 
   function openEditor(event: MouseEvent<HTMLElement>) {
     stopInteraction(event);
     editor.openInlineFolderEditor(folder);
-  }
-
-  async function handleSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    await editor.updateCurrentInlineEditor();
   }
 
   const folderToggle = (
@@ -164,17 +117,6 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
       type="button"
     />
   );
-
-  function deleteFolder() {
-    void deleteBookmarkFolder(folder).catch(notifyError);
-  }
-
-  useEffect(() => {
-    if (!isEditing) return;
-
-    titleInputRef.current?.focus();
-    titleInputRef.current?.select();
-  }, [isEditing]);
 
   return (
     <header {...stylex.props(styles.header, isEditing && [editorStyles.group, inputFocusStyles.underline])}>
@@ -189,58 +131,7 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
         />
       ) : null}
       {isEditing && canModify ? (
-        <form
-          {...stylex.props(styles.contents)}
-          data-inline-bookmark-editor=""
-          data-bookmark-draft=""
-          onSubmit={handleSubmit}
-        >
-          <div {...stylex.props(styles.titleRow)}>
-            {folderToggle}
-            <Input
-              variant="inline"
-              aria-label={UI_LANGUAGE.bookmark.folderName}
-              xstyle={styles.input}
-              style={{ fontSize: typo.fontSizeSm }}
-              ref={titleInputRef}
-              value={editor.inlineTitle}
-              onChange={(e) => editor.setInlineTitle(e.target.value)}
-            />
-          </div>
-          <ButtonGroup xstyle={editorStyles.actions}>
-            <Button
-              aria-label={UI_LANGUAGE.bookmark.saveFolder}
-              size="icon"
-              style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-              title={UI_LANGUAGE.bookmark.saveFolder}
-              type="button"
-              variant="ghost"
-              onMouseDown={stopInteraction}
-              onClick={(e) => {
-                stopInteraction(e);
-                void editor.updateCurrentInlineEditor();
-              }}
-            >
-              <CheckIcon {...stylex.props(styles.icon)} />
-            </Button>
-            <Button
-              aria-label={UI_LANGUAGE.bookmark.cancel}
-              size="icon"
-              style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-              title={UI_LANGUAGE.bookmark.cancel}
-              type="button"
-              variant="ghost"
-              onMouseDown={stopInteraction}
-              onClick={(e) => {
-                stopInteraction(e);
-                editor.cancelInlineEditor();
-              }}
-            >
-              <XIcon {...stylex.props(styles.icon)} />
-            </Button>
-          </ButtonGroup>
-          {editor.hasSaveError ? <SaveError /> : null}
-        </form>
+        <FolderTitleEditor toggle={folderToggle} />
       ) : (
         <>
           <div {...stylex.props(styles.titleRow)}>
@@ -258,113 +149,7 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
             </button>
           </div>
           <div {...stylex.props(styles.actions, styles.actionVisibility)}>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                    aria-label={UI_LANGUAGE.settings.folderOptions}
-                  >
-                    <DotsThreeIcon weight="bold" aria-hidden="true" {...stylex.props(styles.menuIcon)} />
-                  </Button>
-                }
-              />
-              <DropdownMenuContent>
-                {canModify ? (
-                  <>
-                    <DropdownMenuItem onClick={openEditor}>
-                      <PencilSimpleIcon aria-hidden="true" />
-                      {UI_LANGUAGE.bookmark.edit}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
-                ) : null}
-                <DropdownMenuRadioGroup
-                  value={view}
-                  onValueChange={(value) => {
-                    if (value === "list" || value === "icons") void setFolderView(folder.id, value);
-                  }}
-                >
-                  <DropdownMenuLabel>{UI_LANGUAGE.settings.viewOptions}</DropdownMenuLabel>
-                  <MenuRadioItem value="list">
-                    <ListIcon aria-hidden="true" {...stylex.props(styles.menuPreview)} />
-                    {UI_LANGUAGE.settings.listView}
-                  </MenuRadioItem>
-                  <MenuRadioItem value="icons" disabled={display.icon !== "original"}>
-                    <SquaresFourIcon aria-hidden="true" {...stylex.props(styles.menuPreview)} />
-                    {UI_LANGUAGE.settings.iconView}
-                  </MenuRadioItem>
-                </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuRadioGroup
-                  value={display.icon}
-                  onValueChange={(icon) => {
-                    if (icon === "original" || icon === "dot" || icon === "dash" || icon === "none")
-                      void setFolderDisplay(folder.id, { ...display, icon });
-                  }}
-                >
-                  <DropdownMenuLabel>{UI_LANGUAGE.settings.icons}</DropdownMenuLabel>
-                  {(
-                    [
-                      ["original", UI_LANGUAGE.settings.websiteIcon, GlobeIcon],
-                      ["dot", UI_LANGUAGE.settings.dot, CircleIcon],
-                      ["dash", UI_LANGUAGE.settings.dash, MinusIcon],
-                      ["none", UI_LANGUAGE.settings.none, null],
-                    ] as const
-                  ).map(([value, label, Icon]) => (
-                    <MenuRadioItem key={value} value={value}>
-                      {Icon ? (
-                        <Icon
-                          aria-hidden="true"
-                          weight={value === "dot" ? "fill" : "regular"}
-                          {...stylex.props(styles.menuPreview, value === "dot" && styles.dotPreview)}
-                        />
-                      ) : null}
-                      {label}
-                    </MenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-                {view === "icons" ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel>{UI_LANGUAGE.settings.displayOptions}</DropdownMenuLabel>
-                      <MenuCheckboxItem
-                        checked={display.showTitle}
-                        onCheckedChange={(showTitle) => void setFolderDisplay(folder.id, { ...display, showTitle })}
-                      >
-                        {UI_LANGUAGE.settings.showTitle}
-                      </MenuCheckboxItem>
-                    </DropdownMenuGroup>
-                  </>
-                ) : null}
-                {view === "list" ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel>{UI_LANGUAGE.settings.displayOptions}</DropdownMenuLabel>
-                      <MenuCheckboxItem
-                        checked={display.showUrl ?? false}
-                        onCheckedChange={(showUrl) => void setFolderDisplay(folder.id, { ...display, showUrl })}
-                      >
-                        {UI_LANGUAGE.settings.showUrl}
-                      </MenuCheckboxItem>
-                    </DropdownMenuGroup>
-                  </>
-                ) : null}
-                {canModify ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={deleteFolder}>
-                      <TrashSimpleIcon aria-hidden="true" />
-                      {UI_LANGUAGE.bookmark.removeFolder}
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <FolderMenu folder={folder} onEdit={openEditor} />
           </div>
         </>
       )}
