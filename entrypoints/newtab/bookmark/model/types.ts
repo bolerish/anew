@@ -17,6 +17,24 @@ export const bookmarkItemSchema = z.object({
   title: z.string(),
   url: z.string(),
 });
+/** A folder inside a folder, with what it holds, so its section can show it as a tree. */
+export type BookmarkSubfolder = {
+  /** How many bookmarks are directly in it. */
+  count: number;
+  id: string;
+  items: BookmarkItem[];
+  subfolders: BookmarkSubfolder[];
+  title: string;
+};
+const bookmarkSubfolderSchema: z.ZodType<BookmarkSubfolder> = z.lazy(() =>
+  z.object({
+    count: z.number().int().nonnegative(),
+    id: z.string().min(1),
+    items: z.array(bookmarkItemSchema),
+    subfolders: z.array(bookmarkSubfolderSchema),
+    title: z.string(),
+  }),
+);
 export const bookmarkFolderSchema = z.object({
   bookmarkIndex: z.number().int().nonnegative().optional(),
   displayTitle: z.string(),
@@ -24,6 +42,7 @@ export const bookmarkFolderSchema = z.object({
   parentId: z.string().optional(),
   title: z.string(),
   items: z.array(bookmarkItemSchema),
+  subfolders: z.array(bookmarkSubfolderSchema),
 });
 export type BookmarkItem = z.output<typeof bookmarkItemSchema>;
 export type BookmarkFolder = z.output<typeof bookmarkFolderSchema>;
@@ -37,7 +56,7 @@ export type BookmarkLocation = {
 
 export type InlineEditingBookmark = { kind: "folder"; id: string } | { kind: "item"; id: string };
 
-export function isRootBookmarkFolder(folder: BookmarkFolder): boolean {
+export function isRootBookmarkFolder(folder: Pick<BookmarkFolder, "parentId">): boolean {
   return folder.parentId === ROOT_BOOKMARK_ID;
 }
 import type { BookmarkIconDisplayMode } from "~shared/config/appearance";

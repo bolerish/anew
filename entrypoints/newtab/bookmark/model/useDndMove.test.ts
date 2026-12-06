@@ -19,7 +19,14 @@ const items: BookmarkItem[] = ["a", "b", "c"].map((id, bookmarkIndex) => ({
   url: `https://${id}.example`,
   bookmarkIndex,
 }));
-const folder: BookmarkFolder = { id: "folder", parentId: "1", title: "Folder", displayTitle: "Folder", items };
+const folder: BookmarkFolder = {
+  id: "folder",
+  parentId: "1",
+  title: "Folder",
+  displayTitle: "Folder",
+  items,
+  subfolders: [],
+};
 
 function dropEvent(item: BookmarkItem, target?: DropData): ElementEventBasePayload {
   const element = document.createElement("div");

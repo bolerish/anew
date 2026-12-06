@@ -4,6 +4,9 @@ import { updateItem, updateTitle } from "../api/update";
 import { canNormalizeUrl } from "../lib/url";
 import { isRootBookmarkFolder, type BookmarkFolder, type BookmarkItem, type InlineEditingBookmark } from "./types";
 
+/** What the title editor needs of a folder: a folder of a section, or one listed inside another. */
+type EditableFolder = Pick<BookmarkFolder, "id" | "parentId" | "title">;
+
 export function useEditor() {
   const [inlineEditingBookmark, setInlineEditingBookmark] = useState<InlineEditingBookmark | null>(null);
   const [hasSaveError, setHasSaveError] = useState(false);
@@ -11,7 +14,7 @@ export function useEditor() {
   const [inlineTitle, setInlineTitle] = useState("");
   const [inlineUrl, setInlineUrl] = useState("");
   const currentInlineEditorRef = useRef<InlineEditingBookmark | null>(null);
-  const inlineEditingFolderRef = useRef<BookmarkFolder | null>(null);
+  const inlineEditingFolderRef = useRef<EditableFolder | null>(null);
   const inlineEditingItemRef = useRef<BookmarkItem | null>(null);
   const cancelInlineEditor = useStableCallback(() => {
     closeInlineEditor();
@@ -72,7 +75,7 @@ export function useEditor() {
     };
   }, [cancelInlineEditor, updateCurrentInlineEditor]);
 
-  function openInlineFolderEditor(folder: BookmarkFolder) {
+  function openInlineFolderEditor(folder: EditableFolder) {
     if (isRootBookmarkFolder(folder)) {
       return;
     }

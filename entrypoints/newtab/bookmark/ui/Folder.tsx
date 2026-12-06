@@ -25,6 +25,7 @@ import { FolderHeader } from "./FolderHeader";
 import { Item } from "./Item";
 import { resizeStyles } from "./resize-styles";
 import { rowStyles } from "./row-styles";
+import { Subfolders } from "./Subfolders";
 import { tileStyles } from "./tile-styles";
 
 const styles = stylex.create({
@@ -61,6 +62,7 @@ const styles = stylex.create({
     minWidth: 0,
   },
   list: { paddingInlineStart: sizeVars.controlSm },
+  iconGridInset: { paddingInlineStart: sizeVars.controlXs },
   iconGrid: {
     gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 5rem), 1fr))",
     "--bookmark-tile-height": "4.5rem",
@@ -81,7 +83,8 @@ const styles = stylex.create({
     borderBottomStyle: "solid",
     borderBottomColor: colorVars.strokeDefault,
   },
-  content: { paddingBottom: spacingVars.space4, paddingInlineEnd: 0 },
+  // The rows start where the name of the folder above them starts, not at the edge of the toggle before it.
+  content: { paddingBottom: spacingVars.space4, paddingInlineEnd: 0, paddingInlineStart: spacingVars.space1 },
   height: (value: number) => ({ minHeight: `${value}rem` }),
   heightTransition: {
     transition: "min-height 200ms ease",
@@ -180,6 +183,10 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                 )}
                 ref={drop.ref}
               >
+                <Subfolders
+                  subfolders={folder.subfolders}
+                  xstyle={view === "icons" ? styles.iconGridInset : styles.list}
+                />
                 <div {...stylex.props(styles.items, view === "icons" ? styles.iconGrid : styles.list)}>
                   {view === "list" ? <ItemStartDropZone folderId={folder.id} onDropIndexChange={setDropIndex} /> : null}
                   {folder.items.map((item, itemIndex) => (
