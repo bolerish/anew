@@ -8,7 +8,8 @@ import type { ReactNode } from "react";
 import { weatherMessages } from "~shared/i18n/weather";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
 
-import { version } from "../../../../package.json";
+import { browser } from "#imports";
+
 import type { SettingsPage } from "../model/useSettingsNavigation";
 import { settingsStyles } from "./styles";
 
@@ -108,7 +109,7 @@ export function SettingsHome({
         <Button type="button" variant="ghost" align="space-between" xstyle={styles.navigation} onClick={onOpenUpdates}>
           <span {...stylex.props(styles.linkLabel)}>
             {labels.updates}
-            <Badge variant="secondary">{version}</Badge>
+            <Badge variant="secondary">{browser.runtime.getManifest().version}</Badge>
           </span>
           <CaretRightIcon aria-hidden="true" />
         </Button>

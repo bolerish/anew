@@ -14,7 +14,7 @@ const styles = stylex.create({
   reader: {
     display: "flex",
     flexDirection: "column",
-    overflow: "auto",
+    overflow: "hidden",
     outline: "none",
     zIndex: layerVars.modal,
     position: "fixed",

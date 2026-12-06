@@ -2,12 +2,16 @@ import { render, fireEvent, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { getMessages } from "~shared/i18n";
 
+import { browser } from "#imports";
+
 import { Setting } from "./Setting";
 vi.mock("~shared/lib/preferences", async (importOriginal) => {
   const original = await importOriginal<typeof import("~shared/lib/preferences")>();
   return { ...original, useLanguage: () => getMessages("en") };
 });
 test("settings detail and update reader restore on browser back/forward", async () => {
+  vi.spyOn(browser.runtime, "getManifest").mockReturnValue({ version: "1.2.1", manifest_version: 3, name: "Anew" });
+  Object.defineProperty(Element.prototype, "getAnimations", { configurable: true, value: () => [] });
   window.history.replaceState(null, "");
   const { findByRole, queryByRole } = render(<Setting open onOpenChange={vi.fn<() => void>()} />);
   fireEvent.click(await findByRole("button", { name: "Theme" }));
@@ -31,6 +35,8 @@ test("settings detail and update reader restore on browser back/forward", async 
 });
 
 test("the entries of each section are in alphabetical order", async () => {
+  vi.spyOn(browser.runtime, "getManifest").mockReturnValue({ version: "1.2.1", manifest_version: 3, name: "Anew" });
+  Object.defineProperty(Element.prototype, "getAnimations", { configurable: true, value: () => [] });
   window.history.replaceState(null, "");
   const { findByRole, getAllByRole } = render(<Setting open onOpenChange={vi.fn<() => void>()} />);
   await findByRole("button", { name: "Theme" });

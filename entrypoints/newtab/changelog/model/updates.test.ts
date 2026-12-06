@@ -23,7 +23,20 @@ test("the newest release matches the package version in every language", async (
   for (const language of ["ko", "en", "ja", "es", "zh"] as const) {
     const entries = getUpdateEntries(language);
     expect(entries[0].version).toBe(metadata.version);
-    expect(entries[0].sections[0].items).toHaveLength(2);
-    expect(entries[1].version).toBe("1.2.0");
+    expect(entries[0].sections[0].items).toHaveLength(7);
+    expect(entries[1].version).toBe("1.2.1");
   }
+});
+
+test("badges distinguish installed, latest released, and unreleased versions", async () => {
+  const { getUpdateStatus } = await import("./updates");
+  const pending = { version: "2.0.0" };
+  const latest = { version: "1.2.1", date: "2026-11-17" };
+  const older = { version: "1.2.0", date: "2026-09-15" };
+  const entries = [pending, latest, older];
+  expect(getUpdateStatus(latest, entries, "1.2.1")).toEqual({ current: true, latest: true });
+  expect(getUpdateStatus(older, entries, "1.2.0")).toEqual({ current: true, latest: false });
+  expect(getUpdateStatus(pending, entries, "2.0.0")).toEqual({ current: true, latest: false });
+  expect(getUpdateStatus(latest, entries, "unknown")).toEqual({ current: false, latest: true });
+  expect(getUpdateStatus(older, entries, "unknown")).toEqual({ current: false, latest: false });
 });

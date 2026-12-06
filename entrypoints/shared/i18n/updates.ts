@@ -1,5 +1,34 @@
 export const updatesMessages = {
   ko: {
+    current: "현재",
+    rssSections: [
+      {
+        title: "RSS로 새 글을 모아 읽어요",
+        items: [
+          "북마크 폴더를 RSS 폴더로 골라 두면, 그 안의 RSS 새 글을 한곳에서 최신순으로 볼 수 있어요. 최근 일주일은 날짜별로, 그전 글은 월별로 묶여요.",
+          "폴더 설정에서 RSS를 추가하고, 옮기고, 지우고, 하나씩 켜거나 끌 수 있어요.",
+          "폴더별로 보거나 안 읽은 글만 볼 수 있고, 제목·요약·출처로 글을 검색할 수 있어요.",
+          "글을 하나씩 또는 여러 개 골라 읽음·안 읽음으로 바꿀 수 있어요. 실행 취소도 할 수 있어요.",
+          "사이트마다 한 번만 접근을 허용하면 바로 글을 불러와요. 글은 최대 한 시간에 한 번 확인하고, 바뀌지 않은 RSS는 다시 내려받지 않아요.",
+          "설정에서 RSS를 켜고 끄고, 글을 가져오는 주기를 30분에서 12시간 사이로 고를 수 있어요.",
+          "이전 버전에서 업데이트했다면 RSS는 꺼진 채로 시작해요. 설정의 도구에서 RSS를 켜 보세요.",
+        ],
+      },
+      {
+        title: "북마크",
+        items: [
+          "폴더 안의 폴더가 북마크 위에 보여요. 눌러서 그 자리에서 안을 볼 수 있고, 하위 폴더도 같은 방식으로 열어요. 각 폴더의 메뉴에서 이름을 바꾸거나 지울 수 있어요.",
+        ],
+      },
+      {
+        title: "안정성 개선",
+        items: [
+          "사용하지 않는 브라우저 검색 권한을 더 이상 요청하지 않아요. 웹 검색은 선택한 검색엔진으로 계속 쓸 수 있어요.",
+          "저장된 날짜 형식이 잘못돼도 새 탭을 계속 쓸 수 있어요.",
+          "Chrome이 북마크나 폴더 이름의 공백을 정리해도, 일부만 저장된 편집을 중복 없이 다시 저장해요.",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "Anew로 새롭게 시작해요",
@@ -31,6 +60,35 @@ export const updatesMessages = {
     viewUpdates: "업데이트 기록 보기",
   },
   en: {
+    current: "Current",
+    rssSections: [
+      {
+        title: "Read RSS in Anew",
+        items: [
+          "Choose bookmark folders as your RSS folders and read their new posts in one feed, newest first. The last week is grouped by day, and older posts by month.",
+          "Add, move, delete, and turn on or off each RSS from the folder settings.",
+          "View one folder at a time or only unread posts, and search posts by title, summary, or source.",
+          "Mark posts as read or unread one at a time or several at once, with undo.",
+          "Allow access to each site once and posts load right away. Posts are checked at most once an hour, and RSS that has not changed is not downloaded again.",
+          "Turn RSS on or off in the settings, and choose how often posts are fetched, from every 30 minutes to every 12 hours.",
+          "If you updated from an earlier version, RSS starts turned off. Turn it on under Tools in the settings.",
+        ],
+      },
+      {
+        title: "Bookmarks",
+        items: [
+          "See the folders inside each folder above its bookmarks. Open one in place to see what is inside it, folders included, and rename or delete it from its menu.",
+        ],
+      },
+      {
+        title: "Fixes",
+        items: [
+          "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
+          "Keep the new tab usable when a saved date format is invalid.",
+          "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "Introducing Anew",
@@ -62,6 +120,35 @@ export const updatesMessages = {
     viewUpdates: "View update history",
   },
   ja: {
+    current: "使用中",
+    rssSections: [
+      {
+        title: "AnewでRSSを読めます",
+        items: [
+          "ブックマークのフォルダをRSSフォルダに選ぶと、その中のRSSの新着記事を1か所で新しい順に読めます。直近1週間は日ごと、それより前は月ごとにまとまります。",
+          "フォルダの設定で、RSSの追加、移動、削除、1件ずつのオン・オフができます。",
+          "フォルダごとの表示や未読のみの表示、タイトル・概要・配信元での検索ができます。",
+          "記事を1件ずつ、またはまとめて既読・未読に切り替えられます。元に戻すこともできます。",
+          "サイトごとに一度アクセスを許可すると、すぐに記事を読み込みます。記事の確認は1時間に1回までで、変更のないRSSは再ダウンロードしません。",
+          "設定で RSS のオン・オフを切り替え、記事を取得する間隔を 30 分から 12 時間の間で選べます。",
+          "以前のバージョンから更新した場合、RSS はオフの状態で始まります。設定のツールで RSS をオンにできます。",
+        ],
+      },
+      {
+        title: "ブックマーク",
+        items: [
+          "フォルダの中のフォルダがブックマークの上に表示されます。その場で開いて中身（フォルダも含む）を見られ、メニューから名前の変更や削除もできます。",
+        ],
+      },
+      {
+        title: "安定性の向上",
+        items: [
+          "使われていないブラウザ検索の権限を求めなくなりました。ウェブ検索は選択した検索エンジンでこれまでどおり使えます。",
+          "保存された日付形式が正しくなくても、新しいタブを使い続けられます。",
+          "Chromeがブックマークやフォルダ名の空白を整えても、一部だけ保存された編集を重複なく保存し直します。",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "Anewになりました",
@@ -93,6 +180,35 @@ export const updatesMessages = {
     viewUpdates: "更新履歴を見る",
   },
   es: {
+    current: "En uso",
+    rssSections: [
+      {
+        title: "Lee RSS en Anew",
+        items: [
+          "Elige carpetas de marcadores como tus carpetas de RSS y lee sus entradas nuevas en un solo lugar, de la más reciente a la más antigua. La última semana se agrupa por día y lo anterior, por mes.",
+          "Añade, mueve, elimina y activa o desactiva cada RSS desde los ajustes de la carpeta.",
+          "Mira una carpeta a la vez o solo las entradas sin leer, y busca por título, resumen u origen.",
+          "Marca entradas como leídas o sin leer una a una o varias a la vez, con opción de deshacer.",
+          "Permite el acceso a cada sitio una sola vez y las entradas se cargan al instante. Se comprueban como máximo una vez por hora y los RSS sin cambios no se vuelven a descargar.",
+          "Activa o desactiva RSS en los ajustes y elige cada cuánto se obtienen las entradas, entre 30 minutos y 12 horas.",
+          "Si actualizas desde una versión anterior, RSS empieza desactivado. Actívalo en Herramientas, dentro de los ajustes.",
+        ],
+      },
+      {
+        title: "Marcadores",
+        items: [
+          "Las carpetas dentro de cada carpeta aparecen sobre sus marcadores. Ábrelas en el sitio para ver su contenido, carpetas incluidas, o usa su botón para abrir solo esa carpeta.",
+        ],
+      },
+      {
+        title: "Mejoras de estabilidad",
+        items: [
+          "Ya no se solicita el permiso de búsqueda del navegador, que no se usaba. La búsqueda web sigue disponible con el buscador que elijas.",
+          "La nueva pestaña sigue funcionando aunque un formato de fecha guardado no sea válido.",
+          "Se reintentan las ediciones guardadas a medias cuando Chrome normaliza los espacios de los títulos de marcadores o carpetas, sin crear duplicados.",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "Presentamos Anew",
@@ -124,6 +240,35 @@ export const updatesMessages = {
     viewUpdates: "Ver historial de actualizaciones",
   },
   zh: {
+    current: "当前使用",
+    rssSections: [
+      {
+        title: "在 Anew 中阅读 RSS",
+        items: [
+          "把书签文件夹选为 RSS 文件夹，就能在同一处按时间从新到旧阅读其中 RSS 的新文章。最近一周按天分组，更早的按月分组。",
+          "在文件夹设置中添加、移动、删除 RSS，并可逐个开启或关闭。",
+          "可按文件夹查看或只看未读文章，并按标题、摘要或来源搜索文章。",
+          "可逐篇或批量将文章标为已读或未读，还能撤销。",
+          "每个网站只需允许一次访问，文章就会立即加载。文章最多每小时检查一次，没有变化的 RSS 不会重复下载。",
+          "可在设置中开启或关闭 RSS，并在 30 分钟到 12 小时之间选择获取文章的间隔。",
+          "如果是从旧版本更新的，RSS 默认处于关闭状态。可在设置的工具中开启。",
+        ],
+      },
+      {
+        title: "书签",
+        items: [
+          "文件夹中的子文件夹会显示在书签上方。可就地展开查看其中内容（包括子文件夹），并可在其菜单中重命名或删除。",
+        ],
+      },
+      {
+        title: "稳定性改进",
+        items: [
+          "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
+          "即使保存的日期格式无效，新标签页也能继续使用。",
+          "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "焕新为 Anew",
