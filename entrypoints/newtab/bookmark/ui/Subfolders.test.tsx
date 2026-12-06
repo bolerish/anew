@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { getMessages } from "~shared/i18n";
 
-import { deleteFolder } from "../api/update";
+import { deleteFolder, updateTitle } from "../api/update";
 import { BookmarkProvider } from "../model/Provider";
 import type { BookmarkSubfolder } from "../model/types";
 import { Subfolders } from "./Subfolders";
@@ -98,4 +98,48 @@ test("the menu of a subfolder edits its name or deletes it", async () => {
   fireEvent.click(getByRole("button", { name: "Empty Folder options" }));
   fireEvent.click(await findByRole("menuitem", { name: "Delete folder" }));
   await waitFor(() => expect(deleteFolder).toHaveBeenCalledWith(expect.objectContaining({ id: "empty" })));
+});
+
+function renameTools(view: ReturnType<typeof renderSubfolders>) {
+  fireEvent.click(view.getByRole("button", { name: "Tools", hidden: true }));
+  const input = view.getByLabelText("Folder name") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "Utilities" } });
+  return input;
+}
+
+test("the name of a subfolder opens its rename form in edit mode, with the name selected", () => {
+  const view = renderSubfolders({ isEditMode: true });
+
+  fireEvent.click(view.getByRole("button", { name: "Tools", hidden: true }));
+  const input = view.getByLabelText("Folder name") as HTMLInputElement;
+  expect(input.value).toBe("Tools");
+  expect(document.activeElement).toBe(input);
+  expect(input.closest("form")?.hasAttribute("data-inline-bookmark-editor")).toBe(true);
+  expect(input.closest("form")?.hasAttribute("data-bookmark-draft")).toBe(true);
+  expect(view.getByRole("button", { name: "Tools Expand or collapse folder" })).toBeTruthy();
+});
+
+test("the rename form of a subfolder saves with Enter", async () => {
+  const view = renderSubfolders({ isEditMode: true });
+
+  fireEvent.keyDown(renameTools(view), { key: "Enter" });
+  await waitFor(() => expect(updateTitle).toHaveBeenCalledWith("tools", "Utilities"));
+  await waitFor(() => expect(view.queryByLabelText("Folder name")).toBeNull());
+});
+
+test("the rename form of a subfolder saves with its button", async () => {
+  const view = renderSubfolders({ isEditMode: true });
+
+  renameTools(view);
+  fireEvent.click(view.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(updateTitle).toHaveBeenCalledWith("tools", "Utilities"));
+  await waitFor(() => expect(view.queryByLabelText("Folder name")).toBeNull());
+});
+
+test("the rename form of a subfolder closes without saving on Escape", () => {
+  const view = renderSubfolders({ isEditMode: true });
+
+  fireEvent.keyDown(renameTools(view), { key: "Escape" });
+  expect(view.queryByLabelText("Folder name")).toBeNull();
+  expect(updateTitle).not.toHaveBeenCalled();
 });
