@@ -3,11 +3,20 @@ import type { Language } from "~shared/lib/preferences";
 import { updateStoredValue } from "~shared/lib/write-lock";
 
 import { localizeCity } from "../api/weather";
-import { weatherSettings, loadWeather, type City, type Weather, type WeatherSettings } from "./weather";
+import {
+  getInitialWeather,
+  weatherSettings,
+  loadWeather,
+  type City,
+  type Weather,
+  type WeatherSettings,
+} from "./weather";
 
 export function useWeather(settings: WeatherSettings, language: Language) {
-  const [data, setData] = useState<Weather | null>(null);
-  const [loading, setLoading] = useState(false);
+  // The last reading is shown at once, even when it is old, and replaced when a new one arrives. A new tab
+  // starts out loading, so it never flashes an error before the first answer.
+  const [data, setData] = useState<Weather | null>(getInitialWeather);
+  const [loading, setLoading] = useState(() => settings.enabled && settings.city !== null);
   useEffect(() => {
     const city = settings.city;
     if (!settings.enabled || !city || city.language === language) return;
@@ -41,9 +50,11 @@ export function useWeather(settings: WeatherSettings, language: Language) {
   }, [settings.enabled, settings.city, language]);
   useEffect(() => {
     let active = true;
-    setData(null);
-    setLoading(false);
-    if (!settings.enabled || !settings.city) return;
+    if (!settings.enabled || !settings.city) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     void loadWeather()
       .then((result) => {
