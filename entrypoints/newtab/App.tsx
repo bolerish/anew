@@ -16,6 +16,7 @@ import { EditFrame, EditToolbar } from "./bookmark/ui/EditToolbar";
 import { FeedPage, ViewNav, getInitialView, sanitizeView, useViewHistory, useViewShortcuts, viewStorage } from "./feed";
 import { contentLayout } from "./layout.stylex";
 import { useAppearanceSync } from "./settings/appearance";
+import { useSettingsShortcut } from "./settings/model/useSettingsShortcut";
 import { Setting } from "./settings/ui/Setting";
 import { ShortcutHints } from "./ui/ShortcutHints";
 import { Weather } from "./weather/ui/Weather";
@@ -116,11 +117,11 @@ export default function App() {
 
   const [open, setOpen] = useState(false);
   const { session, hasDraft, editMessage, finishEditing, discardEditing } = useEditMode({
-    open,
+    settingsOpen: open,
     enabled: isBookmarkView,
-    setOpen,
     loadBookmarks: bookmarks.loadBookmarks,
   });
+  useSettingsShortcut(open, setOpen);
   const isEditMode = session.active;
   useViewShortcuts(changeView, !isEditMode && preferences.rssEnabled);
 
