@@ -2,6 +2,7 @@ import { sizeVars } from "@bolerish/tokens/semantic.stylex";
 import { colorVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { Badge } from "@bolerish/ui/badge";
 import { Button } from "@bolerish/ui/button";
+import { ScrollArea, ScrollAreaViewport, ScrollAreaContent } from "@bolerish/ui/scroll-area";
 import {
   Timeline,
   TimelineItem,
@@ -15,15 +16,21 @@ import * as stylex from "@stylexjs/stylex";
 import { updatesMessages } from "~shared/i18n/updates";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
 
+import { browser } from "#imports";
+
 import { contentLayout } from "../../layout.stylex";
-import { getUpdateEntries } from "../model/updates";
+import { getUpdateEntries, getUpdateStatus } from "../model/updates";
 const styles = stylex.create({
   page: {
-    flexShrink: 0,
+    flex: 1,
+    minHeight: 0,
+    height: "100%",
+    overflow: "hidden",
     minWidth: 0,
     color: colorVars.fgPrimary,
     fontFamily: typo.fontFamilyBody,
   },
+  viewport: { minHeight: 0 },
   header: {
     position: "sticky",
     top: 0,
@@ -51,7 +58,7 @@ const styles = stylex.create({
     paddingInline: 14,
     paddingBlock: 1,
   },
-  version: { display: "flex", alignItems: "center", gap: spacingVars.space2 },
+  version: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: spacingVars.space2 },
   releaseSection: { display: "grid", gap: spacingVars.space2, marginTop: spacingVars.space4 },
   releaseHeading: { margin: 0, fontSize: typo.fontSizeSm, fontWeight: typo.fontWeightSemibold },
   sectionTitle: { fontSize: typo.fontSizeSm, fontWeight: typo.fontWeightSemibold, margin: 0 },
@@ -62,56 +69,66 @@ export function UpdatesPage({ onBack }: { onBack?: () => void }) {
   const { width, language } = usePreferences();
   const copy = updatesMessages[language];
   const entries = getUpdateEntries(language);
+  const currentVersion = browser.runtime.getManifest().version;
   const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" });
   const { settings: labels } = useLanguage();
   return (
-    <div {...stylex.props(styles.page, contentLayout.page, contentLayout.width(width))}>
-      <header {...stylex.props(styles.header)}>
-        {onBack ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-            xstyle={styles.back}
-            aria-label={labels.back}
-            title={labels.back}
-            onClick={onBack}
-          >
-            <CaretLeftIcon aria-hidden="true" />
-          </Button>
-        ) : null}
-        <h1 {...stylex.props(styles.title)}>{labels.updates}</h1>
-      </header>
-      <div {...stylex.props(styles.content)}>
-        <Timeline>
-          {entries.map((entry, index) => (
-            <TimelineItem key={entry.version}>
-              <TimelineIndicator />
-              <TimelineContent>
-                <TimelineTitle>
-                  <div {...stylex.props(styles.version)}>
-                    <h2 {...stylex.props(styles.sectionTitle)}>{entry.version}</h2>
-                    {index === 0 ? <Badge variant="primary">{copy.latest}</Badge> : null}
-                  </div>
-                </TimelineTitle>
-                <TimelineTime dateTime={entry.date}>
-                  {dateFormat.format(new Date(`${entry.date}T00:00:00Z`))}
-                </TimelineTime>
-                {entry.sections.map((section) => (
-                  <div key={section.title} {...stylex.props(styles.releaseSection)}>
-                    {section.title ? <h3 {...stylex.props(styles.releaseHeading)}>{section.title}</h3> : null}
-                    <ul {...stylex.props(styles.list)}>
-                      {section.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </TimelineContent>
-            </TimelineItem>
-          ))}
-        </Timeline>
-      </div>
-    </div>
+    <ScrollArea xstyle={styles.page}>
+      <ScrollAreaViewport xstyle={styles.viewport}>
+        <ScrollAreaContent xstyle={[contentLayout.page, contentLayout.width(width)]}>
+          <header {...stylex.props(styles.header)}>
+            {onBack ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
+                xstyle={styles.back}
+                aria-label={labels.back}
+                title={labels.back}
+                onClick={onBack}
+              >
+                <CaretLeftIcon aria-hidden="true" />
+              </Button>
+            ) : null}
+            <h1 {...stylex.props(styles.title)}>{labels.updates}</h1>
+          </header>
+          <div {...stylex.props(styles.content)}>
+            <Timeline>
+              {entries.map((entry) => (
+                <TimelineItem key={entry.version}>
+                  <TimelineIndicator />
+                  <TimelineContent>
+                    <TimelineTitle>
+                      <div {...stylex.props(styles.version)}>
+                        <h2 {...stylex.props(styles.sectionTitle)}>{entry.version}</h2>
+                        {getUpdateStatus(entry, entries, currentVersion).current ? (
+                          <Badge variant="secondary">{copy.current}</Badge>
+                        ) : null}
+                        {getUpdateStatus(entry, entries, currentVersion).latest ? (
+                          <Badge variant="primary">{copy.latest}</Badge>
+                        ) : null}
+                      </div>
+                    </TimelineTitle>
+                    <TimelineTime dateTime={entry.date}>
+                      {dateFormat.format(new Date(`${entry.date}T00:00:00Z`))}
+                    </TimelineTime>
+                    {entry.sections.map((section) => (
+                      <div key={section.title} {...stylex.props(styles.releaseSection)}>
+                        {section.title ? <h3 {...stylex.props(styles.releaseHeading)}>{section.title}</h3> : null}
+                        <ul {...stylex.props(styles.list)}>
+                          {section.items.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </TimelineContent>
+                </TimelineItem>
+              ))}
+            </Timeline>
+          </div>
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
+    </ScrollArea>
   );
 }

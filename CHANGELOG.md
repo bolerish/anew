@@ -1,6 +1,34 @@
 # Changelog
 
-## Unreleased
+## Version v1.3.0
+
+Released on 2026-12-07.
+
+### Read RSS in Anew
+
+<!-- prettier-ignore -->
+- Choose bookmark folders as your RSS folders and read their new posts in one
+    feed, newest first. The last week is grouped by day, and older posts by
+    month.
+- Add, move, delete, and turn on or off each RSS from the folder settings.
+- View one folder at a time or only unread posts, and search posts by title,
+    summary, or source.
+- Mark posts as read or unread one at a time or several at once, with undo.
+- Allow access to each site once and posts load right away. Posts are checked
+    at most once an hour, and RSS that has not changed is not downloaded again.
+- Turn RSS on or off in the settings, and choose how often posts are fetched,
+    from every 30 minutes to every 12 hours.
+- If you updated from an earlier version, RSS starts turned off. Turn it on
+    under Tools in the settings.
+
+### Bookmarks
+
+<!-- prettier-ignore -->
+- See the folders inside each folder above its bookmarks. Open one in place to
+    see what is inside it, folders included, and rename or delete it from its
+    menu.
+
+### Fixes
 
 <!-- prettier-ignore -->
 - Stop requesting the unused browser search permission. Web search remains
