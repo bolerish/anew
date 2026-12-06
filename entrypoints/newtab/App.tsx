@@ -27,6 +27,7 @@ import { useStorageValue } from "~/entrypoints/shared/hooks/useStorageValue";
 
 import { undoEditing, redoEditing } from "./bookmark/model/edit-session";
 import { useEditMode } from "./bookmark/model/useEditMode";
+import { FeedPage, ViewNav, getInitialView, sanitizeView, useViewHistory, useViewShortcuts, viewStorage } from "./feed";
 import { contentLayout } from "./layout.stylex";
 import { appearanceStorage, getInitialAppearanceSettings } from "./settings/appearance";
 import { sanitizeAppearanceSettings } from "./settings/appearance/model/sanitize";
@@ -80,16 +81,22 @@ const styles = stylex.create({
     alignItems: "center",
     flexWrap: "wrap",
     gap: spacingVars.space3,
-    justifyContent: { default: "flex-start", "@container newtab-content (max-width: 500px)": "flex-end" },
-    width: { default: "auto", "@container newtab-content (max-width: 500px)": "100%" },
+    // As tall as the tabs beside it, so the two sit on one centerline, or form two even lines when wrapped.
+    minHeight: sizeVars.controlMd,
+    // Digits of one width, so the tabs after the clock do not shift when the minute changes.
+    fontVariantNumeric: "tabular-nums",
   },
+  // One line: the date and weather where they have always been, and at the other end one link to the other page,
+  // Bookmarks or RSS. When the page is too narrow for both, the link wraps below.
   header: {
     display: "flex",
-    alignItems: "center",
     flexWrap: "wrap",
-    gap: spacingVars.space3,
+    alignItems: "center",
+    justifyContent: "space-between",
+    columnGap: spacingVars.space4,
     marginBottom: spacingVars.space6,
-    paddingInline: spacingVars.space4,
+    minHeight: sizeVars.controlMd,
+    paddingInlineStart: spacingVars.space4,
   },
   editFrame: {
     position: "fixed",
@@ -230,14 +237,22 @@ export default function App() {
   );
   const shortcutSettings = useStorageValue(shortcutStorage, getInitialShortcutSettings);
 
+  // With the reader switched off in the settings, the bookmarks are all there is.
+  const storedView = sanitizeView(useStorageValue(viewStorage, getInitialView));
+  const view = preferences.rssEnabled ? storedView : "bookmarks";
+  const isBookmarkView = view === "bookmarks";
+  const changeView = useViewHistory(view);
+
   const [open, setOpen] = useState(false);
   const { session, hasDraft, editMessage, finishEditing, discardEditing } = useEditMode({
     open,
+    enabled: isBookmarkView,
     setOpen,
     settings: storedBookmarkSettings,
     loadBookmarks,
   });
   const isEditMode = session.active;
+  useViewShortcuts(changeView, !isEditMode && preferences.rssEnabled);
   const canEditBookmarks = isEditMode && !session.busy && !session.failed;
   const isToolbarBlocked = session.busy || hasDraft;
   const hasChangesToSave = session.canUndo || session.failed;
@@ -246,9 +261,11 @@ export default function App() {
   return (
     <div {...stylex.props(styles.layout, open && styles.drawerOpen)}>
       <div aria-hidden="true" {...stylex.props(styles.editFrame, isEditMode && styles.editFrameActive)} />
-      <a href="#bookmark-content" {...stylex.props(styles.skip)}>
-        {UI_LANGUAGE.bookmark.skipToBookmarks}
-      </a>
+      {isBookmarkView ? (
+        <a href="#bookmark-content" {...stylex.props(styles.skip)}>
+          {UI_LANGUAGE.bookmark.skipToBookmarks}
+        </a>
+      ) : null}
       <main {...stylex.props(styles.root, contentLayout.page, contentLayout.width(preferences.width))}>
         <Toaster
           position="top-right"
@@ -256,47 +273,58 @@ export default function App() {
           clearAllProps={{ children: UI_LANGUAGE.feedback.clearAll }}
         />
         <header {...stylex.props(styles.header)}>
-          <h1 {...stylex.props(styles.hiddenTitle)}>{UI_LANGUAGE.settings.bookmarks}</h1>
+          <h1 {...stylex.props(styles.hiddenTitle)}>
+            {isBookmarkView ? UI_LANGUAGE.settings.bookmarks : UI_LANGUAGE.feed.feeds}
+          </h1>
           <div {...stylex.props(styles.headerInfo)}>
             <DateTime />
             <Weather />
           </div>
-          <div {...stylex.props(styles.location)}>
-            {locations.length > 1 ? (
-              <LocationPicker
-                locations={locations}
-                selectedLocationId={selectedLocationId}
-                onLocationChange={setSelectedLocation}
-                size="sm"
-              />
-            ) : null}
-          </div>
+          {preferences.rssEnabled ? <ViewNav value={view} disabled={isEditMode} onChange={changeView} /> : null}
         </header>
-        {preferences.searchEnabled ? (
-          <div {...stylex.props(styles.searchRow)}>
-            <div {...stylex.props(styles.search)}>
-              <SearchBar
-                results={search.visibleFolders.flatMap((folder) => folder.items)}
-                onSearch={search.search}
-                onValueChange={search.setQuery}
-                value={search.query}
-              />
-            </div>
-          </div>
-        ) : null}
-        <Bookmark
-          disabled={session.busy || session.failed}
-          key={String(isEditMode)}
-          isEditMode={canEditBookmarks}
-          settings={bookmarkSettings}
-          bookmarkIconMode={appearanceSettings.bookmarkIconDisplayMode}
-          folders={folders}
-          isSearchActive={false}
-          rootTitle={selectedLocation?.title ?? null}
-          selectedLocationId={selectedLocationId}
-          visibleFolders={folders}
-          onBookmarksChange={loadBookmarks}
-        />
+        {isBookmarkView ? (
+          <>
+            {preferences.searchEnabled || locations.length > 1 ? (
+              <div {...stylex.props(styles.searchRow)}>
+                {preferences.searchEnabled ? (
+                  <div {...stylex.props(styles.search)}>
+                    <SearchBar
+                      results={search.visibleFolders.flatMap((folder) => folder.items)}
+                      onSearch={search.search}
+                      onValueChange={search.setQuery}
+                      value={search.query}
+                    />
+                  </div>
+                ) : null}
+                {locations.length > 1 ? (
+                  <div {...stylex.props(styles.location)}>
+                    <LocationPicker
+                      locations={locations}
+                      selectedLocationId={selectedLocationId}
+                      onLocationChange={setSelectedLocation}
+                      size="sm"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            <Bookmark
+              disabled={session.busy || session.failed}
+              key={String(isEditMode)}
+              isEditMode={canEditBookmarks}
+              settings={bookmarkSettings}
+              bookmarkIconMode={appearanceSettings.bookmarkIconDisplayMode}
+              folders={folders}
+              isSearchActive={false}
+              rootTitle={selectedLocation?.title ?? null}
+              selectedLocationId={selectedLocationId}
+              visibleFolders={folders}
+              onBookmarksChange={loadBookmarks}
+            />
+          </>
+        ) : (
+          <FeedPage />
+        )}
         <footer {...stylex.props(styles.footer)}>
           <div {...stylex.props(styles.footerRow)}>
             <div
@@ -397,9 +425,22 @@ export default function App() {
             </div>
             <div {...stylex.props(styles.footerControls)}>
               <div {...stylex.props(styles.hints, !shortcutSettings.showShortcutHints && styles.hideHints)}>
-                {preferences.searchEnabled ? <ShortcutHint keys={["/"]} label={UI_LANGUAGE.search.label} /> : null}
-                <ShortcutHint keys={["E"]} label={UI_LANGUAGE.bookmark.editMode} />
-                <ShortcutHint keys={["↑", "↓", "←", "→"]} label={UI_LANGUAGE.bookmark.moveSelection} />
+                {isBookmarkView ? (
+                  <>
+                    {preferences.searchEnabled ? <ShortcutHint keys={["/"]} label={UI_LANGUAGE.search.label} /> : null}
+                    <ShortcutHint keys={["E"]} label={UI_LANGUAGE.bookmark.editMode} />
+                    <ShortcutHint keys={["↑", "↓", "←", "→"]} label={UI_LANGUAGE.bookmark.moveSelection} />
+                  </>
+                ) : (
+                  // The reader has no edit mode or bookmark selection, but "/" still jumps to its search.
+                  <ShortcutHint keys={["/"]} label={UI_LANGUAGE.search.label} />
+                )}
+                {preferences.rssEnabled ? (
+                  <ShortcutHint
+                    keys={[isBookmarkView ? "R" : "B"]}
+                    label={isBookmarkView ? UI_LANGUAGE.feed.feeds : UI_LANGUAGE.settings.bookmarks}
+                  />
+                ) : null}
               </div>
               <Setting open={open} onOpenChange={setOpen} />
             </div>

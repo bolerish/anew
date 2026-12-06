@@ -46,6 +46,12 @@ export async function createItem(rawInput: z.input<typeof createItemSchema>): Pr
   return "created";
 }
 
-export async function createFolder(input: z.input<typeof createFolderSchema>): Promise<void> {
-  await performBookmarkCommand({ type: "create", id: crypto.randomUUID(), input: createFolderSchema.parse(input) });
+/**
+ * Creates a folder and returns the id to refer to it by. A later move into it may use that id before the
+ * browser has answered with the real one, which the edit session translates.
+ */
+export async function createFolder(input: z.input<typeof createFolderSchema>): Promise<string> {
+  const id = crypto.randomUUID();
+  await performBookmarkCommand({ type: "create", id, input: createFolderSchema.parse(input) });
+  return id;
 }

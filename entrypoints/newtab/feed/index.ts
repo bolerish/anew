@@ -6,3 +6,8 @@ export { loadInitialSources };
 export function loadInitialFeedData() {
   return Promise.allSettled([loadInitialFeedCache(), loadInitialReadState()]);
 }
+export { getInitialView, loadInitialView, sanitizeView, saveView, viewStorage, type View } from "./model/view";
+export { useViewHistory } from "./model/viewHistory";
+export { useViewShortcuts } from "./model/viewShortcuts";
+export { FeedPage } from "./ui/FeedPage";
+export { ViewNav } from "./ui/ViewNav";
