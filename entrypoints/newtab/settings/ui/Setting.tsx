@@ -71,7 +71,6 @@ const styles = stylex.create({
     transitionProperty: "none",
     ":is([data-starting-style], [data-ending-style])": { opacity: 1, transform: "none" },
   },
-  readerBack: { position: "sticky", top: 0, alignSelf: "flex-start", margin: spacingVars.space4 },
 
   heading: {
     color: colorVars.fgPrimary,
@@ -145,21 +144,6 @@ const styles = stylex.create({
     fontSize: `calc(${typo.fontSizeSm} / var(--mds-content-scale, 1) * var(--mds-heading-scale, 1))`,
     marginBottom: spacingVars.space2,
   },
-  notes: {
-    whiteSpace: "pre-wrap",
-    overflowWrap: "anywhere",
-    fontFamily: "inherit",
-    fontSize: typo.fontSizeSm,
-    color: colorVars.fgSecondary,
-  },
-  links: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: spacingVars.space3,
-    color: colorVars.fgSecondary,
-    fontSize: typo.fontSizeXs,
-  },
-  link: { color: "inherit", textDecoration: "none" },
   home: { display: "grid", gap: spacingVars.space6 },
 });
 
