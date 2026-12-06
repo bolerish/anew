@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { BookmarkTreeNode } from "~newtab/bookmark/model/types";
 
-import { deriveSources, findFolderIdByName, normalizeFeedUrl } from "./sources";
+import { deriveSources, findFolderIdByName, normalizeFeedUrl, toBookmark } from "./sources";
 import { selectTimeline } from "./timeline";
 
 const mark = (id: string, title: string, url: string): BookmarkTreeNode => ({ id, title, url });
@@ -86,4 +86,9 @@ test("the browser's own root folders cannot be chosen as a source", () => {
   const { groups, feeds } = deriveSources(tree, ["1", "20"], new Set());
   expect(groups.map((group) => group.id)).toEqual(["20"]);
   expect(feeds.map((feed) => feed.title)).toEqual(["A", "B"]);
+});
+
+test("an RSS maps back to the bookmark it was read from", () => {
+  const [feed] = deriveSources(tree, ["40"], new Set()).feeds;
+  expect(toBookmark(feed)).toEqual({ id: "41", parentId: "40", title: "A again", url: "https://a.example/rss/" });
 });

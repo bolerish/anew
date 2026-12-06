@@ -10,11 +10,11 @@ import { Button } from "@bolerish/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@bolerish/ui/dialog";
 import * as stylex from "@stylexjs/stylex";
 import { Fragment, useState } from "react";
-import { resolveBookmarkNode } from "~newtab/bookmark/lib/tree";
 import type { BookmarkTreeNode } from "~newtab/bookmark/model/types";
 import { useLanguage } from "~shared/lib/preferences";
 
-import { deriveSources, listFolders, type SourceSet } from "../lib/sources";
+import { describeViewedFolder, pickViewedFolder } from "../lib/folders";
+import { listFolders, type SourceSet } from "../lib/sources";
 import { changeSources, setFolderChosen, type SourceSettings } from "../model/store";
 import type { FeedCache } from "../model/types";
 import { setViewedFolder, useViewedFolder } from "../model/viewedFolder";
@@ -99,38 +99,8 @@ export function SourcesDialog({ bookmarkTree, cache, open, settings, sources, on
   // The browser's root folders (Bookmarks bar, ...) only head a section; the folders under them are the choices.
   const folders = entries.filter((folder) => folder.depth > 0);
   const chosen = new Set(settings.folderIds ?? []);
-  const viewedId = folders.some((folder) => folder.id === remembered)
-    ? remembered
-    : (sources.groups[0]?.id ?? folders[0]?.id ?? null);
-  const viewed = folders.find((folder) => folder.id === viewedId);
-  // The way down to the open folder, from the folder at the top of its section.
-  const path: typeof entries = [];
-  let pathDepth = Infinity;
-  for (let index = entries.findIndex((entry) => entry.id === viewedId); index >= 0; index--) {
-    const entry = entries[index];
-    if (entry.depth > 0 && entry.depth < pathDepth) {
-      path.unshift(entry);
-      pathDepth = entry.depth;
-    }
-  }
-  const viewedGroup = sources.groups.find((group) => group.id === viewedId);
-  // The open folder lists the bookmarks that are directly in it. Folders inside it are rows above them, and
-  // their bookmarks are not mixed in, although a chosen folder still reads them.
-  const viewedNode = resolveBookmarkNode(bookmarkTree, viewedId);
-  const directIds = new Set(
-    (viewedNode?.children ?? []).filter((node) => node.url !== undefined).map((node) => node.id),
-  );
-  // A folder that is not chosen yet lists the bookmarks it would bring in, and they can be managed all the same.
-  const viewedFeeds = (
-    viewedGroup
-      ? sources.feeds.filter((feed) => feed.groupId === viewedGroup.id)
-      : viewed
-        ? deriveSources(bookmarkTree, [viewed.id], new Set()).feeds
-        : []
-  ).filter((feed) => directIds.has(feed.bookmarkId));
-  const subfolders = (viewedNode?.children ?? [])
-    .filter((node) => node.children !== undefined)
-    .map((node) => ({ id: node.id, title: folderLabel(node.id, node.title), count: countBookmarks(node) }));
+  const viewedId = pickViewedFolder(folders, sources.groups, remembered);
+  const viewed = describeViewedFolder(bookmarkTree, entries, sources, viewedId);
 
   function changeSelection(keys: readonly string[], isSelected: boolean) {
     setSelected((current) => {
@@ -170,8 +140,8 @@ export function SourcesDialog({ bookmarkTree, cache, open, settings, sources, on
               <>
                 <Breadcrumb aria-label={copy.folderPath}>
                   <BreadcrumbList>
-                    {path.map((folder, index) =>
-                      index < path.length - 1 ? (
+                    {viewed.path.map((folder, index) =>
+                      index < viewed.path.length - 1 ? (
                         <Fragment key={folder.id}>
                           <BreadcrumbItem>
                             <Button
@@ -200,12 +170,15 @@ export function SourcesDialog({ bookmarkTree, cache, open, settings, sources, on
                 </Breadcrumb>
                 <SourceFolder
                   cache={cache}
-                  feeds={viewedFeeds}
-                  folder={viewedGroup ?? { id: viewed.id, title: viewed.title }}
+                  feeds={viewed.feeds}
+                  folder={viewed.folder}
                   folders={folders}
-                  subfolders={subfolders}
+                  subfolders={viewed.subfolders.map((subfolder) => ({
+                    ...subfolder,
+                    title: folderLabel(subfolder.id, subfolder.title),
+                  }))}
                   onOpenFolder={(id) => void setViewedFolder(id)}
-                  isSource={viewedGroup !== undefined}
+                  isSource={viewed.isSource}
                   selected={selected}
                   onSelectedChange={changeSelection}
                 />
@@ -216,11 +189,4 @@ export function SourcesDialog({ bookmarkTree, cache, open, settings, sources, on
       </DialogContent>
     </Dialog>
   );
-}
-
-/** Every bookmark in a folder, the ones in its folders included. */
-function countBookmarks(node: BookmarkTreeNode): number {
-  let count = 0;
-  for (const child of node.children ?? []) count += child.url === undefined ? countBookmarks(child) : 1;
-  return count;
 }
