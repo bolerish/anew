@@ -10,6 +10,7 @@ import { FolderActionsMenu } from "~newtab/bookmark/ui/FolderActionsMenu";
 import { notifyError } from "~shared/lib/notify-error";
 import { useLanguage } from "~shared/lib/preferences";
 
+import { buildSections, type FolderEntry, type FolderNode } from "../lib/folders";
 import { AddFolderForm } from "./AddFolderForm";
 import { useFolderLabel } from "./messages";
 import { RenameFolderForm } from "./RenameFolderForm";
@@ -110,33 +111,6 @@ function AddFolderRow({ parentId }: { parentId: string }) {
       )}
     </div>
   );
-}
-
-/** A folder of the bookmark tree, listed with the depth the tree gives it (the browser's root folders are 0). */
-export type FolderEntry = { id: string; title: string; depth: number };
-type FolderNode = { folder: FolderEntry; children: FolderNode[] };
-type FolderSection = { root: FolderEntry; nodes: FolderNode[] };
-
-/** The flat, depth-first list as a tree: each root folder heads a section, and the folders under it nest. */
-function buildSections(entries: readonly FolderEntry[]): FolderSection[] {
-  const sections: FolderSection[] = [];
-  const path: FolderNode[] = [];
-  for (const entry of entries) {
-    if (entry.depth === 0) {
-      sections.push({ root: entry, nodes: [] });
-      path.length = 0;
-      continue;
-    }
-    const section = sections.at(-1);
-    if (!section) continue;
-    const node: FolderNode = { folder: entry, children: [] };
-    path.length = entry.depth - 1;
-    const parent = path.at(-1);
-    (parent ? parent.children : section.nodes).push(node);
-    path.push(node);
-  }
-  // A root with no folders under it has nothing to show.
-  return sections.filter((section) => section.nodes.length > 0);
 }
 
 type FolderTreeProps = {

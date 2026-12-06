@@ -1,5 +1,5 @@
 import { deriveLocations, resolveBookmarkNode } from "~newtab/bookmark/lib/tree";
-import { ROOT_BOOKMARK_ID, type BookmarkTreeNode } from "~newtab/bookmark/model/types";
+import { ROOT_BOOKMARK_ID, type BookmarkItem, type BookmarkTreeNode } from "~newtab/bookmark/model/types";
 
 import { toWebUrl } from "./text";
 
@@ -14,6 +14,11 @@ export type FeedSource = {
   disabled: boolean;
 };
 export type SourceSet = { groups: FeedGroup[]; feeds: FeedSource[] };
+
+/** The bookmark an RSS was read from, for the bookmark API. */
+export function toBookmark(feed: FeedSource): BookmarkItem {
+  return { id: feed.bookmarkId, parentId: feed.groupId, title: feed.title, url: feed.url };
+}
 
 /** Same address regardless of fragment or trailing slash on the path. */
 export function normalizeFeedUrl(value: string): string {
