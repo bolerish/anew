@@ -269,3 +269,61 @@ test("a page whose feed lives on another site asks for that site too", async () 
   expect(loaded?.error).toBeNull();
   expect(loaded?.items).toHaveLength(1);
 });
+
+test("a feed found earlier on another site that now only lists feeds on sites not allowed is not RSS", async () => {
+  const allowed = new Set(["https://blog.example/*", "https://feeds.example.net/*"]);
+  vi.spyOn(browser.permissions, "contains").mockImplementation((async ({ origins }: { origins: string[] }) =>
+    origins.every((origin) => allowed.has(origin))) as never);
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [] });
+  vi.spyOn(browser.bookmarks, "getTree").mockResolvedValue(
+    treeWith(mark("21", "Blog", "https://blog.example/")) as never,
+  );
+  await feedCacheStorage.setValue({
+    "https://blog.example/": {
+      fetchedAt: 0,
+      error: null,
+      feedUrl: "https://feeds.example.net/blog.xml",
+      etag: null,
+      lastModified: null,
+      items: [],
+    },
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(
+      async () =>
+        new Response(
+          '<!doctype html><html><head><link rel="alternate" type="application/rss+xml" href="https://elsewhere.example/blog.xml"></head></html>',
+        ),
+    ),
+  );
+
+  await refreshFeeds();
+  const [state] = Object.values(await feedCacheStorage.getValue());
+  expect(state?.error).toBe("parse");
+  expect(state?.feedUrl).toBe("https://feeds.example.net/blog.xml");
+  expect((await sourcesStorage.getValue()).disabled).toEqual(["https://blog.example/"]);
+  expect(takeNotFeeds()).toEqual(["Blog"]);
+});
+
+test("a page whose readable feed turns out to be another page is not RSS", async () => {
+  vi.spyOn(browser.permissions, "contains").mockResolvedValue(true as never);
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [] });
+  vi.spyOn(browser.bookmarks, "getTree").mockResolvedValue(
+    treeWith(mark("21", "Blog", "https://blog.example/")) as never,
+  );
+  const link = (href: string) =>
+    `<!doctype html><html><head><link rel="alternate" type="application/rss+xml" href="${href}"></head></html>`;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input) =>
+      String(input) === "https://blog.example/" ? new Response(link("/feed.xml")) : new Response(link("/other.xml")),
+    ),
+  );
+
+  await refreshFeeds();
+  const [state] = Object.values(await feedCacheStorage.getValue());
+  expect(state?.error).toBe("parse");
+  expect(state?.feedUrl).toBeNull();
+  expect(takeNotFeeds()).toEqual(["Blog"]);
+});

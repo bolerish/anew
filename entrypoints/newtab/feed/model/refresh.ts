@@ -2,8 +2,9 @@ import { preferenceStorage, sanitizePreferences } from "~shared/lib/preferences"
 
 import { browser } from "#imports";
 
-import { FeedLoadError, loadFeed } from "../api/load";
+import { FeedLoadError } from "../api/load";
 import { hasFeedAccess } from "../api/permission";
+import { loadResolvedFeed, type ResolvedFeed } from "../api/resolve";
 import type { ParsedItem } from "../lib/parse";
 import { deriveSources, type FeedSource, type SourceSet } from "../lib/sources";
 import { pruneReadState } from "./read";
@@ -97,7 +98,7 @@ async function refreshOne(source: FeedSource) {
         feedUrl: loaded.feedUrl === source.url ? null : loaded.feedUrl,
         etag: loaded.etag,
         lastModified: loaded.lastModified,
-        items: mergeItems(previous?.items ?? [], loaded.items, Date.now()),
+        items: mergeItems(previous?.items ?? [], loaded.feed.items, Date.now()),
       };
     } else {
       throw new FeedLoadError("network");
@@ -131,33 +132,23 @@ function emptyState(previous: FeedState | undefined): FeedState {
   };
 }
 
-type Loaded =
-  | { type: "unchanged" }
-  | { type: "feed"; feedUrl: string; items: ParsedItem[]; etag: string | null; lastModified: string | null };
-
-/** Load a bookmark's feed. A page that only advertises feeds resolves to the first one we may read. */
-async function load(address: string, original: string, previous: FeedState | undefined): Promise<Loaded> {
+/** Load a bookmark's feed, from the address it was last found at. */
+async function load(
+  address: string,
+  original: string,
+  previous: FeedState | undefined,
+): Promise<Extract<ResolvedFeed, { type: "feed" | "unchanged" }>> {
   if (!(await hasFeedAccess([address]))) throw new FeedLoadError("permission");
   // Validators only apply to the address they came from.
   const validators =
     previous?.feedUrl === address || (!previous?.feedUrl && address === original) ? previous : undefined;
-  const loaded = await loadFeed(address, validators);
-  if (loaded.type === "unchanged") return loaded;
-  if (loaded.type === "feed") {
-    return {
-      type: "feed",
-      feedUrl: address,
-      items: loaded.feed.items,
-      etag: loaded.etag,
-      lastModified: loaded.lastModified,
-    };
+  const resolved = await loadResolvedFeed(address, validators);
+  // The bookmark's own page waits for access to its feed. A feed found earlier that now lists others is not RSS.
+  if (resolved.type === "noAccess") {
+    throw new FeedLoadError(address === original ? "permission" : "parse", resolved.urls[0]);
   }
-  const access = await Promise.all(loaded.urls.map((candidate) => hasFeedAccess([candidate])));
-  const candidate = loaded.urls.find((_, index) => access[index]);
-  if (!candidate) throw new FeedLoadError(address === original ? "permission" : "parse", loaded.urls[0]);
-  const feed = await loadFeed(candidate);
-  if (feed.type !== "feed") throw new FeedLoadError("parse");
-  return { type: "feed", feedUrl: candidate, items: feed.feed.items, etag: feed.etag, lastModified: feed.lastModified };
+  if (resolved.type === "notAFeed") throw new FeedLoadError("parse");
+  return resolved;
 }
 
 /** Newest items first. Items without a date keep the first time they were seen. */
