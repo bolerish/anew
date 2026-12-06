@@ -16,6 +16,7 @@ let baseline = "";
 let completed = 0;
 const createdIds = new Map<string, string>();
 let state = { active: false, busy: false, failed: false, canUndo: false, canRedo: false, draft: null as Draft | null };
+export type EditSession = typeof state;
 export const getEditSession = () => state;
 export function subscribeEditSession(listener: () => void) {
   listeners.add(listener);

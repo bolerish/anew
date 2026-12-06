@@ -1,4 +1,4 @@
-import type { BookmarkFolder } from "~/entrypoints/newtab/bookmark";
+import type { BookmarkFolder } from "~newtab/bookmark/model/types";
 
 export function deriveVisibleBookmarkFolders(
   folders: readonly BookmarkFolder[],
