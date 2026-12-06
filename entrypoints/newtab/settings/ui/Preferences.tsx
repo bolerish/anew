@@ -15,7 +15,14 @@ import { Switch } from "@bolerish/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@bolerish/ui/toggle-group";
 import { CaretDownIcon, GlobeIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useLanguage, usePreferences, updatePreference, languages, CONTENT_WIDTH } from "~shared/lib/preferences";
+import {
+  useLanguage,
+  usePreferences,
+  updatePreference,
+  languages,
+  CONTENT_WIDTH,
+  RSS_INTERVALS,
+} from "~shared/lib/preferences";
 import { MenuRadioItem } from "~shared/ui/menu/CheckItems";
 
 const engineStyles = stylex.create({
@@ -219,6 +226,76 @@ function EngineLogo({ engine }: { engine: string }) {
     <img src={engineLogos[engine]} alt="" {...stylex.props(engineStyles.logo)} />
   ) : (
     <GlobeIcon aria-hidden="true" />
+  );
+}
+
+/** The unit-formatted length of an interval: "30m", "1h", or "30분", "1시간". */
+function intervalLabel(minutes: number, language: string) {
+  const hours = minutes >= 60;
+  return new Intl.NumberFormat(language, {
+    style: "unit",
+    unit: hours ? "hour" : "minute",
+    unitDisplay: "narrow",
+  }).format(hours ? minutes / 60 : minutes);
+}
+
+export function RssSetting() {
+  const labels = useLanguage().settings;
+  const { feed } = useLanguage();
+  const { rssEnabled, rssInterval, rssGifAutoplay, language } = usePreferences();
+  return (
+    <FieldGroup>
+      <Field>
+        <div {...stylex.props(engineStyles.fieldHeading)}>
+          <FieldLabel htmlFor="rss-enabled">{feed.feeds}</FieldLabel>
+          <Switch
+            id="rss-enabled"
+            checked={rssEnabled}
+            aria-describedby="rss-description"
+            onCheckedChange={(value) => void updatePreference("rssEnabled", value)}
+          />
+        </div>
+        <FieldDescription id="rss-description">{labels.rssDescription}</FieldDescription>
+      </Field>
+      {rssEnabled ? (
+        <Field>
+          <FieldLabel id="rss-interval-label">{labels.rssInterval}</FieldLabel>
+          <FieldDescription id="rss-interval-description">{labels.rssIntervalDescription}</FieldDescription>
+          <ToggleGroup
+            size="sm"
+            variant="soft"
+            xstyle={engineStyles.fill}
+            aria-labelledby="rss-interval-label"
+            aria-describedby="rss-interval-description"
+            value={[String(rssInterval)]}
+            onValueChange={(values) => {
+              const minutes = RSS_INTERVALS.find((candidate) => String(candidate) === values[0]);
+              if (minutes) void updatePreference("rssInterval", minutes);
+            }}
+          >
+            {RSS_INTERVALS.map((minutes) => (
+              <ToggleGroupItem key={minutes} value={String(minutes)} xstyle={engineStyles.option}>
+                {intervalLabel(minutes, language)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </Field>
+      ) : null}
+      {rssEnabled ? (
+        <Field>
+          <div {...stylex.props(engineStyles.fieldHeading)}>
+            <FieldLabel htmlFor="rss-gif-autoplay">{labels.rssGifAutoplay}</FieldLabel>
+            <Switch
+              id="rss-gif-autoplay"
+              checked={rssGifAutoplay}
+              aria-describedby="rss-gif-autoplay-description"
+              onCheckedChange={(value) => void updatePreference("rssGifAutoplay", value)}
+            />
+          </div>
+          <FieldDescription id="rss-gif-autoplay-description">{labels.rssGifAutoplayDescription}</FieldDescription>
+        </Field>
+      ) : null}
+    </FieldGroup>
   );
 }
 
