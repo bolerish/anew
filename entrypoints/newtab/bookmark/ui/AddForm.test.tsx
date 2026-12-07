@@ -2,7 +2,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { getMessages } from "~shared/i18n";
 
-import type { FolderDisplay } from "../../settings/bookmark/model/settings";
+import type { FolderDisplay } from "../../settings/bookmark/model/schema";
 import { BookmarkProvider } from "../model/Provider";
 import type { BookmarkIconDisplayMode } from "../model/types";
 import { useAddForm } from "../model/useAddForm";
