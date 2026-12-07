@@ -14,7 +14,7 @@ import {
   feedCacheStorage,
   sanitizeFeedCache,
   sanitizeSources,
-  setFeedDisabled,
+  setFeedsDisabled,
   sourcesStorage,
 } from "./store";
 import type { FeedError, FeedItem, FeedState } from "./types";
@@ -117,7 +117,7 @@ async function refreshOne(source: FeedSource) {
   // A page that is not RSS is switched off, so it is not asked again every day. Other errors may pass.
   if (next.error === "parse") {
     notFeeds.push(source.title);
-    await changeSources((current) => setFeedDisabled(current, source.key, true));
+    await changeSources((current) => setFeedsDisabled(current, [source.key], true));
   }
 }
 
