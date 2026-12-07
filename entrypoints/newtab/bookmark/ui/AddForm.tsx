@@ -12,8 +12,8 @@ import { stopInteraction } from "~shared/lib/event";
 import { useLanguage } from "~shared/lib/preferences";
 import { inputFocusStyles } from "~shared/styles/input-focus";
 
-import { useBookmarkContext } from "../model/Provider";
 import type { useAddForm } from "../model/useAddForm";
+import { useFolderDisplay } from "../model/useFolderDisplay";
 import { useFormFocus } from "../model/useFormFocus";
 import { editorStyles } from "./editor-styles";
 import { SaveError } from "./SaveError";
@@ -63,9 +63,8 @@ type AddFormProps = {
 
 export function AddForm({ form, view = "list" }: AddFormProps) {
   const UI_LANGUAGE = useLanguage();
-  const { bookmarkIconMode: defaultIconMode, folderDisplays } = useBookmarkContext();
-  const bookmarkIconMode = (form.parentId ? folderDisplays?.[form.parentId]?.icon : undefined) ?? defaultIconMode;
-  const showIcon = bookmarkIconMode !== "none";
+  const { iconMode } = useFolderDisplay(form.parentId);
+  const showIcon = iconMode !== "none";
   const focus = useFormFocus({
     onClose: form.closeForm,
     isOpen: form.isAddingBookmark,
@@ -105,11 +104,11 @@ export function AddForm({ form, view = "list" }: AddFormProps) {
             >
               {showIcon ? (
                 <div aria-hidden="true" {...stylex.props(styles.iconSlot, view === "icons" && styles.tileIcon)}>
-                  {bookmarkIconMode === "original" ? (
+                  {iconMode === "original" ? (
                     <GlobeIcon {...stylex.props(styles.icon)} />
                   ) : (
                     <span>
-                      {bookmarkIconMode === "dot" ? (
+                      {iconMode === "dot" ? (
                         <CircleIcon aria-hidden="true" weight="fill" {...stylex.props(styles.dot)} />
                       ) : (
                         "—"

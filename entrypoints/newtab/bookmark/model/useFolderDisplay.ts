@@ -13,15 +13,15 @@ type FolderDisplayState = {
 /**
  * How a folder is displayed: its own settings when it has them, the page's otherwise.
  *
- * @param folderId The folder whose bookmarks are displayed.
+ * @param folderId The folder whose bookmarks are displayed. With no folder, the page's display.
  * @returns The display, the view (a grid only with site icons), and the icons of its bookmarks.
  * @example
  * const { display, view } = useFolderDisplay(folder.id);
  */
-export function useFolderDisplay(folderId: string): FolderDisplayState {
+export function useFolderDisplay(folderId: string | null): FolderDisplayState {
   const { folderDisplays, folderViews, defaultView, bookmarkIconMode } = useBookmarkContext();
-  const display = folderDisplays?.[folderId] ?? { icon: bookmarkIconMode, showTitle: true };
-  const view = resolveBookmarkView(display.icon, folderViews[folderId] ?? defaultView);
+  const display = (folderId && folderDisplays?.[folderId]) || { icon: bookmarkIconMode, showTitle: true };
+  const view = resolveBookmarkView(display.icon, (folderId && folderViews[folderId]) || defaultView);
 
   return { display, view, iconMode: display.icon };
 }
