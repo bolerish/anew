@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import type { BookmarkSettings } from "../model/settings";
+import type { BookmarkSettings } from "../model/schema";
 import { remapCreatedIds } from "./remap";
 
 test("remapCreatedIds moves views, displays, and layouts to the browser's ids and keeps the input", () => {

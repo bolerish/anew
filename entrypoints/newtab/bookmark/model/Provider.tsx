@@ -12,7 +12,7 @@ export type BookmarkContextValue = {
   isEditMode: boolean;
   setActiveBookmark: (bookmark: InlineEditingBookmark | null) => void;
   bookmarkIconMode: BookmarkIconDisplayMode;
-  folderDisplays?: import("../../settings/bookmark/model/settings").BookmarkSettings["folderDisplays"];
+  folderDisplays?: import("../../settings/bookmark/model/schema").BookmarkSettings["folderDisplays"];
   folderViews: Record<string, "list" | "icons">;
   defaultView: "list" | "icons";
   visibleFolders: BookmarkFolder[];
@@ -20,7 +20,7 @@ export type BookmarkContextValue = {
 
 type BookmarkProviderProps = {
   bookmarkIconMode: BookmarkIconDisplayMode;
-  folderDisplays?: import("../../settings/bookmark/model/settings").BookmarkSettings["folderDisplays"];
+  folderDisplays?: import("../../settings/bookmark/model/schema").BookmarkSettings["folderDisplays"];
   folderViews: Record<string, "list" | "icons">;
   defaultView: "list" | "icons";
   children: ReactNode;

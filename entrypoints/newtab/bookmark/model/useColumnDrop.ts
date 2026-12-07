@@ -2,7 +2,8 @@ import { dropTargetForElements, monitorForElements } from "@atlaskit/pragmatic-d
 import { useEffect, useRef, useState } from "react";
 
 import { moveLayoutFolder, moveLayoutFolderToRow, moveLayoutFolderBeside } from "../../settings/bookmark/lib/layout";
-import { saveColumnLayout, type ColumnLayout } from "../../settings/bookmark/model/settings";
+import type { ColumnLayout } from "../../settings/bookmark/model/schema";
+import { saveColumnLayout } from "../../settings/bookmark/model/settings";
 import { isFolderDragData } from "../lib/dnd";
 import type { BookmarkFolder } from "./types";
 

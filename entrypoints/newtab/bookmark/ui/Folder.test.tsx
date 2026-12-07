@@ -2,7 +2,8 @@ import { fireEvent, render, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { getMessages } from "~shared/i18n";
 
-import { setFolderDisplay, setFolderView, type FolderDisplay } from "../../settings/bookmark/model/settings";
+import type { FolderDisplay } from "../../settings/bookmark/model/schema";
+import { setFolderDisplay, setFolderView } from "../../settings/bookmark/model/settings";
 import { moveItem } from "../api/move";
 import { deleteFolder, deleteItem, updateItem, updateTitle } from "../api/update";
 import { BookmarkProvider } from "../model/Provider";

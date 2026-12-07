@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 import { useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
 
-import { MAX_FOLDER_HEIGHT_REM } from "../../settings/bookmark/model/settings";
+import { MAX_FOLDER_HEIGHT_REM } from "../../settings/bookmark/model/schema";
 const KEYBOARD_STEP_REM = 1;
 /** Owns folder height preview and pointer/keyboard resizing; the caller persists display settings. */
 export function useFolderResize(saveHeight: (height: number | undefined) => Promise<void>) {

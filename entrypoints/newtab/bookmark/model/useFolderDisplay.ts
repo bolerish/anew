@@ -1,4 +1,4 @@
-import type { FolderDisplay } from "../../settings/bookmark/model/settings";
+import type { FolderDisplay } from "../../settings/bookmark/model/schema";
 import { resolveBookmarkView } from "../lib/item-view";
 import { useBookmarkContext } from "./Provider";
 import type { BookmarkIconDisplayMode } from "./types";

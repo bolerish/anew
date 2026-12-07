@@ -2,6 +2,7 @@ import { test } from "vitest";
 
 import * as dnd from "../../../bookmark/lib/dnd";
 import * as layoutModel from "../lib/layout";
+import { MAX_FOLDER_HEIGHT_REM } from "./schema";
 import * as settings from "./settings";
 
 import assert from "node:assert/strict";
@@ -183,7 +184,7 @@ test("stored folder displays fall back field by field and drop unreadable entrie
   assert.deepEqual(result.folderDisplays, {
     hidden: { icon: "none", showTitle: true },
     original: { icon: "original", showTitle: false },
-    loose: { icon: "dash", showTitle: true, minHeight: settings.MAX_FOLDER_HEIGHT_REM },
+    loose: { icon: "dash", showTitle: true, minHeight: MAX_FOLDER_HEIGHT_REM },
     short: { icon: "dot", showTitle: true },
   });
   assert.equal("folderDisplays" in settings.sanitizeBookmarkSettings({ folderDisplays: { a: { icon: 1 } } }), false);
