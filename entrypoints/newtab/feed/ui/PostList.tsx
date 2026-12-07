@@ -9,7 +9,7 @@ import { isRead, type ReadState } from "../lib/read";
 import type { FeedSource, SourceSet } from "../lib/sources";
 import { formatPeriodLabel, groupByPeriod } from "../lib/time";
 import type { TimelineItem } from "../lib/timeline";
-import { hideFeed, moveFeed } from "../model/feedActions";
+import { moveFeeds, showFeeds } from "../model/feedActions";
 import { markItemsRead, markItemsUnread } from "../model/read";
 import type { FeedView } from "../model/useFeedView";
 import { FeedCard } from "./FeedCard";
@@ -107,8 +107,8 @@ export function PostList({ view, sources, read, refreshing, onChooseFolders, onU
                           selected={view.isPicked(item)}
                           showDate={period.kind !== "day"}
                           onSelectedChange={(isPicked) => view.pick(item, isPicked)}
-                          onHide={() => void hideFeed(item.feed.key)}
-                          onMove={(groupId) => void moveFeed(item.feed, groupId)}
+                          onHide={() => showFeeds([item.feed.key], false)}
+                          onMove={(groupId) => void moveFeeds([item.feed], groupId)}
                           onRead={() => void markItemsRead([{ feedId: item.feed.key, itemId: item.id }])}
                           onToggleRead={() => toggleRead(item)}
                           onUnfollow={() => onUnfollow(item.feed)}

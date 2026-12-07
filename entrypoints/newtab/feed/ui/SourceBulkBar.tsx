@@ -15,7 +15,7 @@ import { useLanguage } from "~shared/lib/preferences";
 
 import type { FolderEntry } from "../lib/folders";
 import type { FeedGroup, FeedSource } from "../lib/sources";
-import { moveFeeds, removeFeeds, showFeeds } from "../model/sourceActions";
+import { moveFeeds, removeFeeds, showFeeds } from "../model/feedActions";
 import { AddFolderForm } from "./AddFolderForm";
 
 const styles = stylex.create({

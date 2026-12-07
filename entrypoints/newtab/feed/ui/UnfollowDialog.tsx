@@ -11,7 +11,7 @@ import {
 import { useLanguage } from "~shared/lib/preferences";
 
 import type { FeedSource } from "../lib/sources";
-import { unfollowFeed } from "../model/feedActions";
+import { removeFeeds } from "../model/feedActions";
 
 type UnfollowDialogProps = {
   /** The RSS to unfollow; the dialog is open while there is one. */
@@ -33,7 +33,7 @@ export function UnfollowDialog({ feed, onClose }: UnfollowDialogProps) {
           <AlertDialogCancel>{copy.cancel}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
-              if (feed) void unfollowFeed(feed);
+              if (feed) removeFeeds([feed]);
               onClose();
             }}
           >
