@@ -6,7 +6,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useLanguage } from "~shared/lib/preferences";
 
 import { resolveColumnLayout } from "../../settings/bookmark/lib/layout";
-import { type BookmarkSettings } from "../../settings/bookmark/model/settings";
+import { type BookmarkSettings } from "../../settings/bookmark/model/schema";
 import { BookmarkProvider, useBookmarkContext } from "../model/Provider";
 import type { BookmarkFolder, BookmarkIconDisplayMode } from "../model/types";
 import { useAddForm } from "../model/useAddForm";

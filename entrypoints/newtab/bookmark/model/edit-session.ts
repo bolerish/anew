@@ -3,7 +3,7 @@ import { browser } from "wxt/browser";
 import { withMinWriteLock } from "~shared/lib/write-lock";
 
 import { remapCreatedIds } from "../../settings/bookmark/lib/remap";
-import type { BookmarkSettings } from "../../settings/bookmark/model/settings";
+import type { BookmarkSettings } from "../../settings/bookmark/model/schema";
 import { executeCommand } from "../api/execute";
 import { applyCommand, fingerprint, resolveCreatedNodes, sanitizeTitle, type BookmarkCommand } from "../lib/draft-tree";
 import type { BookmarkTreeNode } from "./types";

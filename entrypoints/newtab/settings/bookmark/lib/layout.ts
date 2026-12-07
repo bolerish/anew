@@ -1,4 +1,4 @@
-import type { ColumnLayout } from "../model/settings";
+import type { ColumnLayout } from "../model/schema";
 
 export function resolveColumnLayout(ids: readonly string[], saved?: ColumnLayout, count = 1): ColumnLayout {
   const remaining = new Set(ids);

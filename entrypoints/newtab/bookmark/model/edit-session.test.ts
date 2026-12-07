@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { browser, type Browser } from "wxt/browser";
 
-import type { BookmarkSettings } from "../../settings/bookmark/model/settings";
+import type { BookmarkSettings } from "../../settings/bookmark/model/schema";
 import * as session from "./edit-session";
 import type { BookmarkTreeNode } from "./types";
 

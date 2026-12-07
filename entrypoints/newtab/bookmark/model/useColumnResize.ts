@@ -1,7 +1,8 @@
 import { clamp, sumBy } from "es-toolkit";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
-import { saveColumnLayout, type ColumnLayout } from "../../settings/bookmark/model/settings";
+import type { ColumnLayout } from "../../settings/bookmark/model/schema";
+import { saveColumnLayout } from "../../settings/bookmark/model/settings";
 
 const MIN_COLUMN_RATIO = 0.05;
 const MAX_COLUMN_RATIO = 1 - MIN_COLUMN_RATIO;

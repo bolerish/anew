@@ -5,7 +5,8 @@ import { Fragment, type ReactNode } from "react";
 import { useLanguage } from "~shared/lib/preferences";
 
 import { resolveColumnLayout, moveLayoutFolder } from "../../settings/bookmark/lib/layout";
-import { type ColumnLayout as Layout, saveColumnLayout } from "../../settings/bookmark/model/settings";
+import type { ColumnLayout as Layout } from "../../settings/bookmark/model/schema";
+import { saveColumnLayout } from "../../settings/bookmark/model/settings";
 import { useBookmarkContext } from "../model/Provider";
 import type { BookmarkFolder } from "../model/types";
 import { useColumnDrop } from "../model/useColumnDrop";
