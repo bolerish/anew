@@ -11,7 +11,7 @@ import { useLanguage } from "~shared/lib/preferences";
 
 import type { FolderEntry } from "../lib/folders";
 import type { FeedGroup, FeedSource } from "../lib/sources";
-import { showFeeds } from "../model/sourceActions";
+import { showFeeds } from "../model/feedActions";
 import type { FeedCache } from "../model/types";
 import { AddFeedForm } from "./AddFeedForm";
 import { errorMessage } from "./messages";

@@ -73,11 +73,6 @@ export function setFolderChosen(settings: SourceSettings, folderId: string, chos
   return { ...settings, folderIds: chosen ? [...ids, folderId] : ids };
 }
 
-export function setFeedDisabled(settings: SourceSettings, key: string, disabled: boolean): SourceSettings {
-  const keys = settings.disabled.filter((entry) => entry !== key);
-  return { ...settings, disabled: disabled ? [...keys, key] : keys };
-}
-
 export function setFeedsDisabled(settings: SourceSettings, keys: readonly string[], disabled: boolean): SourceSettings {
   const changed = new Set(keys);
   const rest = settings.disabled.filter((entry) => !changed.has(entry));
