@@ -169,3 +169,47 @@ test("legacy square folder markers migrate without losing display settings", () 
     });
   }
 });
+
+test("stored folder displays fall back field by field and drop unreadable entries", () => {
+  const result = settings.sanitizeBookmarkSettings({
+    folderDisplays: {
+      hidden: { icon: "none", showTitle: false },
+      original: { icon: "original", showTitle: false },
+      loose: { icon: "dash", showTitle: "yes", showUrl: "yes", minHeight: 500 },
+      short: { icon: "dot", minHeight: -1 },
+      unknown: { icon: "star", showTitle: true },
+    },
+  });
+  assert.deepEqual(result.folderDisplays, {
+    hidden: { icon: "none", showTitle: true },
+    original: { icon: "original", showTitle: false },
+    loose: { icon: "dash", showTitle: true, minHeight: settings.MAX_FOLDER_HEIGHT_REM },
+    short: { icon: "dot", showTitle: true },
+  });
+  assert.equal("folderDisplays" in settings.sanitizeBookmarkSettings({ folderDisplays: { a: { icon: 1 } } }), false);
+});
+
+test("stored folder views, layouts, and legacy flags parse with their defaults", () => {
+  const result = settings.sanitizeBookmarkSettings({
+    folderViews: { a: "icons", b: "grid", c: "list" },
+    layouts: {
+      bad: { columns: [["a", null, 3]], widths: [-1], rows: [1.5] },
+      noWidths: { columns: [["a"], ["b"]], widths: "wide" },
+      empty: { columns: [null] },
+      broken: { columns: "a" },
+    },
+    defaultView: "grid",
+    view: "icons",
+    initialColumns: 3,
+    columns: 2,
+  });
+  assert.deepEqual(result, {
+    folderViews: { a: "icons", c: "list" },
+    layouts: {
+      bad: { columns: [["a"]], widths: [1] },
+      noWidths: { columns: [["a"], ["b"]], widths: [1, 1] },
+    },
+    defaultView: "icons",
+    initialColumns: 2,
+  });
+});
