@@ -1,5 +1,17 @@
 # Changelog
 
+## Version v1.3.1
+
+Released on 2026-12-09.
+
+### Fixes
+
+<!-- prettier-ignore -->
+- Turn on the Unread filter even when every post is read. It now tells you
+    there is nothing unread instead of staying disabled.
+- Stop showing the same post twice when you bookmark different pages of the
+    same site.
+
 ## Version v1.3.0
 
 Released on 2026-12-07.
