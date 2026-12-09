@@ -38,8 +38,6 @@ export function useFeedView(sources: SourceSet, cache: FeedCache, read: ReadStat
     unread,
     view: activeGroup ?? ALL_VIEW,
     unreadOnly,
-    /** Nothing in view is unread, so there is nothing to filter to. */
-    noUnread: !unreadOnly && unreadInView.length === 0,
     /** The filter hides every post in view, because all of them are read. */
     allRead: unreadOnly && inView.length > 0,
     /** A pick of a post that is no longer listed does not count. */

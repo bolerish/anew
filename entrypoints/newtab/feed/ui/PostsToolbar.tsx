@@ -48,7 +48,7 @@ type PostsToolbarProps = {
 /** The line above the posts: select all, the unread filter, and refresh, or the read buttons once posts are picked. */
 export function PostsToolbar({ view, refreshing, onRefresh }: PostsToolbarProps) {
   const copy = useLanguage().feed;
-  const { items, chosen, unreadOnly, noUnread } = view;
+  const { items, chosen, unreadOnly } = view;
   const allChosen = items.length > 0 && chosen.length === items.length;
 
   function markChosenRead() {
@@ -77,15 +77,7 @@ export function PostsToolbar({ view, refreshing, onRefresh }: PostsToolbarProps)
           disabled={items.length === 0}
           onCheckedChange={(checked) => view.pickAll(checked === true)}
         />
-        {/* With nothing unread there is nothing to filter to. It stays on while pressed, so it can be switched off. */}
-        <Toggle
-          size="sm"
-          pressed={unreadOnly}
-          disabled={noUnread}
-          onPressedChange={view.changeUnreadOnly}
-          // A disabled toggle keeps no fill, so it reads as plain, unavailable text.
-          style={noUnread ? { backgroundColor: "transparent" } : undefined}
-        >
+        <Toggle size="sm" pressed={unreadOnly} onPressedChange={view.changeUnreadOnly}>
           {copy.unread}
         </Toggle>
         <hr aria-hidden="true" {...stylex.props(styles.toolDivider)} />

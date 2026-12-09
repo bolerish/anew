@@ -249,7 +249,7 @@ test("a single chosen folder is still listed under Unread, and an empty view is 
       ],
     },
   });
-  const { findByRole, getByRole } = render(<FeedPage />);
+  const { findByRole, findByText, getByRole } = render(<FeedPage />);
 
   expect(await findByRole("button", { name: "RSS (1)" })).toBeTruthy();
   fireEvent.click(getByRole("button", { name: "Unread" }));
@@ -258,9 +258,12 @@ test("a single chosen folder is still listed under Unread, and an empty view is 
   // The filter stays on, so the empty list says why it is empty.
   expect(await findByRole("heading", { name: "No unread posts." })).toBeTruthy();
 
-  // Switched off, it cannot be switched on again while nothing is unread.
+  // Switched off, the filter can be switched on again, and says there is nothing unread.
   fireEvent.click(getByRole("button", { name: "Unread" }));
-  await waitFor(() => expect(getByRole("button", { name: "Unread" }).hasAttribute("disabled")).toBe(true));
+  expect(await findByText("Only post")).toBeTruthy();
+  expect(getByRole("button", { name: "Unread" }).hasAttribute("disabled")).toBe(false);
+  fireEvent.click(getByRole("button", { name: "Unread" }));
+  expect(await findByRole("heading", { name: "No unread posts." })).toBeTruthy();
 });
 
 async function seedOnePost() {

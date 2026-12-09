@@ -29,6 +29,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    fixSections: [
+      {
+        title: "수정",
+        items: [
+          "안 읽음 필터를 모든 글을 읽은 뒤에도 켤 수 있어요. 켜면 안 읽은 글이 없다고 알려 줘요.",
+          "같은 사이트의 서로 다른 페이지를 북마크해 두어도 같은 글이 두 번 나오지 않아요.",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "Anew로 새롭게 시작해요",
@@ -86,6 +95,15 @@ export const updatesMessages = {
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
+    fixSections: [
+      {
+        title: "Fixes",
+        items: [
+          "The Unread filter can be turned on even when every post is read, and it tells you there is nothing unread.",
+          "Posts no longer appear twice when you bookmark different pages of the same site.",
         ],
       },
     ],
@@ -149,6 +167,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    fixSections: [
+      {
+        title: "修正",
+        items: [
+          "すべての記事を読んだあとも、未読フィルターをオンにできます。オンにすると、未読の記事がないことをお知らせします。",
+          "同じサイトの別のページをブックマークしていても、同じ記事が二重に表示されなくなりました。",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "Anewになりました",
@@ -209,6 +236,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    fixSections: [
+      {
+        title: "Correcciones",
+        items: [
+          "El filtro Sin leer ahora se puede activar aunque ya hayas leído todas las entradas, y avisa de que no queda nada sin leer.",
+          "Las entradas ya no aparecen dos veces cuando guardas distintas páginas del mismo sitio.",
+        ],
+      },
+    ],
     anewSections: [
       {
         title: "Presentamos Anew",
@@ -266,6 +302,15 @@ export const updatesMessages = {
           "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
+        ],
+      },
+    ],
+    fixSections: [
+      {
+        title: "修复",
+        items: [
+          "即使所有文章都已读，也可以开启未读筛选，并会提示没有未读文章。",
+          "收藏同一网站的不同页面时，同一篇文章不再重复出现。",
         ],
       },
     ],
