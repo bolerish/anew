@@ -19,6 +19,7 @@ import { Stack } from "~shared/ui/stack/Stack";
 
 import { useUpdateAnnouncement } from "../../changelog/model/useUpdateAnnouncement";
 import { useUpdatesPage } from "../../changelog/model/useUpdatesPage";
+import { useReviewRequest } from "../../review";
 import { WeatherSettings } from "../../weather/ui/WeatherSettings";
 import { CornerRadiusField } from "../appearance/ui/CornerRadius";
 import { FontField } from "../appearance/ui/FontField";
@@ -94,7 +95,8 @@ type SettingProps = {
 export function Setting({ open, onOpenChange, xstyle }: SettingProps) {
   const UI_LANGUAGE = useLanguage();
   const updates = useUpdatesPage();
-  useUpdateAnnouncement(updates.open);
+  // The review request waits for the announcement's claim, so one open never shows both.
+  useReviewRequest(useUpdateAnnouncement(updates.open));
   return (
     <>
       <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="right" modal={false} overlay="none">
