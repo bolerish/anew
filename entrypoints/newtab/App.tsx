@@ -19,6 +19,7 @@ import { useAppearanceSync } from "./settings/appearance";
 import { useSettingsShortcut } from "./settings/model/useSettingsShortcut";
 import { Setting } from "./settings/ui/Setting";
 import { ShortcutHints } from "./ui/ShortcutHints";
+import { Wallpaper } from "./wallpaper";
 import { Weather } from "./weather/ui/Weather";
 
 const styles = stylex.create({
@@ -127,6 +128,7 @@ export default function App() {
 
   return (
     <div {...stylex.props(styles.layout, open && styles.drawerOpen)}>
+      <Wallpaper />
       <EditFrame active={isEditMode} />
       {isBookmarkView ? (
         <a href="#bookmark-content" {...stylex.props(styles.skip)}>

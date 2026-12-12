@@ -1,5 +1,18 @@
 # Changelog
 
+## Version v1.4.0
+
+Released on 2026-12-12.
+
+### Wallpaper
+
+<!-- prettier-ignore -->
+- Show a photo behind your new tab. A new installation starts with a daily
+    photo picked for you.
+- Use your own image or turn the wallpaper off under Appearance in the
+    settings. If you updated, it starts off until you choose one.
+- Adjust how strongly the photo shows, so text stays easy to read.
+
 ## Version v1.3.1
 
 Released on 2026-12-09.

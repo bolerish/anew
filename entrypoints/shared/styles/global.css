@@ -14,8 +14,9 @@ body,
 #root {
   min-height: 100dvh;
 }
+/* See-through, so the wallpaper layer sits between the page color on `html` and the content. */
 body {
-  background: inherit;
+  background: transparent;
   color: inherit;
   font-family: inherit;
 }

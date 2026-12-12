@@ -29,6 +29,16 @@ export const updatesMessages = {
         ],
       },
     ],
+    wallpaperSections: [
+      {
+        title: "월페이퍼",
+        items: [
+          "새 탭 배경에 사진을 깔 수 있어요. 새로 설치하면 매일 한 장씩 골라 둔 사진으로 시작해요.",
+          "설정의 외형에서 내 이미지를 쓰거나 월페이퍼를 끌 수 있어요. 업데이트한 경우에는 직접 고르기 전까지 꺼진 채로 시작해요.",
+          "사진이 보이는 정도를 조절해서 글자를 읽기 편하게 맞출 수 있어요.",
+        ],
+      },
+    ],
     fixSections: [
       {
         title: "수정",
@@ -95,6 +105,16 @@ export const updatesMessages = {
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
+    wallpaperSections: [
+      {
+        title: "Wallpaper",
+        items: [
+          "Show a photo behind your new tab. A new installation starts with a daily photo picked for you.",
+          "Use your own image or turn the wallpaper off under Appearance in the settings. If you updated, it starts off until you choose one.",
+          "Adjust how strongly the photo shows, so text stays easy to read.",
         ],
       },
     ],
@@ -167,6 +187,16 @@ export const updatesMessages = {
         ],
       },
     ],
+    wallpaperSections: [
+      {
+        title: "壁紙",
+        items: [
+          "新しいタブの背景に写真を表示できます。新規インストールでは、毎日1枚選ばれた写真で始まります。",
+          "設定の外観で、自分の画像を使ったり壁紙をオフにしたりできます。アップデートした場合は、選ぶまでオフのままです。",
+          "写真の見え方を調整して、文字を読みやすくできます。",
+        ],
+      },
+    ],
     fixSections: [
       {
         title: "修正",
@@ -236,6 +266,16 @@ export const updatesMessages = {
         ],
       },
     ],
+    wallpaperSections: [
+      {
+        title: "Fondo de pantalla",
+        items: [
+          "Muestra una foto detrás de la pestaña nueva. Una instalación nueva empieza con una foto diaria elegida para ti.",
+          "En Apariencia, dentro de los ajustes, puedes usar tu propia imagen o desactivar el fondo. Si actualizaste, empieza desactivado hasta que elijas uno.",
+          "Ajusta cuánto se ve la foto para que el texto siga siendo fácil de leer.",
+        ],
+      },
+    ],
     fixSections: [
       {
         title: "Correcciones",
@@ -302,6 +342,16 @@ export const updatesMessages = {
           "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
+        ],
+      },
+    ],
+    wallpaperSections: [
+      {
+        title: "壁纸",
+        items: [
+          "可以在新标签页背景中显示照片。全新安装时，会从每天精选的一张照片开始。",
+          "在设置的外观中，可以使用自己的图片或关闭壁纸。如果你是更新的，在你自行选择之前会保持关闭。",
+          "可以调整照片的显示程度，让文字更易阅读。",
         ],
       },
     ],

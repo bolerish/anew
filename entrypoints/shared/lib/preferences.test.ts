@@ -34,6 +34,20 @@ test("the RSS settings fall back to on and every three hours when they are not v
     rssInterval: 360,
   });
 });
+test("the wallpaper shows the daily photo at 35% unless a valid choice is stored", () => {
+  expect(sanitizePreferences({ wallpaper: "sunset", wallpaperOpacity: "high" })).toMatchObject({
+    wallpaper: "daily",
+    wallpaperOpacity: 35,
+  });
+  expect(sanitizePreferences({ wallpaper: "custom", wallpaperOpacity: 0 })).toMatchObject({
+    wallpaper: "custom",
+    wallpaperOpacity: 10,
+  });
+  expect(sanitizePreferences({ wallpaper: "off", wallpaperOpacity: 250 })).toMatchObject({
+    wallpaper: "off",
+    wallpaperOpacity: 100,
+  });
+});
 test("independent updates preserve language, engine, and migrated width", async () => {
   await preferenceStorage.setValue({ ...preferenceDefaults, language: "ja", width: 73 });
   await loadInitialPreferences();

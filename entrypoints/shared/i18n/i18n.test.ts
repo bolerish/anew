@@ -7,6 +7,7 @@ import { getMessages } from "./index";
 import { searchMessages } from "./search";
 import { settingsMessages } from "./settings";
 import { updatesMessages } from "./updates";
+import { wallpaperMessages } from "./wallpaper";
 import { weatherMessages } from "./weather";
 
 import { readFileSync } from "node:fs";
@@ -18,6 +19,7 @@ test.each([
   searchMessages,
   settingsMessages,
   weatherMessages,
+  wallpaperMessages,
   updatesMessages,
 ])("all message catalogs cover the same languages and keys", (catalog) => {
   expect(Object.keys(catalog).sort()).toEqual(["en", "es", "ja", "ko", "zh"]);
