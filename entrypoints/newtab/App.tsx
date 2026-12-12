@@ -135,7 +135,7 @@ export default function App() {
       ) : null}
       <main {...stylex.props(styles.root, contentLayout.page, contentLayout.width(preferences.width))}>
         <Toaster
-          position="top-right"
+          position="bottom-right"
           closeLabel={UI_LANGUAGE.feedback.close}
           clearAllProps={{ children: UI_LANGUAGE.feedback.clearAll }}
         />

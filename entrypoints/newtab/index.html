@@ -3,11 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Anew - New Tab</title>
     <!-- Register reset before StyleX, including styles injected by the dev server. -->
+    <!-- Paint the boot background inline so the first paint does not wait on the app stylesheet. -->
     <style>
       @layer reset;
+      html {
+        background-color: var(--min-page-background, var(--boot-background));
+      }
     </style>
+    <!-- Sets the page color before the first paint. A plain script, so it blocks the paint until it has run. -->
+    <script src="/theme-boot.js"></script>
   </head>
   <body>
     <div id="root"></div>

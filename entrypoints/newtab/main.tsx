@@ -1,49 +1,27 @@
-import { IconContext } from "@phosphor-icons/react";
-import React from "react";
-import ReactDOM from "react-dom/client";
-import "@bolerish/ui/global.css";
-import { loadInitialPreferences } from "~shared/lib/preferences";
-import "~shared/styles/global.css";
+let observer: PerformanceObserver | undefined;
+let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+let started = false;
 
-import { initializeTheme } from "../shared/lib/theme";
-import App from "./App";
-import { loadInitialCollapsedFolders } from "./bookmark/model/expansion";
-import { loadInitialBookmarkLocation } from "./bookmark/model/useLocation";
-import { loadInitialBookmarkTree } from "./bookmark/model/useTree";
-import { getInitialView, loadInitialFeedData, loadInitialSources, loadInitialView } from "./feed";
-import { loadInitialAppearanceSettings } from "./settings/appearance";
-import { loadInitialBookmarkSettings } from "./settings/bookmark/model/settings";
-import { loadInitialDateSettings, loadInitialTimeSettings } from "./settings/format";
-import { loadInitialShortcutSettings } from "./settings/shortcut";
-import { loadInitialWeather } from "./weather/model/weather";
-
-const iconDefaults = { size: "1em", style: { fontSize: "calc(1em / var(--mds-content-scale, 1))" } };
-
-async function main() {
-  // Saved posts load alongside everything else; the page waits for them only when it opens on RSS.
-  const feedData = loadInitialFeedData();
-  await Promise.allSettled([
-    initializeTheme(),
-    loadInitialBookmarkTree(),
-    loadInitialBookmarkLocation(),
-    loadInitialPreferences(),
-    loadInitialBookmarkSettings(),
-    loadInitialCollapsedFolders(),
-    loadInitialAppearanceSettings(),
-    loadInitialDateSettings(),
-    loadInitialTimeSettings(),
-    loadInitialShortcutSettings(),
-    loadInitialWeather(),
-    loadInitialSources(),
-    loadInitialView(),
-  ]);
-  if (getInitialView() === "feeds") await feedData;
-  ReactDOM.createRoot(document.getElementById("root")!).render(
-    <React.StrictMode>
-      <IconContext.Provider value={iconDefaults}>
-        <App />
-      </IconContext.Provider>
-    </React.StrictMode>,
-  );
+function start() {
+  if (started) return;
+  started = true;
+  observer?.disconnect();
+  clearTimeout(fallbackTimer);
+  void import("./start");
 }
-void main();
+
+// Wait until the browser has painted the boot background before loading the app bundle and stylesheet.
+// Starting on the first animation frame can still contend with the initial paint on slower CPUs, so observe
+// the paint entry directly when supported, and keep a short timer for background tabs that do not paint yet.
+if (typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes?.includes("paint")) {
+  observer = new PerformanceObserver((list) => {
+    if (list.getEntries().length === 0) return;
+    start();
+  });
+  observer.observe({ type: "paint", buffered: true });
+} else {
+  requestAnimationFrame(() => setTimeout(start));
+}
+fallbackTimer = setTimeout(start, 150);
+
+export {};

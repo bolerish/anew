@@ -2,7 +2,8 @@ html {
   --bolerish-font-body: system-ui;
   --bolerish-font-heading: system-ui;
   /* Keep Min's page surface above the design system's layered canvas rule. */
-  background-color: var(--min-page-background);
+  /* Until the theme styles are applied, the color that public/theme-boot.js set before the first paint. */
+  background-color: var(--min-page-background, var(--boot-background));
 }
 html,
 body,

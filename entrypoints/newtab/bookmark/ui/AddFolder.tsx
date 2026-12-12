@@ -22,7 +22,7 @@ const styles = stylex.create({
   icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
   fullWidth: { width: "100%" },
   input: { minWidth: 0, width: "100%", flexGrow: 1 },
-  collapseContent: { padding: 0 },
+  collapseContent: { paddingBlock: 0 },
   root: {
     overflow: "clip",
     marginInlineStart: sizeVars.controlSm,

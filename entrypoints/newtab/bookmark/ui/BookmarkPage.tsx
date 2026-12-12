@@ -53,7 +53,6 @@ export function BookmarkPage({
                 locations={locations}
                 selectedLocationId={selectedLocationId}
                 onLocationChange={setSelectedLocation}
-                size="sm"
               />
             </div>
           ) : null}

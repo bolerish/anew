@@ -11,6 +11,7 @@ import {
 } from "@bolerish/ui/select";
 import * as stylex from "@stylexjs/stylex";
 import { useLanguage } from "~shared/lib/preferences";
+import { searchBorderStyles } from "~shared/styles/input-focus";
 
 import type { BookmarkLocation } from "../model/types";
 
@@ -29,7 +30,6 @@ type LocationPickerProps = {
   locations: readonly BookmarkLocation[];
   onLocationChange: (locationId: string) => void;
   selectedLocationId: string | null;
-  size?: "sm" | "default";
 };
 
 export function LocationPicker({
@@ -65,7 +65,12 @@ export function LocationPicker({
         if (value) onLocationChange(value);
       }}
     >
-      <SelectTrigger aria-label={ariaLabel ?? UI_LANGUAGE.bookmark.source} xstyle={[styles.trigger, xstyle]}>
+      <SelectTrigger
+        aria-label={ariaLabel ?? UI_LANGUAGE.bookmark.source}
+        xstyle={[styles.trigger, xstyle]}
+        // The border color of the search field beside it.
+        className={stylex.props(searchBorderStyles.box).className}
+      >
         <SelectValue>{(value) => getSelectedLocationTitle(locations, value, UI_LANGUAGE.settings.all)}</SelectValue>
       </SelectTrigger>
       <SelectPopup>
