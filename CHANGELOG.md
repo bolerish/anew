@@ -4,17 +4,15 @@
 
 Released on 2026-12-13.
 
-### Less white flash when a new tab opens in dark mode
+### What got better
 
 <!-- prettier-ignore -->
 - Shortened the white screen you may see when opening a new tab in dark mode.
-    The page now paints its dark background first and loads the rest afterwards.
-
-### The "Add folder" row is no longer cut off
-
-<!-- prettier-ignore -->
+    The dark background now shows first and the app loads after it.
 - Fixed the "Add folder" row in the bookmark list, whose label was cut in half
     when you pointed at it.
+- The bookmark folder select now uses the same border colors as the search
+    field.
 
 ## Version v1.3.1
 
