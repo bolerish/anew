@@ -17,6 +17,13 @@ beforeEach(() => {
       },
     },
   });
+  // No test reaches the network: a test that needs a response stubs `fetch` itself.
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input) => {
+      throw new Error(`Unexpected request in a test: ${input instanceof Request ? input.url : String(input)}`);
+    }),
+  );
   vi.stubGlobal(
     "ResizeObserver",
     class {

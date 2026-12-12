@@ -17,6 +17,10 @@ const ENGINE_DISPLAYS = ["logo", "none", "letter"] as const;
 /** How long a feed rests before it is fetched again, in minutes. */
 export const RSS_INTERVALS = [30, 60, 180, 360, 720] as const;
 export const CONTENT_WIDTH = { min: 50, max: 100, default: 85, legacyNarrow: 65 } as const;
+/** Where the photo behind the new tab comes from: none, the curated photo of the day, or the user's own image. */
+export const WALLPAPER_SOURCES = ["off", "daily", "custom"] as const;
+/** How strongly the photo shows over the page color, in percent. */
+export const WALLPAPER_OPACITY = { min: 10, max: 100, default: 35 } as const;
 
 export type Language = keyof typeof languages;
 export type Preferences = {
@@ -31,6 +35,9 @@ export type Preferences = {
   rssInterval: (typeof RSS_INTERVALS)[number];
   /** Whether a GIF in a post moves by itself. If not, it shows its first frame and moves while the post is hovered. */
   rssGifAutoplay: boolean;
+  wallpaper: (typeof WALLPAPER_SOURCES)[number];
+  /** Percent, from `WALLPAPER_OPACITY.min` to `WALLPAPER_OPACITY.max`. */
+  wallpaperOpacity: number;
 };
 const browserLanguage = navigator.language.split("-")[0];
 export const preferenceDefaults: Preferences = {
@@ -45,6 +52,8 @@ export const preferenceDefaults: Preferences = {
   // Three hours: sites are asked for their posts a few times a day, not every hour.
   rssInterval: 180,
   rssGifAutoplay: false,
+  wallpaper: "daily",
+  wallpaperOpacity: WALLPAPER_OPACITY.default,
 };
 export const preferenceStorage = storage.defineItem<Preferences>(PREFERENCES_STORAGE_KEY, {
   fallback: preferenceDefaults,
@@ -75,6 +84,11 @@ export const preferencesSchema = z
     rssInterval: z.literal(RSS_INTERVALS).catch(preferenceDefaults.rssInterval),
     rssGifAutoplay: z.boolean().catch(false),
     width: contentWidthSchema,
+    wallpaper: z.enum(WALLPAPER_SOURCES).catch(preferenceDefaults.wallpaper),
+    wallpaperOpacity: z
+      .number()
+      .transform((opacity) => clamp(Math.round(opacity), WALLPAPER_OPACITY.min, WALLPAPER_OPACITY.max))
+      .catch(WALLPAPER_OPACITY.default),
   })
   .catch(() => ({ ...preferenceDefaults }));
 
