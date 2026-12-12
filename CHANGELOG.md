@@ -10,6 +10,12 @@ Released on 2026-12-13.
 - Shortened the white screen you may see when opening a new tab in dark mode.
     The page now paints its dark background first and loads the rest afterwards.
 
+### The "Add folder" row is no longer cut off
+
+<!-- prettier-ignore -->
+- Fixed the "Add folder" row in the bookmark list, whose label was cut in half
+    when you pointed at it.
+
 ## Version v1.3.1
 
 Released on 2026-12-09.

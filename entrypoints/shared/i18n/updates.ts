@@ -31,6 +31,10 @@ export const updatesMessages = {
           "다크 모드에서 새 탭을 열 때 흰 화면이 보이는 시간을 줄였어요. 앱을 모두 불러온 뒤에야 화면을 그리던 순서를 바꿔, 어두운 배경을 먼저 보여 주고 앱은 그 뒤에 불러와요.",
         ],
       },
+      {
+        title: "북마크의 ‘폴더 추가’ 줄이 잘리지 않아요",
+        items: ["북마크 목록에서 ‘폴더 추가’ 줄에 마우스를 올리면 글자가 반쯤 잘려 보이던 문제를 고쳤어요."],
+      },
     ],
     fixSections: [
       {
@@ -104,6 +108,10 @@ export const updatesMessages = {
           "Shortened the white screen you may see when opening a new tab in dark mode. The page now paints its dark background first and loads the rest afterwards.",
         ],
       },
+      {
+        title: "The “Add folder” row is no longer cut off",
+        items: ["Fixed the “Add folder” row in the bookmark list, whose label was cut in half when you pointed at it."],
+      },
     ],
     fixSections: [
       {
@@ -175,6 +183,12 @@ export const updatesMessages = {
         title: "ダークモードの新しいタブで、白い画面が短くなりました",
         items: [
           "ダークモードで新しいタブを開いたときに白い画面が表示される時間を短くしました。先に暗い背景を表示し、アプリはそのあとで読み込むようにしました。",
+        ],
+      },
+      {
+        title: "ブックマークの「フォルダを追加」行が切れなくなりました",
+        items: [
+          "ブックマーク一覧で「フォルダを追加」の行にマウスを合わせると、文字が半分に切れて見える問題を修正しました。",
         ],
       },
     ],
@@ -250,6 +264,12 @@ export const updatesMessages = {
           "Se redujo el tiempo en que se ve una pantalla blanca al abrir una pestaña nueva en modo oscuro. Ahora primero se pinta el fondo oscuro y el resto de la aplicación se carga después.",
         ],
       },
+      {
+        title: "La fila «Añadir carpeta» ya no se corta",
+        items: [
+          "Se corrigió la fila «Añadir carpeta» de la lista de marcadores, cuyo texto se veía cortado por la mitad al pasar el cursor.",
+        ],
+      },
     ],
     fixSections: [
       {
@@ -320,6 +340,10 @@ export const updatesMessages = {
       {
         title: "深色模式下新标签页的白屏更短了",
         items: ["缩短了在深色模式下打开新标签页时出现白屏的时间。现在先绘制深色背景，再加载应用的其余部分。"],
+      },
+      {
+        title: "书签中的“添加文件夹”一行不再被截断",
+        items: ["修复了书签列表中，鼠标悬停在“添加文件夹”一行时文字被截掉一半的问题。"],
       },
     ],
     fixSections: [
