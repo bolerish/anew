@@ -33,3 +33,22 @@ export const inputFocusStyles = stylex.create({
     },
   },
 });
+
+/**
+ * The border colors of the search field, for a boxed control such as a select trigger: its faint color at rest, and its
+ * focus color on focus or while the list is open. Only the colors; the design system's border, its focus ring and its
+ * surface stay. Per-side longhands, which the design system's own border shorthands cannot outrank.
+ */
+const borderColor = {
+  default: colorVars.strokeDefault,
+  ":focus-visible": { default: colorVars.strokeFocus, "@media (forced-colors: active)": "Highlight" },
+  ":is([data-popup-open])": { default: colorVars.strokeFocus, "@media (forced-colors: active)": "Highlight" },
+} as const;
+export const searchBorderStyles = stylex.create({
+  box: {
+    borderTopColor: borderColor,
+    borderRightColor: borderColor,
+    borderBottomColor: borderColor,
+    borderLeftColor: borderColor,
+  },
+});
