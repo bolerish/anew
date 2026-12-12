@@ -15,23 +15,26 @@ export const updatesMessages = {
         ],
       },
       {
-        title: "북마크",
+        title: "이렇게 나아졌어요",
         items: [
           "폴더 안의 폴더가 북마크 위에 보여요. 눌러서 그 자리에서 안을 볼 수 있고, 하위 폴더도 같은 방식으로 열어요. 각 폴더의 메뉴에서 이름을 바꾸거나 지울 수 있어요.",
-        ],
-      },
-      {
-        title: "안정성 개선",
-        items: [
           "사용하지 않는 브라우저 검색 권한을 더 이상 요청하지 않아요. 웹 검색은 선택한 검색엔진으로 계속 쓸 수 있어요.",
           "저장된 날짜 형식이 잘못돼도 새 탭을 계속 쓸 수 있어요.",
           "Chrome이 북마크나 폴더 이름의 공백을 정리해도, 일부만 저장된 편집을 중복 없이 다시 저장해요.",
         ],
       },
     ],
+    polishSections: [
+      {
+        title: "다크 모드에서 새 탭이 덜 번쩍여요",
+        items: [
+          "다크 모드에서 새 탭을 열 때 흰 화면이 보이는 시간을 줄였어요. 앱을 모두 불러온 뒤에야 화면을 그리던 순서를 바꿔, 어두운 배경을 먼저 보여 주고 앱은 그 뒤에 불러와요.",
+        ],
+      },
+    ],
     fixSections: [
       {
-        title: "수정",
+        title: "RSS 글 목록의 문제 두 가지를 고쳤어요",
         items: [
           "안 읽음 필터를 모든 글을 읽은 뒤에도 켤 수 있어요. 켜면 안 읽은 글이 없다고 알려 줘요.",
           "같은 사이트의 서로 다른 페이지를 북마크해 두어도 같은 글이 두 번 나오지 않아요.",
@@ -50,7 +53,7 @@ export const updatesMessages = {
     latest: "최신",
     currentSections: [
       {
-        title: "",
+        title: "새 탭을 내 방식대로 쓸 수 있어요",
         items: [
           "폴더 배치와 크기, 북마크 순서와 표시 방식을 바꿀 수 있어요. 접은 폴더는 다음에도 접힌 상태로 열려요.",
           "북마크를 편집하면서 실행 취소와 다시 실행을 사용할 수 있어요. 중복 주소와 저장 오류도 안내해요.",
@@ -60,6 +63,7 @@ export const updatesMessages = {
         ],
       },
     ],
+    releasedTitle: "새 탭 사용이 더 편해졌어요",
     releasedItems: [
       "설정을 왼쪽 사이드바에서 확인할 수 있어요.",
       "북마크를 드래그하면 놓일 위치를 미리 볼 수 있어요.",
@@ -84,23 +88,26 @@ export const updatesMessages = {
         ],
       },
       {
-        title: "Bookmarks",
+        title: "More improvements",
         items: [
           "See the folders inside each folder above its bookmarks. Open one in place to see what is inside it, folders included, and rename or delete it from its menu.",
-        ],
-      },
-      {
-        title: "Fixes",
-        items: [
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
         ],
       },
     ],
+    polishSections: [
+      {
+        title: "Less white flash when a new tab opens in dark mode",
+        items: [
+          "Shortened the white screen you may see when opening a new tab in dark mode. The page now paints its dark background first and loads the rest afterwards.",
+        ],
+      },
+    ],
     fixSections: [
       {
-        title: "Fixes",
+        title: "Fixed two problems in the RSS post list",
         items: [
           "The Unread filter can be turned on even when every post is read, and it tells you there is nothing unread.",
           "Posts no longer appear twice when you bookmark different pages of the same site.",
@@ -119,7 +126,7 @@ export const updatesMessages = {
     latest: "Latest",
     currentSections: [
       {
-        title: "",
+        title: "Make the new tab yours",
         items: [
           "Customize folder positions and sizes, bookmark order, and display options. Collapsed folders stay collapsed when you return.",
           "Undo and redo bookmark edits, with guidance for duplicate addresses and save errors.",
@@ -129,6 +136,7 @@ export const updatesMessages = {
         ],
       },
     ],
+    releasedTitle: "The new tab is easier to use",
     releasedItems: [
       "Find settings in the left sidebar.",
       "Preview where a bookmark will go as you drag it.",
@@ -153,23 +161,26 @@ export const updatesMessages = {
         ],
       },
       {
-        title: "ブックマーク",
+        title: "ほかにもよくなりました",
         items: [
           "フォルダの中のフォルダがブックマークの上に表示されます。その場で開いて中身（フォルダも含む）を見られ、メニューから名前の変更や削除もできます。",
-        ],
-      },
-      {
-        title: "安定性の向上",
-        items: [
           "使われていないブラウザ検索の権限を求めなくなりました。ウェブ検索は選択した検索エンジンでこれまでどおり使えます。",
           "保存された日付形式が正しくなくても、新しいタブを使い続けられます。",
           "Chromeがブックマークやフォルダ名の空白を整えても、一部だけ保存された編集を重複なく保存し直します。",
         ],
       },
     ],
+    polishSections: [
+      {
+        title: "ダークモードの新しいタブで、白い画面が短くなりました",
+        items: [
+          "ダークモードで新しいタブを開いたときに白い画面が表示される時間を短くしました。先に暗い背景を表示し、アプリはそのあとで読み込むようにしました。",
+        ],
+      },
+    ],
     fixSections: [
       {
-        title: "修正",
+        title: "RSS の記事一覧の問題を2つ修正しました",
         items: [
           "すべての記事を読んだあとも、未読フィルターをオンにできます。オンにすると、未読の記事がないことをお知らせします。",
           "同じサイトの別のページをブックマークしていても、同じ記事が二重に表示されなくなりました。",
@@ -188,7 +199,7 @@ export const updatesMessages = {
     latest: "最新",
     currentSections: [
       {
-        title: "",
+        title: "新しいタブを自分好みに使えます",
         items: [
           "フォルダの配置やサイズ、ブックマークの順序と表示を変更できます。折りたたんだ状態も保持されます。",
           "ブックマークの編集を元に戻したり、やり直したりできます。重複するアドレスや保存エラーも案内します。",
@@ -198,6 +209,7 @@ export const updatesMessages = {
         ],
       },
     ],
+    releasedTitle: "新しいタブが使いやすくなりました",
     releasedItems: [
       "左サイドバーから設定を開けます。",
       "ブックマークをドラッグすると、移動先を確認できます。",
@@ -222,23 +234,26 @@ export const updatesMessages = {
         ],
       },
       {
-        title: "Marcadores",
+        title: "Otras mejoras",
         items: [
           "Las carpetas dentro de cada carpeta aparecen sobre sus marcadores. Ábrelas en el sitio para ver su contenido, carpetas incluidas, o usa su botón para abrir solo esa carpeta.",
-        ],
-      },
-      {
-        title: "Mejoras de estabilidad",
-        items: [
           "Ya no se solicita el permiso de búsqueda del navegador, que no se usaba. La búsqueda web sigue disponible con el buscador que elijas.",
           "La nueva pestaña sigue funcionando aunque un formato de fecha guardado no sea válido.",
           "Se reintentan las ediciones guardadas a medias cuando Chrome normaliza los espacios de los títulos de marcadores o carpetas, sin crear duplicados.",
         ],
       },
     ],
+    polishSections: [
+      {
+        title: "Menos destello blanco al abrir una pestaña nueva en modo oscuro",
+        items: [
+          "Se redujo el tiempo en que se ve una pantalla blanca al abrir una pestaña nueva en modo oscuro. Ahora primero se pinta el fondo oscuro y el resto de la aplicación se carga después.",
+        ],
+      },
+    ],
     fixSections: [
       {
-        title: "Correcciones",
+        title: "Se corrigieron dos problemas de la lista de entradas RSS",
         items: [
           "El filtro Sin leer ahora se puede activar aunque ya hayas leído todas las entradas, y avisa de que no queda nada sin leer.",
           "Las entradas ya no aparecen dos veces cuando guardas distintas páginas del mismo sitio.",
@@ -257,7 +272,7 @@ export const updatesMessages = {
     latest: "Más reciente",
     currentSections: [
       {
-        title: "",
+        title: "Haz tuya la pestaña nueva",
         items: [
           "Personaliza la posición y el tamaño de las carpetas, el orden y la vista de los marcadores. Las carpetas plegadas conservan su estado.",
           "Deshaz y rehace las ediciones de marcadores, con avisos sobre direcciones duplicadas y errores al guardar.",
@@ -267,6 +282,7 @@ export const updatesMessages = {
         ],
       },
     ],
+    releasedTitle: "La pestaña nueva es más fácil de usar",
     releasedItems: [
       "Accede a los ajustes desde la barra lateral izquierda.",
       "Consulta dónde quedará un marcador al arrastrarlo.",
@@ -291,23 +307,24 @@ export const updatesMessages = {
         ],
       },
       {
-        title: "书签",
+        title: "还有这些改进",
         items: [
           "文件夹中的子文件夹会显示在书签上方。可就地展开查看其中内容（包括子文件夹），并可在其菜单中重命名或删除。",
-        ],
-      },
-      {
-        title: "稳定性改进",
-        items: [
           "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
         ],
       },
     ],
+    polishSections: [
+      {
+        title: "深色模式下新标签页的白屏更短了",
+        items: ["缩短了在深色模式下打开新标签页时出现白屏的时间。现在先绘制深色背景，再加载应用的其余部分。"],
+      },
+    ],
     fixSections: [
       {
-        title: "修复",
+        title: "修复了 RSS 文章列表的两个问题",
         items: [
           "即使所有文章都已读，也可以开启未读筛选，并会提示没有未读文章。",
           "收藏同一网站的不同页面时，同一篇文章不再重复出现。",
@@ -326,7 +343,7 @@ export const updatesMessages = {
     latest: "最新",
     currentSections: [
       {
-        title: "",
+        title: "按你的方式使用新标签页",
         items: [
           "可调整文件夹的位置和大小、书签顺序及显示方式。折叠的文件夹会保持折叠状态。",
           "编辑书签时可撤销和重做，并会收到重复网址和保存错误的提示。",
@@ -336,6 +353,7 @@ export const updatesMessages = {
         ],
       },
     ],
+    releasedTitle: "新标签页更好用了",
     releasedItems: [
       "可在左侧边栏打开设置。",
       "拖动书签时可预览放置位置。",

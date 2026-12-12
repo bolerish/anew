@@ -1,10 +1,20 @@
 # Changelog
 
+## Version v1.3.2
+
+Released on 2026-12-13.
+
+### Less white flash when a new tab opens in dark mode
+
+<!-- prettier-ignore -->
+- Shortened the white screen you may see when opening a new tab in dark mode.
+    The page now paints its dark background first and loads the rest afterwards.
+
 ## Version v1.3.1
 
 Released on 2026-12-09.
 
-### Fixes
+### Fixed two problems in the RSS post list
 
 <!-- prettier-ignore -->
 - Turn on the Unread filter even when every post is read. It now tells you
@@ -33,16 +43,12 @@ Released on 2026-12-07.
 - If you updated from an earlier version, RSS starts turned off. Turn it on
     under Tools in the settings.
 
-### Bookmarks
+### More improvements
 
 <!-- prettier-ignore -->
 - See the folders inside each folder above its bookmarks. Open one in place to
     see what is inside it, folders included, and rename or delete it from its
     menu.
-
-### Fixes
-
-<!-- prettier-ignore -->
 - Stop requesting the unused browser search permission. Web search remains
     available through your selected search engine.
 - Keep the new tab usable when a saved date format is invalid.
@@ -64,6 +70,9 @@ Released on 2026-11-17.
 
 Released on 2026-09-15.
 
+### Make the new tab yours
+
+<!-- prettier-ignore -->
 - Customize folder positions and sizes, bookmark order, and display options. Collapsed folders stay collapsed when you return.
 - Undo and redo bookmark edits, with guidance for duplicate addresses and save errors.
 - Search bookmarks, choose a search engine, and use keyboard shortcuts to start searching or editing.
@@ -74,6 +83,9 @@ Released on 2026-09-15.
 
 Released on 2026-08-25.
 
+### The new tab is easier to use
+
+<!-- prettier-ignore -->
 - Find settings in the left sidebar.
 - Preview where a bookmark will go as you drag it.
 - Expand or collapse folders and save bookmarks in nested folders.
