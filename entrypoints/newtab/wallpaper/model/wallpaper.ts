@@ -8,6 +8,8 @@ import { encodeWallpaper } from "../lib/image";
 
 /** How long the curated list is kept before it is asked for again. */
 export const LIST_REFETCH_MS = 24 * 60 * 60 * 1000;
+/** How long to wait after a list that never loaded, so a list published later, or a first try offline, is not missed. */
+export const EMPTY_LIST_RETRY_MS = 60 * 60 * 1000;
 
 /** The last curated list, and when it was last asked for, whether or not that worked. */
 type ListCache = { photos: Photo[]; fetchedAt: number };
@@ -29,7 +31,8 @@ export const customImageStorage = validateStorage(
 /**
  * The curated photos, from the saved list when it was asked for in the last 24 hours, otherwise from the
  * server. Open tabs share one request. Any failure (offline, missing list, CORS, bad JSON) keeps the saved
- * photos and waits another 24 hours, so the page never shows an error for a decoration.
+ * photos and waits another 24 hours, so the page never shows an error for a decoration. With no saved photos
+ * there is nothing to protect, so it waits only an hour.
  *
  * @returns The curated photos; empty when none was ever loaded.
  * @example
@@ -40,8 +43,9 @@ export async function loadWallpaperList(): Promise<Photo[]> {
     const saved = await listCache.getValue();
     const now = Date.now();
     const age = now - saved.fetchedAt;
-    if (age >= 0 && age < LIST_REFETCH_MS) return saved.photos;
-    // Record the attempt first, so a failing server is asked once a day, not on every new tab.
+    const wait = saved.photos.length > 0 ? LIST_REFETCH_MS : EMPTY_LIST_RETRY_MS;
+    if (age >= 0 && age < wait) return saved.photos;
+    // Record the attempt first, so a failing server is asked once a day (once an hour with no photos), not on every new tab.
     await listCache.setValue({ photos: saved.photos, fetchedAt: now });
     try {
       const photos = await fetchWallpaperList();

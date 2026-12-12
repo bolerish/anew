@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { encodeWallpaper, fitWithin } from "../lib/image";
 import {
   customImageStorage,
+  EMPTY_LIST_RETRY_MS,
   LIST_REFETCH_MS,
   loadWallpaperList,
   removeCustomImage,
@@ -73,6 +74,23 @@ test("when the list cannot be loaded, the saved photos stay and the next try wai
 test("without a saved list, a failure means no photo rather than an error", async () => {
   vi.stubGlobal("fetch", vi.fn<typeof globalThis.fetch>().mockRejectedValue(new TypeError("Failed to fetch")));
   expect(await loadWallpaperList()).toEqual([]);
+});
+
+test("a list that never loaded is asked for again after an hour, so one published later is not missed", async () => {
+  let now = 1_800_000_000_000;
+  vi.spyOn(Date, "now").mockImplementation(() => now);
+  const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => new Response("", { status: 404 }));
+  vi.stubGlobal("fetch", fetch);
+  expect(await loadWallpaperList()).toEqual([]);
+
+  now += EMPTY_LIST_RETRY_MS - 1;
+  expect(await loadWallpaperList()).toEqual([]);
+  expect(fetch).toHaveBeenCalledTimes(1);
+
+  now += 1;
+  fetch.mockImplementation(async () => list("a"));
+  expect(ids(await loadWallpaperList())).toEqual(["a"]);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 test("a picked image is saved, and a file that is not an image, or cannot be read, keeps the previous one", async () => {
