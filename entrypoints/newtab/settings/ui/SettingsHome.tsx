@@ -5,6 +5,7 @@ import { Separator } from "@bolerish/ui/separator";
 import { CaretRightIcon, PaintBrushIcon, SlidersHorizontalIcon, WrenchIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
+import { wallpaperMessages } from "~shared/i18n/wallpaper";
 import { weatherMessages } from "~shared/i18n/weather";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
 
@@ -45,6 +46,7 @@ export function SettingsHome({
 }) {
   const { language } = usePreferences();
   const weatherLabel = weatherMessages[language].title;
+  const wallpaperLabel = wallpaperMessages[language].title;
   const { settings: labels, search, feed } = useLanguage();
 
   const sections: { title: string; icon: ReactNode; items: [SettingsPage, string][] }[] = [
@@ -55,6 +57,7 @@ export function SettingsHome({
         ["theme", labels.theme],
         ["text", labels.text],
         ["layout", labels.layout],
+        ["wallpaper", wallpaperLabel],
       ],
     },
     {

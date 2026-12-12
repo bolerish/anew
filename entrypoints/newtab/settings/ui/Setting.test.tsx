@@ -44,7 +44,7 @@ test("the entries of each section are in alphabetical order", async () => {
   const names = getAllByRole("button").map((button) => button.textContent ?? "");
   const order = (entries: string[]) => entries.map((name) => names.indexOf(name));
   for (const section of [
-    ["Font and text size", "Layout", "Theme"],
+    ["Font and text size", "Layout", "Theme", "Wallpaper"],
     ["Date and time", "RSS", "Search", "Weather"],
     ["Animation", "Language"],
   ]) {

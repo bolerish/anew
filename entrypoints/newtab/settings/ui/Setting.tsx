@@ -13,12 +13,14 @@ import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@boler
 import { GearSixIcon, XIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
 import type { Dispatch, SetStateAction } from "react";
+import { wallpaperMessages } from "~shared/i18n/wallpaper";
 import { weatherMessages } from "~shared/i18n/weather";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
 import { Stack } from "~shared/ui/stack/Stack";
 
 import { useUpdateAnnouncement } from "../../changelog/model/useUpdateAnnouncement";
 import { useUpdatesPage } from "../../changelog/model/useUpdatesPage";
+import { WallpaperSettings } from "../../wallpaper";
 import { WeatherSettings } from "../../weather/ui/WeatherSettings";
 import { CornerRadiusField } from "../appearance/ui/CornerRadius";
 import { FontField } from "../appearance/ui/FontField";
@@ -146,6 +148,7 @@ function Screens({ onOpenUpdates }: { onOpenUpdates: () => void }) {
     language: labels.language,
     motion: labels.motion,
     weather: weatherMessages[language].title,
+    wallpaper: wallpaperMessages[language].title,
     dateTime: labels.dateTime,
     search: UI_LANGUAGE.search.label,
     rss: UI_LANGUAGE.feed.feeds,
@@ -221,6 +224,7 @@ function Screens({ onOpenUpdates }: { onOpenUpdates: () => void }) {
         language={() => <LanguageSetting />}
         motion={() => <MotionSetting />}
         weather={() => <WeatherSettings />}
+        wallpaper={() => <WallpaperSettings />}
         search={() => <EngineSetting />}
         rss={() => <RssSetting />}
       />

@@ -10,7 +10,8 @@ export type SettingsPage =
   | "rss"
   | "language"
   | "motion"
-  | "weather";
+  | "weather"
+  | "wallpaper";
 
 /**
  * Keeps the settings stack in step with the browser history, so back and forward move between settings pages.
