@@ -23,11 +23,13 @@ test("the newest release matches the package version in every language", async (
   for (const language of ["ko", "en", "ja", "es", "zh"] as const) {
     const entries = getUpdateEntries(language);
     expect(entries[0].version).toBe(metadata.version);
-    expect(entries[0].sections.map((section) => section.items.length)).toEqual([3]);
-    expect(entries[1].version).toBe("1.3.1");
-    expect(entries[1].sections[0].items).toHaveLength(2);
-    expect(entries[2].version).toBe("1.3.0");
-    expect(entries[2].sections[0].items).toHaveLength(7);
+    expect(entries[0].sections.map((section) => section.items.length)).toEqual([1]);
+    expect(entries[1].version).toBe("1.3.2");
+    expect(entries[1].sections.map((section) => section.items.length)).toEqual([2]);
+    expect(entries[2].version).toBe("1.3.1");
+    expect(entries[2].sections[0].items).toHaveLength(2);
+    expect(entries[3].version).toBe("1.3.0");
+    expect(entries[3].sections[0].items).toHaveLength(7);
   }
 });
 
