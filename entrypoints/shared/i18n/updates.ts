@@ -24,12 +24,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    rowFixSections: [
+      {
+        title: "이렇게 나아졌어요",
+        items: ["‘폴더 추가’ 줄에 마우스를 올리면 글자가 반쯤 잘려 보이던 문제를 고쳤어요."],
+      },
+    ],
     polishSections: [
       {
         title: "이렇게 나아졌어요",
         items: [
           "다크 모드에서 새 탭을 열 때 흰 화면이 보이는 시간을 줄였어요. 어두운 배경을 먼저 보여 주고 앱은 그 뒤에 불러와요.",
-          "‘폴더 추가’ 줄에 마우스를 올리면 글자가 반쯤 잘려 보이던 문제를 고쳤어요.",
           "북마크 폴더 선택 상자의 테두리 색을 검색창과 같게 맞췄어요.",
         ],
       },
@@ -99,12 +104,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    rowFixSections: [
+      {
+        title: "What got better",
+        items: ["Fixed the “Add folder” row, whose label was cut in half when you pointed at it."],
+      },
+    ],
     polishSections: [
       {
         title: "What got better",
         items: [
           "Shortened the white screen you may see when opening a new tab in dark mode. The dark background now shows first and the app loads after it.",
-          "Fixed the “Add folder” row, whose label was cut in half when you pointed at it.",
           "The bookmark folder select now uses the same border colors as the search field.",
         ],
       },
@@ -174,12 +184,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    rowFixSections: [
+      {
+        title: "よくなったところ",
+        items: ["「フォルダを追加」の行にマウスを合わせると、文字が半分に切れて見える問題を修正しました。"],
+      },
+    ],
     polishSections: [
       {
         title: "よくなったところ",
         items: [
           "ダークモードで新しいタブを開いたときに白い画面が表示される時間を短くしました。先に暗い背景を表示し、アプリはそのあとで読み込みます。",
-          "「フォルダを追加」の行にマウスを合わせると、文字が半分に切れて見える問題を修正しました。",
           "ブックマークのフォルダ選択ボックスの枠線の色を、検索欄と同じにしました。",
         ],
       },
@@ -249,12 +264,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    rowFixSections: [
+      {
+        title: "Qué mejoró",
+        items: ["Se corrigió la fila «Añadir carpeta», cuyo texto se veía cortado por la mitad al pasar el cursor."],
+      },
+    ],
     polishSections: [
       {
         title: "Qué mejoró",
         items: [
           "Se redujo el tiempo en que se ve una pantalla blanca al abrir una pestaña nueva en modo oscuro. Primero se muestra el fondo oscuro y la aplicación se carga después.",
-          "Se corrigió la fila «Añadir carpeta», cuyo texto se veía cortado por la mitad al pasar el cursor.",
           "El selector de carpeta de los marcadores ahora usa los mismos colores de borde que el campo de búsqueda.",
         ],
       },
@@ -324,12 +344,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    rowFixSections: [
+      {
+        title: "改进了这些",
+        items: ["修复了鼠标悬停在“添加文件夹”一行时文字被截掉一半的问题。"],
+      },
+    ],
     polishSections: [
       {
         title: "改进了这些",
         items: [
           "缩短了在深色模式下打开新标签页时出现白屏的时间。现在先显示深色背景，再加载应用。",
-          "修复了鼠标悬停在“添加文件夹”一行时文字被截掉一半的问题。",
           "书签文件夹选择框的边框颜色现在与搜索框一致。",
         ],
       },

@@ -1,5 +1,15 @@
 # Changelog
 
+## Version v1.3.3
+
+Released on 2026-12-13.
+
+### What got better
+
+<!-- prettier-ignore -->
+- Fixed the "Add folder" row in the bookmark list, whose label was cut in half
+    when you pointed at it.
+
 ## Version v1.3.2
 
 Released on 2026-12-13.
@@ -9,8 +19,6 @@ Released on 2026-12-13.
 <!-- prettier-ignore -->
 - Shortened the white screen you may see when opening a new tab in dark mode.
     The dark background now shows first and the app loads after it.
-- Fixed the "Add folder" row in the bookmark list, whose label was cut in half
-    when you pointed at it.
 - The bookmark folder select now uses the same border colors as the search
     field.
 
