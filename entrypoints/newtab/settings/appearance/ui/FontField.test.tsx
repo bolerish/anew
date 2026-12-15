@@ -11,6 +11,8 @@ test("one font input preserves spaces and Korean composition, clears and receive
   const view = render(<FontField />);
   const input = await view.findByRole("textbox", { name: "Font" });
   if (!(input instanceof HTMLInputElement)) throw new Error("Expected a font input");
+  // The test browser has no fontSettings, like Firefox: no default font to suggest, typing still works.
+  expect(input.placeholder).toBe("");
   expect(view.getAllByRole("textbox")).toHaveLength(1);
   expect(view.getByRole("slider", { name: "Default text size" })).toBeTruthy();
   expect(view.getByRole("slider", { name: "Heading size" })).toBeTruthy();
