@@ -30,13 +30,13 @@ test("city search skips malformed entries and preserves valid address parts", as
           null,
           {},
           { name: "Bad", latitude: 91, longitude: 0 },
-          { name: "Seoul", latitude: 37.57, longitude: 126.98, admin1: {}, country: "Korea" },
+          { id: 1835848, name: "Seoul", latitude: 37.57, longitude: 126.98, admin1: {}, country: "Korea" },
         ],
       }),
     ),
   );
   expect(await searchCities("Seoul", "en")).toEqual([
-    { name: "Seoul, Korea", latitude: 37.57, longitude: 126.98, language: "en" },
+    { id: 1835848, name: "Seoul, Korea", latitude: 37.57, longitude: 126.98, language: "en" },
   ]);
 });
 
@@ -50,18 +50,77 @@ test("weather rejects invalid responses before caching", async () => {
   await expect(fetchWeather({ name: "Seoul", latitude: 37.57, longitude: 126.98 })).rejects.toThrow("Invalid weather");
 });
 
-test("language changes keep saved coordinates and deduplicate location names", async () => {
-  const { localizeCity } = await import("./weather");
-  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
-    Response.json({
-      results: [{ name: "Seoul", admin1: "Seoul", country: "South Korea", latitude: 37.57, longitude: 126.98 }],
-    }),
-  );
+type Place = { id: number; latitude: number; longitude: number; names: Record<string, string[]> };
+const seoul: Place = {
+  id: 1835848,
+  latitude: 37.566,
+  longitude: 126.9784,
+  names: { en: ["Seoul", "Seoul", "South Korea"], ko: ["서울특별시", "서울특별시", "대한민국"] },
+};
+
+// Behaves like Open-Meteo geocoding: search finds a localized name only in its own language (and the English
+// name in any language), and `get` returns one place by ID in the requested language.
+function stubGeocoding(places: readonly Place[]) {
+  function toResult(place: Place, language: string) {
+    const [name, admin1, country] = place.names[language] ?? place.names.en;
+    return { id: place.id, name, admin1, country, latitude: place.latitude, longitude: place.longitude };
+  }
+  const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async (input) => {
+    const url = new URL((input as Request).url);
+    const language = url.searchParams.get("language") ?? "en";
+    if (url.pathname === "/v1/search") {
+      const query = url.searchParams.get("name");
+      const results: unknown[] = [];
+      for (const place of places) {
+        if (place.names[language]?.[0] === query || place.names.en[0] === query)
+          results.push(toResult(place, language));
+      }
+      return Response.json(results.length > 0 ? { results } : { generationtime_ms: 0.1 });
+    }
+    const place = places.find(({ id }) => String(id) === url.searchParams.get("id"));
+    if (url.pathname !== "/v1/get" || !place) {
+      return Response.json({ reason: "Location ID not found.", error: true }, { status: 400 });
+    }
+    return Response.json(toResult(place, language));
+  });
   vi.stubGlobal("fetch", fetch);
-  const city = { name: "서울", latitude: 37.5665, longitude: 126.978, language: "ko" };
+}
+
+test("language changes rename a saved city by its place ID and keep its coordinates", async () => {
+  const { localizeCity } = await import("./weather");
+  stubGeocoding([seoul]);
+  // Search cannot find this name in any language, so only the saved ID can identify the place.
+  const city = { id: 1835848, name: "서울", latitude: 37.5665, longitude: 126.978, language: "ko" };
   expect(await localizeCity(city, "en")).toEqual({ ...city, name: "Seoul, South Korea", language: "en" });
-  expect((fetch.mock.calls[0][0] as Request).url).toContain("language=en");
-  fetch.mockResolvedValue(Response.json({ results: [{ name: "Seoul", latitude: 0, longitude: 0 }] }));
+});
+
+test("language changes rename a city saved without a place ID", async () => {
+  const { localizeCity } = await import("./weather");
+  stubGeocoding([seoul]);
+  const city = { name: "서울특별시, 대한민국", latitude: 37.5665, longitude: 126.978, language: "ko" };
+  expect(await localizeCity(city, "en")).toEqual({
+    ...city,
+    id: 1835848,
+    name: "Seoul, South Korea",
+    language: "en",
+  });
+  const cityWithoutLanguage = { name: "Seoul, South Korea", latitude: 37.5665, longitude: 126.978 };
+  expect(await localizeCity(cityWithoutLanguage, "ko")).toEqual({
+    ...cityWithoutLanguage,
+    id: 1835848,
+    name: "서울특별시, 대한민국",
+    language: "ko",
+  });
+});
+
+test("language changes keep the saved name when the place is missing, far away, or ambiguous", async () => {
+  const { localizeCity } = await import("./weather");
+  const city = { name: "서울특별시, 대한민국", latitude: 37.5665, longitude: 126.978, language: "ko" };
+  stubGeocoding([]);
+  expect(await localizeCity(city, "en")).toBeNull();
+  stubGeocoding([{ ...seoul, latitude: 0, longitude: 0 }]);
+  expect(await localizeCity(city, "en")).toBeNull();
+  stubGeocoding([seoul, { ...seoul, id: 1 }]);
   expect(await localizeCity(city, "en")).toBeNull();
 });
 
