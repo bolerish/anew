@@ -9,6 +9,9 @@ import path from "path";
 export default defineConfig({
   modules: ["@wxt-dev/module-react", "@wxt-dev/auto-icons"],
 
+  // WXT builds Firefox as MV2 unless told otherwise.
+  manifestVersion: 3,
+
   autoIcons: {
     baseIconPath: path.resolve(__dirname, "public/logo.png"),
     developmentIndicator: false,
@@ -45,6 +48,40 @@ export default defineConfig({
 
   analysis: {
     outputFile: ".analyzer/.rollup-visualizer/stats.html",
+  },
+
+  zip: {
+    // The Firefox sources zip holds only what a reviewer needs to rebuild the
+    // add-on. WXT still drops tests, node_modules, .output and hidden files.
+    includeSources: [
+      "*.md",
+      "package.json",
+      "pnpm-lock.yaml",
+      "tsconfig.json",
+      "types.d.ts",
+      "wxt.config.ts",
+      "entrypoints/**",
+      "public/**",
+    ],
+  },
+
+  hooks: {
+    // WXT 0.21 adds noUncheckedIndexedAccess and verbatimModuleSyntax, which the
+    // code does not pass yet. Keep the compiler options WXT 0.20 generated.
+    "prepare:tsconfig": (_, { tsconfig }) => {
+      tsconfig.compilerOptions = {
+        target: "ESNext",
+        module: "ESNext",
+        moduleResolution: "Bundler",
+        noEmit: true,
+        esModuleInterop: true,
+        forceConsistentCasingInFileNames: true,
+        resolveJsonModule: true,
+        strict: true,
+        skipLibCheck: true,
+        paths: tsconfig.compilerOptions.paths,
+      };
+    },
   },
 
   vite: () => {

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { fakeBrowser } from "wxt/testing";
+import { fakeBrowser } from "wxt/testing/fake-browser";
 
 import { dateStorage, getInitialDateSettings, loadInitialDateSettings, type DateSettings } from "./date";
 
