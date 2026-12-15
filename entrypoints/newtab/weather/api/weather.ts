@@ -3,12 +3,24 @@ import { z } from "zod";
 import { MAX_LATITUDE, MAX_LONGITUDE } from "~shared/lib/geolocation";
 
 import type { City, Weather } from "../model/weather";
+import { hasLocationConsent, LocationConsentError } from "./consent";
 
 export const MIN_CITY_QUERY_LENGTH = 2;
 const CITY_RESULT_LIMIT = 5;
 const LOCATION_MATCH_TOLERANCE_DEGREES = 0.1;
 const REQUEST_TIMEOUT_MS = 10_000;
-const weatherApi = ky.create({ timeout: REQUEST_TIMEOUT_MS, retry: 0 });
+// Every weather request carries a city name or coordinates, so none leaves without the location consent.
+const weatherApi = ky.create({
+  timeout: REQUEST_TIMEOUT_MS,
+  retry: 0,
+  hooks: {
+    beforeRequest: [
+      async () => {
+        if (!(await hasLocationConsent())) throw new LocationConsentError();
+      },
+    ],
+  },
+});
 const locationNameSchema = z.string().trim().min(1);
 export const searchCitySchema = z.object({
   id: z.number().int().optional().catch(undefined),

@@ -16,13 +16,14 @@ import { Spinner } from "@bolerish/ui/spinner";
 import { Switch } from "@bolerish/ui/switch";
 import { BuildingsIcon, GpsFixIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStorageValue } from "~shared/hooks/useStorageValue";
 import { weatherMessages } from "~shared/i18n/weather";
 import { notifyError } from "~shared/lib/notify-error";
 import { usePreferences } from "~shared/lib/preferences";
 import { updateStoredValue } from "~shared/lib/write-lock";
 
+import { isConsentRequired, requestLocationConsent } from "../api/consent";
 import { fetchCurrentCity } from "../api/location";
 import { MIN_CITY_QUERY_LENGTH } from "../api/weather";
 import { useCitySearch } from "../model/useCitySearch";
@@ -53,9 +54,32 @@ export function WeatherSettings() {
   const [locating, setLocating] = useState(false);
   const [message, setMessage] = useState("");
   const [open, setOpen] = useState(false);
+  const [consentRequired, setConsentRequired] = useState(false);
+  const [consentDenied, setConsentDenied] = useState(false);
   const { cities, status } = useCitySearch(query ?? "", language, settings.enabled && !locating);
   const searching = status === "loading";
   const searchMessage = status === "error" ? copy.searchError : copy.empty;
+
+  useEffect(() => {
+    void isConsentRequired().then(setConsentRequired, notifyError);
+  }, []);
+
+  function saveEnabled(enabled: boolean) {
+    void updateStoredValue(weatherSettings, (current) => ({ ...current, enabled })).catch(notifyError);
+  }
+
+  function handleEnabledChange(enabled: boolean) {
+    setConsentDenied(false);
+    if (!enabled || !consentRequired) {
+      saveEnabled(enabled);
+      return;
+    }
+    // Firefox only shows the consent prompt while handling the click, so nothing is awaited before it.
+    requestLocationConsent().then((granted) => {
+      if (granted) saveEnabled(true);
+      else setConsentDenied(true);
+    }, notifyError);
+  }
 
   async function handleLocate() {
     setOpen(false);
@@ -97,15 +121,14 @@ export function WeatherSettings() {
       <Field>
         <div {...stylex.props(styles.row)}>
           <FieldLabel htmlFor="weather-enabled">{copy.title}</FieldLabel>
-          <Switch
-            id="weather-enabled"
-            checked={settings.enabled}
-            onCheckedChange={(enabled) =>
-              void updateStoredValue(weatherSettings, (current) => ({ ...current, enabled })).catch(notifyError)
-            }
-          />
+          <Switch id="weather-enabled" checked={settings.enabled} onCheckedChange={handleEnabledChange} />
         </div>
         <FieldDescription>{copy.hint}</FieldDescription>
+        {consentDenied ? (
+          <FieldError match={true} role="alert">
+            {copy.consentDenied}
+          </FieldError>
+        ) : null}
       </Field>
       {settings.enabled ? (
         <FieldSet xstyle={styles.locationGroup}>

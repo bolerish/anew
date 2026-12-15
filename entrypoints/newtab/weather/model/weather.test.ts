@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { browser } from "wxt/browser";
 
 import { weatherSettings, defaults, formatTemperature, loadWeather, CACHE_MS } from "./weather";
 test("weather caches across tabs, backs off errors and stays idle when disabled", async () => {
@@ -46,4 +47,18 @@ test.each([
   [-40, "fahrenheit", "-40°F"],
 ] as const)("formats %s %s", (value, unit, expected) => {
   expect(formatTemperature(value, unit)).toBe(expected);
+});
+
+test("weather sends nothing while Firefox location consent is missing", async () => {
+  vi.spyOn(browser.permissions, "getAll").mockResolvedValue({
+    origins: [],
+    permissions: [],
+    data_collection: [],
+  } as never);
+  const fetch = vi.fn<typeof globalThis.fetch>();
+  vi.stubGlobal("fetch", fetch);
+  await weatherSettings.setValue({ enabled: true, city: { name: "Seoul", latitude: 37.57, longitude: 126.98 } });
+
+  expect(await loadWeather()).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
 });

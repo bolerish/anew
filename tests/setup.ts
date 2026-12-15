@@ -6,6 +6,8 @@ import { fakeBrowser } from "wxt/testing/fake-browser";
 Reflect.deleteProperty(fakeBrowser, "fontSettings");
 beforeEach(() => {
   fakeBrowser.reset();
+  // Like Chrome: no built-in data consent, so the granted permissions carry no `data_collection` list.
+  vi.spyOn(fakeBrowser.permissions, "getAll").mockImplementation(async () => ({ origins: [], permissions: [] }));
   let tail = Promise.resolve();
   Object.defineProperty(navigator, "locks", {
     configurable: true,
