@@ -29,3 +29,10 @@ web-ext.config.ts
 
 .env*
 .pnpm-store
+
+# Store listing assets: keep the scripts and the final images, not the generated page or the raw captures
+store-assets/source/*.html
+store-assets/originals/
+
+# Agent workspaces
+.claude/worktrees/
