@@ -1,5 +1,5 @@
 import { fireEvent, render, waitFor } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { getMessages } from "~shared/i18n";
 
 import type { FolderDisplay } from "../../settings/bookmark/model/schema";
@@ -79,6 +79,10 @@ function renderFolder({
   );
 }
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 async function openMenu(view: ReturnType<typeof renderFolder>) {
   fireEvent.click(view.getByRole("button", { name: "Folder options" }));
   await view.findByRole("menu");
@@ -145,6 +149,29 @@ test("the folder's own icons beat the page's icons", async () => {
   await openMenu(view);
   expect(isChecked(view, "menuitemradio", "Favicon")).toBe(true);
   expect(view.getByRole("menuitemradio", { name: "Grid" }).getAttribute("aria-disabled")).not.toBe("true");
+});
+
+test("site icons load each bookmark's icon from the browser", () => {
+  const view = renderFolder({ bookmarkIconMode: "original" });
+
+  const sources = [...view.container.querySelectorAll("img")].map((image) => image.getAttribute("src"));
+  expect(sources).toHaveLength(2);
+  expect(sources[0]).toContain(`/_favicon/?pageUrl=${encodeURIComponent("https://wiki.example/home")}`);
+});
+
+test("a browser without site icons shows each bookmark's first letter and keeps the folder's icons", async () => {
+  // A Firefox build compiles CHROME to false; here the variable is a string, so unset it instead.
+  vi.stubEnv("CHROME", undefined);
+  const view = renderFolder({ display: { icon: "original", showTitle: true }, folderView: "icons" });
+
+  expect(view.container.querySelector("img")).toBeNull();
+  expect(view.getByText("W")).toBeTruthy();
+  expect(view.getByText("D")).toBeTruthy();
+  await openMenu(view);
+  expect(isChecked(view, "menuitemradio", "First letter")).toBe(true);
+  expect(view.queryByRole("menuitemradio", { name: "Favicon" })).toBeNull();
+  expect(isChecked(view, "menuitemradio", "Grid")).toBe(true);
+  expect(setFolderDisplay).not.toHaveBeenCalled();
 });
 
 test("a list folder shows the domain of each bookmark only when its URLs are on", () => {
