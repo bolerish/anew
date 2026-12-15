@@ -35,7 +35,10 @@ test("deferred edits, undo/redo, retry after partial save and external conflict"
     update: async (id: string, input: Browser.bookmarks.UpdateChanges) => {
       if (failUpdate) throw new Error("offline");
       calls.push("update");
-      Object.assign(children().find((node) => node.id === id)!, input);
+      Object.assign(
+        children().find((node) => node.id === id)!,
+        input,
+      );
     },
     remove: async (id: string) => {
       calls.push("remove");
@@ -155,7 +158,10 @@ test.each(["create", "update"] as const)("%s normalized titles survive a setting
     return node;
   });
   vi.spyOn(browser.bookmarks, "update").mockImplementation(async (id, input) =>
-    Object.assign(tree[0].children!.find((node) => node.id === id)!, { ...input, title: normalize(input.title!) }),
+    Object.assign(
+      tree[0].children!.find((node) => node.id === id)!,
+      { ...input, title: normalize(input.title!) },
+    ),
   );
   const settings: BookmarkSettings = { folderViews: {}, layouts: {}, defaultView: "list", initialColumns: 1 };
   await session.beginEditing(settings);

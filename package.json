@@ -55,7 +55,7 @@
     "dependency-cruiser": "^17.4.3",
     "jsdom": "^30.0.1",
     "lefthook": "^2.3.3",
-    "oxfmt": "^0.51.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.68.0",
     "typescript": "^5.9.3",
     "unplugin": "2.3.11",
