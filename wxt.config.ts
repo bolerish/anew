@@ -50,6 +50,21 @@ export default defineConfig({
     outputFile: ".analyzer/.rollup-visualizer/stats.html",
   },
 
+  zip: {
+    // The Firefox sources zip holds only what a reviewer needs to rebuild the
+    // add-on. WXT still drops tests, node_modules, .output and hidden files.
+    includeSources: [
+      "*.md",
+      "package.json",
+      "pnpm-lock.yaml",
+      "tsconfig.json",
+      "types.d.ts",
+      "wxt.config.ts",
+      "entrypoints/**",
+      "public/**",
+    ],
+  },
+
   hooks: {
     // WXT 0.21 adds noUncheckedIndexedAccess and verbatimModuleSyntax, which the
     // code does not pass yet. Keep the compiler options WXT 0.20 generated.
