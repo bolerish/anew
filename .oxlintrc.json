@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["import", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "promise", "jsdoc", "vitest"],
+  "ignorePatterns": ["store-assets", ".claude"],
   "categories": {
     "correctness": "error",
     "perf": "warn"

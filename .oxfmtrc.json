@@ -9,5 +9,5 @@
     "attributes": ["className"],
     "functions": ["cn"]
   },
-  "ignorePatterns": ["node_modules", "dist"]
+  "ignorePatterns": ["node_modules", "dist", "store-assets", ".claude"]
 }
