@@ -4,6 +4,7 @@ import { updatesMessages } from "~shared/i18n/updates";
 export function getUpdateEntries(language: keyof typeof updatesMessages) {
   const copy = updatesMessages[language];
   return [
+    { version: "1.3.4", date: "2026-12-15", sections: copy.cityFixSections },
     { version: "1.3.3", date: "2026-12-13", sections: copy.rowFixSections },
     { version: "1.3.2", date: "2026-12-13", sections: copy.polishSections },
     { version: "1.3.1", date: "2026-12-09", sections: copy.fixSections },
