@@ -1,6 +1,9 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
-import { fakeBrowser } from "wxt/testing";
+import { fakeBrowser } from "wxt/testing/fake-browser";
+// The fake browser stubs fontSettings with functions that throw. Tests run
+// without it, like Firefox.
+Reflect.deleteProperty(fakeBrowser, "fontSettings");
 beforeEach(() => {
   fakeBrowser.reset();
   let tail = Promise.resolve();

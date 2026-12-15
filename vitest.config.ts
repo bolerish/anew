@@ -1,6 +1,6 @@
 import stylex from "@stylexjs/unplugin";
 import { defineConfig } from "vitest/config";
-import { WxtVitest } from "wxt/testing";
+import { WxtVitest } from "wxt/testing/vitest-plugin";
 
 import { resolve } from "node:path";
 

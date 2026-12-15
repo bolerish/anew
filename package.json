@@ -59,8 +59,10 @@
     "oxlint": "^1.98.0",
     "typescript": "^5.9.3",
     "unplugin": "2.3.11",
+    "vite": "^8.0.16",
     "vitest": "^5.1.2",
-    "wxt": "^0.20.27"
+    "web-ext": "^10.10.0",
+    "wxt": "^0.21.5"
   },
   "packageManager": "pnpm@10.27.0"
 }

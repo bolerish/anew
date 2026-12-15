@@ -47,6 +47,25 @@ export default defineConfig({
     outputFile: ".analyzer/.rollup-visualizer/stats.html",
   },
 
+  hooks: {
+    // WXT 0.21 adds noUncheckedIndexedAccess and verbatimModuleSyntax, which the
+    // code does not pass yet. Keep the compiler options WXT 0.20 generated.
+    "prepare:tsconfig": (_, { tsconfig }) => {
+      tsconfig.compilerOptions = {
+        target: "ESNext",
+        module: "ESNext",
+        moduleResolution: "Bundler",
+        noEmit: true,
+        esModuleInterop: true,
+        forceConsistentCasingInFileNames: true,
+        resolveJsonModule: true,
+        strict: true,
+        skipLibCheck: true,
+        paths: tsconfig.compilerOptions.paths,
+      };
+    },
+  },
+
   vite: () => {
     let devServerOrigin = "";
     return {
