@@ -37,8 +37,16 @@ export default defineConfig({
       ...manifest,
       // Firefox has no favicon or fontSettings permission.
       permissions: ["bookmarks", "storage", "geolocation"],
-      // Firefox ties synced storage to this id, so it must never change once the add-on is published.
-      browser_specific_settings: { gecko: { id: "anew@bolerish.com" } },
+      browser_specific_settings: {
+        gecko: {
+          // Firefox ties synced storage to this id, so it must never change once the add-on is published.
+          id: "anew@bolerish.com",
+          // The first Firefox that asks users before an add-on sends data.
+          strict_min_version: "140.0",
+          // Nothing is sent by default. Only the optional weather sends a city or coordinates, after the user agrees.
+          data_collection_permissions: { required: ["none"], optional: ["locationInfo"] },
+        },
+      },
     };
   },
 
