@@ -1,7 +1,7 @@
 import { colorVars, spacingVars, sizeVars, radiusVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { CircleIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTheme } from "~shared/lib/theme";
 
 import { getIconAppearance } from "../lib/icon-appearance";
@@ -44,12 +44,8 @@ type ItemIconProps = {
 export function ItemIcon({ icon, label, marker, size = "default" }: ItemIconProps) {
   const { theme } = useTheme();
   const isDark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const [hasLoadError, setHasLoadError] = useState(false);
+  const [failedIcon, setFailedIcon] = useState<string>();
   const [appearance, setAppearance] = useState<ReturnType<typeof getIconAppearance>>("normal");
-
-  useEffect(() => {
-    setHasLoadError(false);
-  }, [icon]);
 
   if (marker) {
     return (
@@ -59,7 +55,7 @@ export function ItemIcon({ icon, label, marker, size = "default" }: ItemIconProp
     );
   }
 
-  if (!icon || hasLoadError) {
+  if (!icon || icon === failedIcon) {
     return (
       <span
         aria-hidden="true"
@@ -81,7 +77,7 @@ export function ItemIcon({ icon, label, marker, size = "default" }: ItemIconProp
           isDark && appearance === "light" && styles.dim,
         )}
         src={icon}
-        onError={() => setHasLoadError(true)}
+        onError={() => setFailedIcon(icon)}
         onLoad={(e) => setAppearance(getIconAppearance(e.currentTarget))}
       />
     </span>
