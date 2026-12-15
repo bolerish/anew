@@ -29,7 +29,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@atlaskit/pragmatic-drag-and-drop": "^1.8.1",
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.1",
     "@base-ui/react": "^1.9.0",
     "@bolerish/tokens": "2.1.2",
     "@bolerish/ui": "2.1.2",
