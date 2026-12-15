@@ -11,6 +11,7 @@ const REQUEST_TIMEOUT_MS = 10_000;
 const weatherApi = ky.create({ timeout: REQUEST_TIMEOUT_MS, retry: 0 });
 const locationNameSchema = z.string().trim().min(1);
 export const searchCitySchema = z.object({
+  id: z.number().int().optional().catch(undefined),
   name: locationNameSchema,
   latitude: z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE),
   longitude: z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE),
@@ -52,8 +53,8 @@ export async function searchCities(query: string, language: string, signal?: Abo
 function parseCity(value: unknown, language: string): City | null {
   const result = searchCitySchema.safeParse(value);
   if (!result.success) return null;
-  const { name, admin1, country, latitude, longitude } = result.data;
-  return { name: formatLocationName([name, admin1, country]), latitude, longitude, language };
+  const { id, name, admin1, country, latitude, longitude } = result.data;
+  return { id, name: formatLocationName([name, admin1, country]), latitude, longitude, language };
 }
 
 export async function fetchWeather(city: City): Promise<Weather> {
@@ -106,8 +107,33 @@ function formatLocationName(parts: readonly unknown[]): string {
   return [...names].join(", ");
 }
 
-// ponytail: match one nearby search result; use stable place IDs if names become ambiguous.
+/**
+ * Rename a saved city in another language, keeping its saved coordinates.
+ *
+ * Open-Meteo search only matches a localized name in the language it is written in, so the place is looked up
+ * by its ID and read back in the new language.
+ *
+ * @param city The saved city.
+ * @param language The language to name the city in.
+ * @returns The renamed city with its place ID, or `null` when the place cannot be identified.
+ * @throws {HTTPError} When a geocoding request fails.
+ * @example
+ * await localizeCity({ id: 1835848, name: "서울특별시, 대한민국", latitude: 37.57, longitude: 126.98, language: "ko" }, "en");
+ * // { id: 1835848, name: "Seoul, South Korea", latitude: 37.57, longitude: 126.98, language: "en" }
+ */
 export async function localizeCity(city: City, language: string): Promise<City | null> {
+  const id = city.id ?? (await findCityId(city, city.language ?? language));
+  if (id === undefined) return null;
+  const data = await weatherApi
+    .get("https://geocoding-api.open-meteo.com/v1/get", { searchParams: { id, language } })
+    .json<unknown>();
+  const localizedCity = parseCity(data, language);
+  if (!localizedCity) return null;
+  return { ...city, id, name: localizedCity.name, language };
+}
+
+// Cities saved without an ID are searched by name in the language the name is written in.
+async function findCityId(city: City, language: string): Promise<number | undefined> {
   const [searchName] = city.name.split(",");
   const cities = await searchCities(searchName, language);
   const matches = cities.filter((candidate) => {
@@ -115,6 +141,5 @@ export async function localizeCity(city: City, language: string): Promise<City |
     const longitudeDifference = Math.abs(candidate.longitude - city.longitude);
     return Math.max(latitudeDifference, longitudeDifference) < LOCATION_MATCH_TOLERANCE_DEGREES;
   });
-  if (matches.length !== 1) return null;
-  return { ...city, name: matches[0].name, language };
+  return matches.length === 1 ? matches[0].id : undefined;
 }
