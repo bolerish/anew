@@ -5,6 +5,8 @@ export type BookmarkTreeNode = {
   index?: number;
   parentId?: string;
   title: string;
+  /** Set by Firefox only: `separator` marks a divider, which has a `data:` url and is not a bookmark. */
+  type?: string;
   url?: string;
 };
 
