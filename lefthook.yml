@@ -4,7 +4,7 @@ pre-commit:
   commands:
     lint:
       glob: "*.{js,jsx,ts,tsx}"
-      run: pnpm exec oxlint --deny correctness --deny perf {staged_files}
+      run: pnpm exec oxlint --deny correctness --deny perf --warn react/set-state-in-effect --warn react/purity {staged_files}
     format:
       glob: "*.{js,jsx,ts,tsx,json,yml,yaml}"
       run: pnpm exec oxfmt --check {staged_files}
