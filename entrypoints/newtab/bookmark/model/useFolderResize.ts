@@ -48,7 +48,7 @@ export function useFolderResize(saveHeight: (height: number | undefined) => Prom
   }
   return {
     height,
-    isResizing: resizing.current !== null,
+    isResizing: height !== null,
     handleStart,
     handleMove,
     handleEnd,

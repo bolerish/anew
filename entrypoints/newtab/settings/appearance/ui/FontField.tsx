@@ -22,11 +22,8 @@ export function FontField() {
   const [placeholder, setPlaceholder] = useState("");
   const storedSettings = useStorageValue(appearanceStorage, getInitialAppearanceSettings);
   const settings = sanitizeAppearanceSettings(storedSettings);
-  const [fontFamily, setFontFamily] = useState(settings.fontFamily);
-  const [isEditing, setIsEditing] = useState(false);
-  useEffect(() => {
-    if (!isEditing) setFontFamily(settings.fontFamily);
-  }, [isEditing, settings.fontFamily]);
+  // While the input has focus it shows what was typed; otherwise it shows the saved font.
+  const [draft, setDraft] = useState<string | null>(null);
   useEffect(() => {
     if (!browser.fontSettings) return;
     let active = true;
@@ -51,11 +48,11 @@ export function FontField() {
           id="fontFamily"
           aria-describedby="font-scope-hint font-input-hint"
           placeholder={placeholder}
-          value={fontFamily}
-          onFocus={() => setIsEditing(true)}
-          onBlur={() => setIsEditing(false)}
+          value={draft ?? settings.fontFamily}
+          onFocus={() => setDraft(settings.fontFamily)}
+          onBlur={() => setDraft(null)}
           onChange={(e) => {
-            setFontFamily(e.target.value);
+            setDraft(e.target.value);
             void updateAppearanceSetting("fontFamily", e.target.value);
           }}
         />

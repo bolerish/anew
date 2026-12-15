@@ -9,6 +9,20 @@
   "rules": {
     "no-unused-vars": "warn",
     "typescript/no-unused-vars": "warn",
-    "oxc/only-used-in-recursion": "warn"
+    "oxc/only-used-in-recursion": "warn",
+    "react/set-state-in-effect": "warn",
+    "react/purity": "warn",
+    "jsx-a11y/no-noninteractive-element-interactions": [
+      "error",
+      {
+        "handlers": ["onClick", "onError", "onLoad", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"],
+        "alert": ["onKeyUp", "onKeyDown", "onKeyPress"],
+        "body": ["onError", "onLoad"],
+        "dialog": ["onKeyUp", "onKeyDown", "onKeyPress"],
+        "iframe": ["onError", "onLoad"],
+        "img": ["onError", "onLoad"]
+      }
+    ],
+    "jsx-a11y/no-noninteractive-tabindex": ["error", { "roles": ["separator", "tabpanel"] }]
   }
 }

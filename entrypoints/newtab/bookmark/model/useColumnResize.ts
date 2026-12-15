@@ -23,6 +23,8 @@ export function useColumnResize({
   sourceId: string;
 }) {
   const [resizing, setResizing] = useState<number[] | null>(null);
+  // A reset also previews widths, but only a drag turns the width transition off.
+  const [isDragging, setIsDragging] = useState(false);
   const resize = useRef<{ x: number; widths: number[]; index: number; width: number } | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const liveWidths = useRef<number[]>(layout.widths);
@@ -31,6 +33,7 @@ export function useColumnResize({
   function resetWidths() {
     if (!editable) return;
     resize.current = null;
+    setIsDragging(false);
     const next = [...layout.widths];
     for (const index of indices) next[index] = 1;
     liveWidths.current = next;
@@ -53,6 +56,7 @@ export function useColumnResize({
     next[current.index + 1] = pair - next[current.index];
     liveWidths.current = next;
     setResizing(next);
+    setIsDragging(true);
   }
 
   function handleResizeKeyDown(e: KeyboardEvent<HTMLDivElement>, index: number) {
@@ -91,18 +95,20 @@ export function useColumnResize({
     if (!resize.current) return;
     e.currentTarget.releasePointerCapture(e.pointerId);
     resize.current = null;
+    setIsDragging(false);
     if (!resizing) return;
     void saveColumnLayout(sourceId, { ...layout, widths: liveWidths.current }).then(() => setResizing(null));
   }
 
   function cancelResize() {
     resize.current = null;
+    setIsDragging(false);
     setResizing(null);
   }
   return {
     container,
     widths,
-    isResizing: resize.current !== null,
+    isResizing: isDragging,
     resetWidths,
     resizeTo,
     handleResizeKeyDown,
