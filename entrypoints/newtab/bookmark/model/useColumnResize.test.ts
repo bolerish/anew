@@ -46,3 +46,34 @@ test("resize clamps, preserves total width, cancels and resets", async () => {
   await act(async () => result.current.resetWidths());
   expect(vi.mocked(saveColumnLayout).mock.calls.at(-1)?.[1].widths).toEqual([1, 1]);
 });
+
+test("only a drag turns off the width transition; a reset animates while it saves", async () => {
+  const { result } = renderHook(() =>
+    useColumnResize({
+      layout: { columns: [["a"], ["b"]], widths: [1.5, 0.5] },
+      indices: [0, 1],
+      editable: true,
+      sourceId: "root",
+    }),
+  );
+  result.current.container.current = { clientWidth: 200 } as HTMLDivElement;
+  const event = {
+    clientX: 0,
+    pointerId: 1,
+    currentTarget: { setPointerCapture: vi.fn<() => void>(), releasePointerCapture: vi.fn<() => void>() },
+  } as unknown as PointerEvent<HTMLDivElement>;
+  act(() => {
+    result.current.handleResizeStart(event, 1);
+    result.current.resizeTo(20);
+  });
+  expect(result.current.isResizing).toBe(true);
+  act(() => result.current.cancelResize());
+  expect(result.current.isResizing).toBe(false);
+
+  const saving = Promise.withResolvers<void>();
+  vi.mocked(saveColumnLayout).mockReturnValueOnce(saving.promise);
+  act(() => result.current.resetWidths());
+  expect(result.current.widths).toEqual([1, 1]);
+  expect(result.current.isResizing).toBe(false);
+  await act(async () => saving.resolve());
+});

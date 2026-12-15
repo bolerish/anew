@@ -30,6 +30,21 @@ test("switching items replaces the draft; Enter saves only the editor and Escape
   editor.remove();
 });
 
+test("Enter saves the title typed after the editor opened", async () => {
+  const { result } = renderHook(() => useEditor());
+  const item = { id: "one", parentId: "folder", title: "One", url: "https://example.com" };
+  act(() => result.current.openInlineItemEditor(item));
+  act(() => result.current.setInlineTitle("Renamed"));
+  const editor = document.createElement("div");
+  editor.dataset.inlineBookmarkEditor = "";
+  const input = document.createElement("input");
+  editor.append(input);
+  document.body.append(editor);
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => expect(updateItem).toHaveBeenCalledWith(item, { title: "Renamed", url: item.url }));
+  editor.remove();
+});
+
 test("failed saving keeps the editor draft and exposes an inline error without a toast", async () => {
   const { toast } = await import("@bolerish/ui/toast");
   const notification = vi.spyOn(toast, "add");

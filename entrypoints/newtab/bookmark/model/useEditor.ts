@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { updateItem, updateTitle } from "../api/update";
 import { canNormalizeUrl } from "../lib/url";
@@ -16,10 +16,10 @@ export function useEditor() {
   const currentInlineEditorRef = useRef<InlineEditingBookmark | null>(null);
   const inlineEditingFolderRef = useRef<EditableFolder | null>(null);
   const inlineEditingItemRef = useRef<BookmarkItem | null>(null);
-  const cancelInlineEditor = useStableCallback(() => {
+  function cancelInlineEditor() {
     closeInlineEditor();
-  });
-  const updateCurrentInlineEditor = useStableCallback(async () => {
+  }
+  async function updateCurrentInlineEditor() {
     const currentInlineEditor = currentInlineEditorRef.current;
 
     if (!currentInlineEditor || saving.current) {
@@ -41,7 +41,9 @@ export function useEditor() {
     } finally {
       saving.current = false;
     }
-  });
+  }
+  const save = useEffectEvent(updateCurrentInlineEditor);
+  const cancel = useEffectEvent(cancelInlineEditor);
 
   useEffect(() => {
     function handleDocumentKeyDown(e: globalThis.KeyboardEvent) {
@@ -58,13 +60,13 @@ export function useEditor() {
         )
           return;
         e.preventDefault();
-        void updateCurrentInlineEditor();
+        void save();
         return;
       }
 
       if (e.key === "Escape") {
         e.preventDefault();
-        cancelInlineEditor();
+        cancel();
       }
     }
 
@@ -73,7 +75,7 @@ export function useEditor() {
     return () => {
       document.removeEventListener("keydown", handleDocumentKeyDown);
     };
-  }, [cancelInlineEditor, updateCurrentInlineEditor]);
+  }, []);
 
   function openInlineFolderEditor(folder: EditableFolder) {
     if (isRootBookmarkFolder(folder)) {
@@ -182,11 +184,4 @@ export function useEditor() {
 
 function isSameInlineEditingBookmark(left: InlineEditingBookmark | null, right: InlineEditingBookmark): boolean {
   return left?.kind === right.kind && left.id === right.id;
-}
-
-function useStableCallback<Args extends unknown[], Result>(callback: (...args: Args) => Result) {
-  const callbackRef = useRef(callback);
-  callbackRef.current = callback;
-
-  return useCallback((...args: Args) => callbackRef.current(...args), []);
 }
