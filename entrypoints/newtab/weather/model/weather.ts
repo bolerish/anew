@@ -12,6 +12,8 @@ const FAHRENHEIT_OFFSET = 32;
 const RETRY_DELAY_MS = 15 * 60 * 1000;
 
 export const citySchema = z.object({
+  /** Open-Meteo (GeoNames) place ID. Cities saved by older versions or named by reverse geocoding have none. */
+  id: z.number().int().optional().catch(undefined),
   name: z.string().min(1),
   latitude: z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE),
   longitude: z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE),

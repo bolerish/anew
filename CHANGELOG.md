@@ -1,5 +1,15 @@
 # Changelog
 
+## Version v1.3.4
+
+Released on 2026-12-15.
+
+### What got better
+
+<!-- prettier-ignore -->
+- The city shown with the weather now switches to the language you choose. It
+    used to keep the old name.
+
 ## Version v1.3.3
 
 Released on 2026-12-13.

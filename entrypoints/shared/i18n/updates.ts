@@ -24,6 +24,14 @@ export const updatesMessages = {
         ],
       },
     ],
+    cityFixSections: [
+      {
+        title: "이렇게 나아졌어요",
+        items: [
+          "언어를 바꾸면 날씨에 보이는 도시 이름도 그 언어로 바뀌어요. 이전에는 예전 이름이 그대로 남을 때가 있었어요.",
+        ],
+      },
+    ],
     rowFixSections: [
       {
         title: "이렇게 나아졌어요",
@@ -101,6 +109,14 @@ export const updatesMessages = {
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
+    cityFixSections: [
+      {
+        title: "What got better",
+        items: [
+          "The city shown with the weather now switches to the language you choose. It used to keep the old name.",
         ],
       },
     ],
@@ -184,6 +200,14 @@ export const updatesMessages = {
         ],
       },
     ],
+    cityFixSections: [
+      {
+        title: "よくなったところ",
+        items: [
+          "言語を切り替えると、天気に表示される都市名も選んだ言語に変わります。以前は古い名前のまま残ることがありました。",
+        ],
+      },
+    ],
     rowFixSections: [
       {
         title: "よくなったところ",
@@ -261,6 +285,14 @@ export const updatesMessages = {
           "Ya no se solicita el permiso de búsqueda del navegador, que no se usaba. La búsqueda web sigue disponible con el buscador que elijas.",
           "La nueva pestaña sigue funcionando aunque un formato de fecha guardado no sea válido.",
           "Se reintentan las ediciones guardadas a medias cuando Chrome normaliza los espacios de los títulos de marcadores o carpetas, sin crear duplicados.",
+        ],
+      },
+    ],
+    cityFixSections: [
+      {
+        title: "Qué mejoró",
+        items: [
+          "El nombre de la ciudad que se muestra con el tiempo ahora cambia al idioma que elijas. Antes podía quedarse con el nombre anterior.",
         ],
       },
     ],
@@ -342,6 +374,12 @@ export const updatesMessages = {
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
         ],
+      },
+    ],
+    cityFixSections: [
+      {
+        title: "改进了这些",
+        items: ["切换语言后，天气旁显示的城市名称也会随之改变。以前有时会保留旧名称。"],
       },
     ],
     rowFixSections: [
