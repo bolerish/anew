@@ -1,6 +1,6 @@
 import { Toaster, toast } from "@bolerish/ui/toast";
-import { act, fireEvent, render, waitFor, within } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { BookmarkTreeNode } from "~newtab/bookmark/model/types";
 import { preferenceDefaults, preferenceStorage } from "~shared/lib/preferences";
 
@@ -16,6 +16,26 @@ const bookmarks = vi.hoisted(() => ({ tree: [] as unknown[] }));
 vi.mock("~newtab/bookmark/model/useTree", () => ({
   useTree: () => ({ bookmarkTree: bookmarks.tree, loadBookmarks: async () => {} }),
 }));
+
+const refreshes = vi.hoisted(() => [] as Promise<void>[]);
+// A refresh outlives the page that started it. Each test waits for its own, so they do not write into the next test's storage.
+vi.mock("../model/refresh", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../model/refresh")>();
+  return {
+    ...actual,
+    refreshFeeds: (force?: boolean) => {
+      const running = actual.refreshFeeds(force);
+      refreshes.push(running);
+      return running;
+    },
+  };
+});
+afterEach(async () => {
+  cleanup();
+  // A click's pending work, such as asking for access, starts its refresh a moment after the test is done.
+  await new Promise((resolve) => setTimeout(resolve));
+  await Promise.allSettled(refreshes.splice(0));
+});
 
 const RSS = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
