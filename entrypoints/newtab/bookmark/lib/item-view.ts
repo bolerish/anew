@@ -45,7 +45,17 @@ function resolveIconMarker(bookmarkIconMode: BookmarkIconDisplayMode): BookmarkI
   return undefined;
 }
 
+/**
+ * Whether the browser serves site icons. Chrome does through `/_favicon/`; elsewhere a site icon
+ * shows the bookmark's first letter, and no icon is fetched from the site or a third party.
+ */
+export function hasSiteIcons(): boolean {
+  return Boolean(import.meta.env.CHROME);
+}
+
 const BOOKMARK_ICON_SIZE = 64;
-export function resolvePageIconUrl(pageUrl: string): string {
+/** The page's site icon, or none when the browser serves no site icons. */
+export function resolvePageIconUrl(pageUrl: string): string | undefined {
+  if (!hasSiteIcons()) return undefined;
   return browser.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(pageUrl)}&size=${BOOKMARK_ICON_SIZE}`);
 }

@@ -18,6 +18,7 @@ import {
   SquaresFourIcon,
   DotsThreeIcon,
   PencilSimpleIcon,
+  TextAaIcon,
   TrashSimpleIcon,
 } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
@@ -28,6 +29,7 @@ import { MenuCheckboxItem, MenuRadioItem } from "~shared/ui/menu/CheckItems";
 
 import { setFolderView, setFolderDisplay } from "../../settings/bookmark/model/settings";
 import { deleteFolder as deleteBookmarkFolder } from "../api/update";
+import { hasSiteIcons } from "../lib/item-view";
 import { isRootBookmarkFolder, type BookmarkFolder } from "../model/types";
 import { useFolderDisplay } from "../model/useFolderDisplay";
 
@@ -52,6 +54,8 @@ export function FolderMenu({ folder, onEdit }: FolderMenuProps) {
   const UI_LANGUAGE = useLanguage();
   const { display, view } = useFolderDisplay(folder.id);
   const canModify = !isRootBookmarkFolder(folder);
+  // Without site icons, the "original" icons are each bookmark's first letter.
+  const siteIcons = hasSiteIcons();
 
   function deleteFolder() {
     void deleteBookmarkFolder(folder).catch(notifyError);
@@ -108,7 +112,11 @@ export function FolderMenu({ folder, onEdit }: FolderMenuProps) {
           <DropdownMenuLabel>{UI_LANGUAGE.settings.icons}</DropdownMenuLabel>
           {(
             [
-              ["original", UI_LANGUAGE.settings.websiteIcon, GlobeIcon],
+              [
+                "original",
+                siteIcons ? UI_LANGUAGE.settings.websiteIcon : UI_LANGUAGE.settings.firstLetter,
+                siteIcons ? GlobeIcon : TextAaIcon,
+              ],
               ["dot", UI_LANGUAGE.settings.dot, CircleIcon],
               ["dash", UI_LANGUAGE.settings.dash, MinusIcon],
               ["none", UI_LANGUAGE.settings.none, null],
