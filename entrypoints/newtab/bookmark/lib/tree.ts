@@ -1,4 +1,4 @@
-import { ROOT_BOOKMARK_ID, type BookmarkFolder, type BookmarkLocation, type BookmarkTreeNode } from "../model/types";
+import { isRootBookmarkId, type BookmarkFolder, type BookmarkLocation, type BookmarkTreeNode } from "../model/types";
 
 const DEFAULT_BOOKMARK_SOURCE_TITLE = "Bookmarks";
 
@@ -16,7 +16,7 @@ export function deriveVisibleFolders(
     return [];
   }
 
-  if (selectedLocation.parentId === ROOT_BOOKMARK_ID) {
+  if (isRootBookmarkId(selectedLocation.parentId)) {
     return deriveFoldersFromSource(selectedLocation);
   }
 
@@ -39,7 +39,7 @@ export function resolveLocationId(
 }
 
 function deriveRootBookmarkLocations(node: BookmarkTreeNode): BookmarkLocation[] {
-  if (node.id !== ROOT_BOOKMARK_ID) {
+  if (!isRootBookmarkId(node.id)) {
     return [];
   }
 
@@ -163,7 +163,7 @@ function deriveBookmarkItems(node: BookmarkTreeNode) {
 }
 
 function isItemNode(node: BookmarkTreeNode): node is BookmarkTreeNode & { url: string } {
-  return typeof node.url === "string" && node.url.length > 0;
+  return node.type !== "separator" && typeof node.url === "string" && node.url.length > 0;
 }
 
 function isFolderNode(node: BookmarkTreeNode): node is BookmarkTreeNode & { children: BookmarkTreeNode[] } {

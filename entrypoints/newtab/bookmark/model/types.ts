@@ -10,7 +10,12 @@ export type BookmarkTreeNode = {
   url?: string;
 };
 
-export const ROOT_BOOKMARK_ID = "0";
+/** The ids of the node that holds a browser's top-level folders: Chrome's is "0" and Firefox's is "root________". */
+const ROOT_BOOKMARK_IDS: ReadonlySet<string> = new Set(["0", "root________"]);
+
+export function isRootBookmarkId(id: string | undefined): boolean {
+  return id !== undefined && ROOT_BOOKMARK_IDS.has(id);
+}
 
 export const bookmarkItemSchema = z.object({
   bookmarkIndex: z.number().int().nonnegative().optional(),
@@ -59,7 +64,7 @@ export type BookmarkLocation = {
 export type InlineEditingBookmark = { kind: "folder"; id: string } | { kind: "item"; id: string };
 
 export function isRootBookmarkFolder(folder: Pick<BookmarkFolder, "parentId">): boolean {
-  return folder.parentId === ROOT_BOOKMARK_ID;
+  return isRootBookmarkId(folder.parentId);
 }
 import type { BookmarkIconDisplayMode } from "~shared/config/appearance";
 

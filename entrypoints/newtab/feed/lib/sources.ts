@@ -1,5 +1,5 @@
 import { deriveLocations, resolveBookmarkNode } from "~newtab/bookmark/lib/tree";
-import { ROOT_BOOKMARK_ID, type BookmarkItem, type BookmarkTreeNode } from "~newtab/bookmark/model/types";
+import { type BookmarkItem, type BookmarkTreeNode } from "~newtab/bookmark/model/types";
 
 import { toWebUrl } from "./text";
 
@@ -62,7 +62,7 @@ export function deriveSources(
       return;
     }
     let current = group;
-    if (node.id !== ROOT_BOOKMARK_ID && depth >= 2 && chosen.has(node.id)) {
+    if (depth >= 2 && chosen.has(node.id)) {
       current = { id: node.id, title: node.title.trim() };
       groups.push(current);
     }
