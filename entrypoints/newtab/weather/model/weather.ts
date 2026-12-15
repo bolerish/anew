@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { MAX_LATITUDE, MAX_LONGITUDE } from "~shared/lib/geolocation";
 import { validateStorage } from "~shared/lib/validated-storage";
+import { updateStoredValue } from "~shared/lib/write-lock";
 
 import { storage } from "#imports";
 
+import { hasLocationConsent } from "../api/consent";
 import { fetchWeather } from "../api/weather";
 
 export const CACHE_MS = 60 * 60 * 1000;
@@ -56,11 +58,18 @@ const cache = validateStorage(
 );
 let initialSettings: WeatherSettings = defaults;
 let initialWeather: Weather | null = null;
-/** Read the saved settings and the last reading before the page is drawn, so a new tab starts with them. */
+/**
+ * Read the saved settings and the last reading before the page is drawn, so a new tab starts with them.
+ *
+ * Weather that is on without the location consent (the user withdrew it in Firefox's add-on manager) is turned
+ * off, so the page shows no weather instead of failing to load it.
+ */
 export async function loadInitialWeather() {
   const [settings, saved] = await Promise.all([weatherSettings.getValue(), cache.getValue()]);
   initialSettings = settings;
   initialWeather = saved.weather;
+  if (!settings.enabled || (await hasLocationConsent())) return;
+  initialSettings = await updateStoredValue(weatherSettings, (current) => ({ ...current, enabled: false }));
 }
 export const getInitialWeatherSettings = () => initialSettings;
 export const getInitialWeather = () => initialWeather;

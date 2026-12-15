@@ -1,5 +1,7 @@
 export const weatherMessages = {
   ko: {
+    consentDenied:
+      "날씨를 켜려면 도시를 Open-Meteo로 보내도록 허용해야 합니다. 현재 위치를 사용하면 위치를 BigDataCloud에도 보냅니다. 날씨를 다시 켜고 권한을 허용해 주세요.",
     locationReload:
       "위치 권한이 적용되지 않았습니다. 확장 프로그램 관리 화면에서 Anew를 새로고침한 뒤 새 탭을 열어 주세요.",
     locationDenied:
@@ -26,6 +28,8 @@ export const weatherMessages = {
     saveError: "도시를 저장하지 못했습니다. 다시 선택해 주세요.",
   },
   en: {
+    consentDenied:
+      "Weather needs your permission to send your city to Open-Meteo, and your location to BigDataCloud when you use your current location. Turn on Weather again and allow it.",
     locationReload:
       "Location permission is not active. Reload Anew from your browser’s extensions page, then open a new tab.",
     locationDenied:
@@ -52,6 +56,8 @@ export const weatherMessages = {
     saveError: "Could not save the city. Select it again.",
   },
   ja: {
+    consentDenied:
+      "天気をオンにするには、都市をOpen-Meteoに送信する許可が必要です。現在地を使用する場合は、位置情報をBigDataCloudにも送信します。もう一度天気をオンにして許可してください。",
     locationReload:
       "位置情報の権限が反映されていません。ブラウザの拡張機能画面でAnewを再読み込みし、新しいタブを開いてください。",
     locationDenied:
@@ -78,6 +84,8 @@ export const weatherMessages = {
     saveError: "都市を保存できませんでした。もう一度選択してください。",
   },
   es: {
+    consentDenied:
+      "Para activar el tiempo, Anew necesita permiso para enviar tu ciudad a Open-Meteo, y tu ubicación a BigDataCloud si usas la ubicación actual. Vuelve a activarlo y concede el permiso.",
     locationReload:
       "El permiso de ubicación no está activo. Recarga Anew desde la página de extensiones del navegador y abre una nueva pestaña.",
     locationDenied:
@@ -104,6 +112,8 @@ export const weatherMessages = {
     saveError: "No se pudo guardar la ciudad. Selecciónala de nuevo.",
   },
   zh: {
+    consentDenied:
+      "开启天气需要你允许将城市发送到 Open-Meteo；使用当前位置时，还会将位置发送到 BigDataCloud。请重新开启天气并允许此权限。",
     locationReload: "位置权限尚未生效。请在浏览器扩展管理页面重新加载 Anew，然后打开新标签页。",
     locationDenied: "位置访问被阻止。请检查系统和浏览器的位置权限，或搜索城市名称。",
     locationTimeout: "位置请求超时。请重试或搜索城市。",
