@@ -9,6 +9,9 @@ import path from "path";
 export default defineConfig({
   modules: ["@wxt-dev/module-react", "@wxt-dev/auto-icons"],
 
+  // WXT builds Firefox as MV2 unless told otherwise.
+  manifestVersion: 3,
+
   autoIcons: {
     baseIconPath: path.resolve(__dirname, "public/logo.png"),
     developmentIndicator: false,
