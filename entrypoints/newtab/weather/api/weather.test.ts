@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
+import { browser } from "wxt/browser";
 
-import { searchCities, fetchWeather } from "./weather";
+import { searchCities, fetchWeather, fetchCityName, localizeCity } from "./weather";
 test("city search rejects HTTP failures without retrying", async () => {
   const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => new Response("", { status: 503 }));
   vi.stubGlobal("fetch", fetch);
@@ -132,4 +133,38 @@ test("weather rejects non-finite numbers and malformed API containers", async ()
   await expect(fetchWeather({ name: "Seoul", latitude: 37.57, longitude: 126.98 })).rejects.toThrow("Invalid weather");
   fetch.mockResolvedValue(Response.json({ results: "invalid" }));
   expect(await searchCities("Seoul", "en")).toEqual([]);
+});
+
+// Firefox 140+ lists the granted data types under `data_collection`; Chrome has no such key.
+function grantFirefoxDataCollection(dataTypes: readonly string[]) {
+  vi.spyOn(browser.permissions, "getAll").mockResolvedValue({
+    origins: [],
+    permissions: [],
+    data_collection: dataTypes,
+  } as never);
+}
+
+test("without Firefox location consent no city name or coordinates leave the browser", async () => {
+  grantFirefoxDataCollection([]);
+  const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => Response.json({}));
+  vi.stubGlobal("fetch", fetch);
+  const city = { id: 1835848, name: "Seoul", latitude: 37.57, longitude: 126.98, language: "ko" };
+  const consentError = { name: "LocationConsentError" };
+
+  await expect(searchCities("Seoul", "en")).rejects.toMatchObject(consentError);
+  await expect(fetchWeather(city)).rejects.toMatchObject(consentError);
+  await expect(fetchCityName(city, "en")).rejects.toMatchObject(consentError);
+  await expect(localizeCity(city, "en")).rejects.toMatchObject(consentError);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test("with Firefox location consent the weather is fetched", async () => {
+  grantFirefoxDataCollection(["locationInfo"]);
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockImplementation(async () => Response.json({ current: { temperature_2m: 22, weather_code: 0 } }));
+  vi.stubGlobal("fetch", fetch);
+
+  expect((await fetchWeather({ name: "Seoul", latitude: 37.57, longitude: 126.98 })).temperature).toBe(22);
+  expect(fetch).toHaveBeenCalledOnce();
 });
