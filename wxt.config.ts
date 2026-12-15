@@ -15,18 +15,28 @@ export default defineConfig({
     sizes: [16, 32, 48, 96, 128],
   },
 
-  manifest: () => ({
-    name: "__MSG_extensionName__",
-    short_name: "Anew",
-    description: "__MSG_extensionDescription__",
-    default_locale: "en",
-    permissions: ["bookmarks", "favicon", "fontSettings", "storage", "geolocation"],
-    // Feeds are fetched per site: the page asks for one origin at a time when a feed is added.
-    optional_host_permissions: ["https://*/*", "http://*/*"],
-    action: {
-      default_title: "__MSG_extensionName__",
-    },
-  }),
+  manifest: ({ browser }) => {
+    const manifest = {
+      name: "__MSG_extensionName__",
+      short_name: "Anew",
+      description: "__MSG_extensionDescription__",
+      default_locale: "en",
+      permissions: ["bookmarks", "favicon", "fontSettings", "storage", "geolocation"],
+      // Feeds are fetched per site: the page asks for one origin at a time when a feed is added.
+      optional_host_permissions: ["https://*/*", "http://*/*"],
+      action: {
+        default_title: "__MSG_extensionName__",
+      },
+    };
+    if (browser !== "firefox") return manifest;
+
+    return {
+      ...manifest,
+      // Firefox has no favicon or fontSettings permission.
+      permissions: ["bookmarks", "storage", "geolocation"],
+      // The add-on id is pending: add `browser_specific_settings: { gecko: { id } }` here once it is chosen.
+    };
+  },
 
   webExt: {
     startUrls: ["chrome://newtab/"],
