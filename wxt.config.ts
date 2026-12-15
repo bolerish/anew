@@ -34,7 +34,8 @@ export default defineConfig({
       ...manifest,
       // Firefox has no favicon or fontSettings permission.
       permissions: ["bookmarks", "storage", "geolocation"],
-      // The add-on id is pending: add `browser_specific_settings: { gecko: { id } }` here once it is chosen.
+      // Firefox ties synced storage to this id, so it must never change once the add-on is published.
+      browser_specific_settings: { gecko: { id: "anew@bolerish.com" } },
     };
   },
 
