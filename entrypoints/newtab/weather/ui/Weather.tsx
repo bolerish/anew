@@ -31,7 +31,8 @@ const styles = stylex.create({
     fontSize: typo.fontSizeSm,
   },
   error: { color: colorVars.fgFeedbackError },
-  warning: { color: colorVars.fgFeedbackWarning },
+  // An old reading is not an error, so it keeps its icon and only fades. The tooltip says when it was taken.
+  old: { color: colorVars.fgTertiary },
   icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
 });
 export function Weather() {
@@ -54,7 +55,9 @@ export function Weather() {
   let status: string = loading ? copy.loading : copy.error;
   if (current) status = `${stale ? copy.stale : copy.updated} ${new Date(current.fetchedAt).toLocaleString(language)}`;
   const failed = !loading && !current;
-  if (failed || stale) Icon = WarningCircleIcon;
+  if (failed) Icon = WarningCircleIcon;
+  // While a new reading is on its way the old one looks like any other, so it does not flash dim.
+  const old = stale && !loading;
   const temperature = current ? formatTemperature(current.temperature, settings.unit) : "—";
   return (
     <>
@@ -67,7 +70,7 @@ export function Weather() {
         render={
           <a
             aria-label={`${copy.title}: ${temperature}, ${settings.city.name}, ${status}`}
-            {...stylex.props(styles.weather, failed && styles.error, stale && styles.warning)}
+            {...stylex.props(styles.weather, failed && styles.error, old && styles.old)}
           />
         }
         title={`${settings.city.name} · ${status} · Open-Meteo`}
