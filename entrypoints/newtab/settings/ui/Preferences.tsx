@@ -205,42 +205,36 @@ export function RssSetting() {
 export function MotionSetting() {
   const labels = useLanguage().settings;
   const { motion } = usePreferences();
+  // A list rather than a row of options: the labels are as long as a sentence fragment in some languages, and a row
+  // of three would wrap them inside the panel.
+  const choices = [
+    ["system", labels.motionSystem],
+    ["on", labels.motionAllow],
+    ["off", labels.motionReduce],
+  ] as const;
   return (
     <Field>
       <FieldLabel id="motion-label">{labels.motion}</FieldLabel>
       <FieldDescription id="motion-description">{labels.motionDescription}</FieldDescription>
-      <ToggleGroup
-        variant="soft"
-        size="sm"
-        xstyle={engineStyles.fill}
-        aria-labelledby="motion-label"
-        aria-describedby="motion-description"
-        value={[motion]}
-        onValueChange={(values) => {
-          const value = values[0];
+      <Select
+        value={motion}
+        onValueChange={(value) => {
           if (value === "system" || value === "on" || value === "off") void updatePreference("motion", value);
         }}
       >
-        <ToggleGroupItem
-          value="system"
-          aria-label={labels.motionSystem}
-          title={labels.motionSystem}
-          xstyle={engineStyles.option}
-        >
-          {labels.motionSystem}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="on" aria-label={labels.motionOn} title={labels.motionOn} xstyle={engineStyles.option}>
-          {labels.motionOn}
-        </ToggleGroupItem>
-        <ToggleGroupItem
-          value="off"
-          aria-label={labels.motionOff}
-          title={labels.motionOff}
-          xstyle={engineStyles.option}
-        >
-          {labels.motionOff}
-        </ToggleGroupItem>
-      </ToggleGroup>
+        <SelectTrigger aria-labelledby="motion-label" aria-describedby="motion-description" xstyle={engineStyles.fill}>
+          <SelectValue>{(value) => choices.find(([id]) => id === value)?.[1]}</SelectValue>
+        </SelectTrigger>
+        <SelectPopup>
+          <SelectList>
+            {choices.map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectList>
+        </SelectPopup>
+      </Select>
     </Field>
   );
 }
