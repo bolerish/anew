@@ -11,5 +11,5 @@
   var dark = theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   var root = document.documentElement;
   root.style.colorScheme = dark ? "dark" : "light";
-  root.style.setProperty("--boot-background", dark ? "oklch(13.89505% 0.002948 246.256)" : "oklch(100% 0 0)");
+  root.style.setProperty("--boot-background", dark ? "oklch(13.89505% 0.002948 286)" : "oklch(100% 0 0)");
 })();
