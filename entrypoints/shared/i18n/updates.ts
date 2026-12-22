@@ -24,6 +24,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    tidySections: [
+      {
+        title: "이렇게 나아졌어요",
+        items: [
+          "날씨를 새로 불러오지 못해 한 시간 넘은 정보를 보여 줄 때, 노란 경고 아이콘 대신 원래 날씨 아이콘이 흐리게 보여요. 가져온 시각은 그대로 툴팁에서 확인할 수 있어요.",
+          "설정의 '애니메이션'이 '모션'으로 바뀌고, 선택지도 '모션 허용'과 '모션 줄이기'로 더 분명해졌어요.",
+          "다크 모드에서 새 탭이 열리는 순간 보이는 바탕색이 화면 색과 맞아서, 색이 살짝 달라 보이던 현상이 없어졌어요.",
+          "RSS 페이지에서 사이트 접근 허용을 안내하는 줄의 오른쪽 끝이 검색창과 맞지 않던 것을 고쳤어요.",
+        ],
+      },
+    ],
     cityFixSections: [
       {
         title: "이렇게 나아졌어요",
@@ -109,6 +120,17 @@ export const updatesMessages = {
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
+    tidySections: [
+      {
+        title: "What got better",
+        items: [
+          "When the weather can't be refreshed and the reading is over an hour old, it now keeps its weather icon and fades instead of showing a yellow warning. Point at it to see when it was taken.",
+          'The "Animation" setting is now "Motion", with clearer choices: "Allow motion" and "Reduce motion".',
+          "In dark mode, the color you see as a new tab opens now matches the page, so it no longer flashes a slightly different shade.",
+          "On the RSS page, the notice that asks you to allow site access now lines up with the search field on the right edge.",
         ],
       },
     ],
@@ -200,6 +222,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    tidySections: [
+      {
+        title: "よくなったところ",
+        items: [
+          "天気を更新できず1時間以上前の情報を表示するとき、黄色の警告アイコンではなく、元の天気アイコンが薄く表示されます。取得した時刻はこれまでどおりツールチップで確認できます。",
+          "設定の「アニメーション」が「モーション」に変わり、選択肢も「モーションを許可」と「モーションを減らす」で分かりやすくなりました。",
+          "ダークモードで新しいタブが開く瞬間の背景色が画面の色と揃い、色が少し違って見えることがなくなりました。",
+          "RSSページで、サイトへのアクセス許可を求めるお知らせの右端が、検索欄とそろうようになりました。",
+        ],
+      },
+    ],
     cityFixSections: [
       {
         title: "よくなったところ",
@@ -288,6 +321,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    tidySections: [
+      {
+        title: "Qué mejoró",
+        items: [
+          "Si no se puede actualizar el tiempo y los datos tienen más de una hora, ahora se mantiene el icono del tiempo atenuado en lugar de una advertencia amarilla. Pasa el cursor para ver cuándo se obtuvieron.",
+          "El ajuste «Animaciones» ahora se llama «Movimiento», con opciones más claras: «Permitir movimiento» y «Reducir movimiento».",
+          "En el modo oscuro, el color que se ve al abrir una pestaña nueva ahora coincide con el de la página, así que ya no se nota un tono distinto.",
+          "En la página de RSS, el aviso que pide permitir el acceso a los sitios ahora queda alineado con el campo de búsqueda en el borde derecho.",
+        ],
+      },
+    ],
     cityFixSections: [
       {
         title: "Qué mejoró",
@@ -373,6 +417,17 @@ export const updatesMessages = {
           "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
+        ],
+      },
+    ],
+    tidySections: [
+      {
+        title: "改进了这些",
+        items: [
+          "天气无法刷新、数据已超过一小时时，不再显示黄色警告图标，而是保留原来的天气图标并变淡。指向它即可看到获取时间。",
+          "设置中的“动画”改名为“动态效果”，选项也更清晰：“允许动态效果”和“减少动态效果”。",
+          "深色模式下，打开新标签页时看到的底色现在与页面颜色一致，不再出现色调略有不同的情况。",
+          "在 RSS 页面中，提示允许访问网站的那一行，右侧现在与搜索框对齐。",
         ],
       },
     ],

@@ -9,7 +9,9 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: spacingVars.space3,
-    marginInline: spacingVars.space4,
+    // Inset on the left like the search field, and run to the right edge like its underline.
+    marginInlineStart: spacingVars.space4,
+    marginInlineEnd: 0,
     marginBottom: spacingVars.space2,
     paddingBlock: spacingVars.space2,
     paddingInline: spacingVars.space3,
