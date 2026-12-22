@@ -46,7 +46,7 @@ test("the entries of each section are in alphabetical order", async () => {
   for (const section of [
     ["Font and text size", "Layout", "Theme"],
     ["Date and time", "RSS", "Search", "Weather"],
-    ["Animation", "Language"],
+    ["Language", "Motion"],
   ]) {
     const positions = order(section);
     expect(positions.every((position) => position >= 0)).toBe(true);

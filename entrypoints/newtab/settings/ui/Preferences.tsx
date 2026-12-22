@@ -229,16 +229,21 @@ export function MotionSetting() {
         >
           {labels.motionSystem}
         </ToggleGroupItem>
-        <ToggleGroupItem value="on" aria-label={labels.motionOn} title={labels.motionOn} xstyle={engineStyles.option}>
-          {labels.motionOn}
+        <ToggleGroupItem
+          value="on"
+          aria-label={labels.motionAllow}
+          title={labels.motionAllow}
+          xstyle={engineStyles.option}
+        >
+          {labels.motionAllow}
         </ToggleGroupItem>
         <ToggleGroupItem
           value="off"
-          aria-label={labels.motionOff}
-          title={labels.motionOff}
+          aria-label={labels.motionReduce}
+          title={labels.motionReduce}
           xstyle={engineStyles.option}
         >
-          {labels.motionOff}
+          {labels.motionReduce}
         </ToggleGroupItem>
       </ToggleGroup>
     </Field>
