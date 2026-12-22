@@ -1,5 +1,22 @@
 # Changelog
 
+## Version v1.3.5
+
+Released on 2026-12-22.
+
+### What got better
+
+<!-- prettier-ignore -->
+- When the weather can't be refreshed and the reading is over an hour old, it
+    now keeps its weather icon and fades instead of showing a yellow warning.
+    Point at it to see when it was taken.
+- The "Animation" setting is now "Motion", with clearer choices: "Allow motion"
+    and "Reduce motion".
+- In dark mode, the color you see as a new tab opens now matches the page, so
+    it no longer flashes a slightly different shade.
+- On the RSS page, the notice that asks you to allow site access now lines up
+    with the search field on the right edge.
+
 ## Version v1.3.4
 
 Released on 2026-12-15.
