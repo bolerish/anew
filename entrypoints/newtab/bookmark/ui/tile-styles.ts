@@ -11,7 +11,15 @@ export const tileStyles = stylex.create({
     minHeight: "var(--bookmark-tile-height)",
     justifyContent: "center",
   },
-  content: { display: "flex", flexDirection: "column", alignItems: "center", gap: spacingVars.space1 },
+  content: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: spacingVars.space1,
+    width: "fit-content",
+    maxWidth: "100%",
+  },
+  // The name starts at the start of the tile, under the name of the folder, while the icon stays in the middle.
   label: {
     width: "fit-content",
     maxWidth: "100%",

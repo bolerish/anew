@@ -3,6 +3,7 @@ import { colorVars, spacingVars, sizeVars, typo } from "@bolerish/tokens/semanti
 import { Accordion, AccordionContent, AccordionItem } from "@bolerish/ui/accordion";
 import { Button } from "@bolerish/ui/button";
 import { Item as BookmarkRow } from "@bolerish/ui/item";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@bolerish/ui/tooltip";
 import { PlusIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
 import { Fragment, useEffect, useState } from "react";
@@ -26,6 +27,7 @@ import { Item } from "./Item";
 import { resizeStyles } from "./resize-styles";
 import { rowStyles } from "./row-styles";
 import { Subfolders } from "./Subfolders";
+import { tileSizes } from "./tile-sizes.stylex";
 import { tileStyles } from "./tile-styles";
 
 const styles = stylex.create({
@@ -63,10 +65,17 @@ const styles = stylex.create({
   },
   list: { paddingInlineStart: sizeVars.controlSm },
   iconGrid: {
-    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 5rem), 1fr))",
+    // Each tile keeps room at both sides for the handle and the menu of editing, and the grid starts so that the
+    // content of the first tile, and not that room, starts under the name of the folder.
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    columnGap: 0,
+    rowGap: 0,
     "--bookmark-tile-height": "4.5rem",
-    gap: 0,
+    paddingInlineStart: `calc(${sizeVars.controlSm} + ${spacingVars.space2} - ${tileSizes.action})`,
   },
+
   draggingContent: {
     opacity: 0.5,
     outlineStyle: "dashed",
@@ -98,9 +107,14 @@ const styles = stylex.create({
     zIndex: 1,
   },
   items: { position: "relative", display: "grid", alignContent: "start", alignItems: "start" },
-  gridAdd: { minWidth: 0 },
+  gridAdd: { flexShrink: 0, paddingInline: tileSizes.action, width: tileSizes.width },
   gridEditor: { gridColumn: "1 / -1", width: "100%", maxWidth: "24rem" },
-  gridAddContent: { width: "100%", fontWeight: typo.fontWeightRegular, lineHeight: typo.lineHeightNormal },
+  gridAddContent: {
+    width: "100%",
+    fontWeight: typo.fontWeightRegular,
+    lineHeight: typo.lineHeightNormal,
+    textAlign: "start",
+  },
   gridAddIcon: {
     width: sizeVars.iconLg,
     height: sizeVars.iconLg,
@@ -199,33 +213,38 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                   {view === "icons" && !isSearchActive ? (
                     <div {...stylex.props(styles.gridAdd, addForm.isAddingBookmark && styles.gridEditor)}>
                       {!addForm.isAddingBookmark ? (
-                        <Button
-                          xstyle={styles.fullWidth}
-                          style={{
-                            height: "auto",
-                            minHeight: "var(--bookmark-tile-height)",
-                            borderWidth: 0,
-                            paddingInline: 0,
-                            paddingBlock: 0,
-                          }}
-                          size="sm"
-                          type="button"
-                          variant="ghost"
-                          aria-label={UI_LANGUAGE.bookmark.addBookmark}
-                          title={UI_LANGUAGE.bookmark.addBookmark}
-                          data-add-bookmark={folder.id}
-                          onClick={addForm.toggleForm}
-                        >
-                          <span {...stylex.props(tileStyles.content, styles.addLabel, styles.gridAddContent)}>
-                            <PlusIcon aria-hidden="true" {...stylex.props(styles.gridAddIcon)} />
-                            {display.showTitle ? (
-                              <span {...stylex.props(tileStyles.label)}>{UI_LANGUAGE.bookmark.addBookmark}</span>
-                            ) : (
-                              // Keeps the room the name takes, so the plus stays level with the icons.
-                              <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
-                            )}
-                          </span>
-                        </Button>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  xstyle={styles.fullWidth}
+                                  style={{
+                                    height: "auto",
+                                    minHeight: "var(--bookmark-tile-height)",
+                                    borderWidth: 0,
+                                    paddingInline: 0,
+                                    paddingBlock: 0,
+                                  }}
+                                  size="sm"
+                                  type="button"
+                                  variant="ghost"
+                                  aria-label={UI_LANGUAGE.bookmark.addBookmark}
+                                  data-add-bookmark={folder.id}
+                                  onClick={addForm.toggleForm}
+                                >
+                                  <span {...stylex.props(tileStyles.content, styles.addLabel, styles.gridAddContent)}>
+                                    <PlusIcon aria-hidden="true" {...stylex.props(styles.gridAddIcon)} />
+                                    {/* The name would wrap and cut in a narrow tile, so the tooltip says it. The empty
+                                        label keeps the room a name takes, so the plus stays level with the icons. */}
+                                    <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
+                                  </span>
+                                </Button>
+                              }
+                            />
+                            <TooltipContent>{UI_LANGUAGE.bookmark.addBookmark}</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       ) : null}
                       <AddForm form={addForm} view="icons" />
                     </div>

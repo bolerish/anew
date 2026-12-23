@@ -3,6 +3,8 @@ import { DotsSixVerticalIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
 import type { Ref, KeyboardEvent } from "react";
 
+import { tileSizes } from "./tile-sizes.stylex";
+
 const styles = stylex.create({
   wrapper: {
     position: "absolute",
@@ -12,8 +14,8 @@ const styles = stylex.create({
     opacity: { default: "var(--bookmark-actions-opacity, 0)", ":hover": 1, ":focus-within": 1 },
     pointerEvents: "auto",
   },
-  floating: { top: 0, margin: 0, transform: "none", insetInlineStart: 0 },
-  compactHandle: { margin: 0, width: sizeVars.controlXs, height: sizeVars.controlXs },
+  floating: { top: 0, margin: 0, transform: "none", insetInlineStart: `calc(${tileSizes.action} * -1)` },
+  compactHandle: { margin: 0, width: tileSizes.action, height: tileSizes.action },
   dragging: { opacity: 1 },
   editing: { opacity: 1, pointerEvents: "auto" },
   suppressed: { opacity: 0, ":focus-within": { opacity: 1 } },
