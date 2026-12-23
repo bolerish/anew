@@ -1,4 +1,4 @@
-import { spacingVars, sizeVars } from "@bolerish/tokens/semantic.stylex";
+import { sizeVars } from "@bolerish/tokens/semantic.stylex";
 import { Button } from "@bolerish/ui/button";
 import {
   DropdownMenu,
@@ -36,12 +36,8 @@ import { useFolderDisplay } from "../model/useFolderDisplay";
 const styles = stylex.create({
   dotPreview: { transform: "scale(0.25)" },
   menuIcon: { width: sizeVars.iconLg, height: sizeVars.iconLg },
-  menuPreview: {
-    position: "absolute",
-    insetInlineStart: spacingVars.space2,
-    width: sizeVars.iconMd,
-    height: sizeVars.iconMd,
-  },
+  // In the flow of the item, so the label starts after it; "None" keeps the same room to line up with the rest.
+  menuPreview: { flexShrink: 0, width: sizeVars.iconMd, height: sizeVars.iconMd },
 });
 
 type FolderMenuProps = {
@@ -129,7 +125,9 @@ export function FolderMenu({ folder, onEdit }: FolderMenuProps) {
                   weight={value === "dot" ? "fill" : "regular"}
                   {...stylex.props(styles.menuPreview, value === "dot" && styles.dotPreview)}
                 />
-              ) : null}
+              ) : (
+                <span aria-hidden="true" {...stylex.props(styles.menuPreview)} />
+              )}
               {label}
             </MenuRadioItem>
           ))}
