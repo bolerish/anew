@@ -1,6 +1,8 @@
 import { z } from "zod";
 export type BookmarkTreeNode = {
   children?: BookmarkTreeNode[];
+  /** Set by newer Chrome for the browser's own top-level folders, whatever their title or id. */
+  folderType?: string;
   id: string;
   index?: number;
   parentId?: string;

@@ -1,9 +1,15 @@
 import type { BookmarkTreeNode } from "~newtab/bookmark/model/types";
 
 /**
- * The browsers' own top-level folders under names that are the same in every browser and language. Chrome numbers
- * them and Firefox names them, and their titles ("Bookmarks bar", "북마크바") follow the browser's language.
+ * The browsers' own top-level folders under names that are the same in every browser and language. Newer Chrome says
+ * which folder is which; older Chrome numbers them and Firefox names them. Their titles ("Bookmarks bar", "북마크바")
+ * follow the browser's language, so they are the last resort.
  */
+const ROOT_FOLDER_TYPES: Readonly<Record<string, string>> = {
+  "bookmarks-bar": "bar",
+  other: "other",
+  mobile: "mobile",
+};
 const ROOT_FOLDER_NAMES: Readonly<Record<string, string>> = {
   "1": "bar",
   "2": "other",
@@ -24,6 +30,10 @@ export type FolderIndex = {
   idAt(path: FolderPath): string | undefined;
 };
 
+function rootFolderName(node: BookmarkTreeNode): string {
+  return (node.folderType && ROOT_FOLDER_TYPES[node.folderType]) || ROOT_FOLDER_NAMES[node.id] || node.title;
+}
+
 /**
  * Name the folders of a bookmark tree by path. Ids are different in every browser, but the same folder keeps its
  * names, and names do not depend on the order bookmarks were imported in. Folders that share a path with a sibling
@@ -41,7 +51,7 @@ export function indexFolders(tree: readonly BookmarkTreeNode[]): FolderIndex {
     if (node.url !== undefined) return;
     // Depth 0 is the tree's own root, which has no name.
     if (depth > 0) {
-      const name = depth === 1 ? (ROOT_FOLDER_NAMES[node.id] ?? node.title) : node.title;
+      const name = depth === 1 ? rootFolderName(node) : node.title;
       const path = [...parent, name];
       const key = JSON.stringify(path);
       idsByPath.set(key, idsByPath.has(key) ? null : node.id);
