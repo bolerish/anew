@@ -12,6 +12,8 @@ import * as stylex from "@stylexjs/stylex";
 import type { MouseEvent } from "react";
 import { useLanguage } from "~shared/lib/preferences";
 
+import { tileSizes } from "./tile-sizes.stylex";
+
 const styles = stylex.create({
   menuIcon: { width: sizeVars.iconLg, height: sizeVars.iconLg },
 });
@@ -34,7 +36,11 @@ export function ItemMenu({ label, displayMode, onEdit, onDelete }: ItemMenuProps
           <Button
             variant="ghost"
             size="icon"
-            style={{ height: sizeVars.controlXs, width: sizeVars.controlXs }}
+            style={
+              displayMode === "icons"
+                ? { height: tileSizes.action, width: tileSizes.action }
+                : { height: sizeVars.controlXs, width: sizeVars.controlXs }
+            }
             aria-label={`${label} ${UI_LANGUAGE.settings.actions}`}
           >
             {displayMode === "icons" ? (

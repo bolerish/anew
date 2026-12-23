@@ -26,6 +26,7 @@ import { Item } from "./Item";
 import { resizeStyles } from "./resize-styles";
 import { rowStyles } from "./row-styles";
 import { Subfolders } from "./Subfolders";
+import { tileSizes } from "./tile-sizes.stylex";
 import { tileStyles } from "./tile-styles";
 
 const styles = stylex.create({
@@ -63,10 +64,17 @@ const styles = stylex.create({
   },
   list: { paddingInlineStart: sizeVars.controlSm },
   iconGrid: {
-    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 5rem), 1fr))",
+    // Each tile keeps room at both sides for the handle and the menu of editing, and the grid starts so that the
+    // content of the first tile, and not that room, starts under the name of the folder.
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    columnGap: 0,
+    rowGap: 0,
     "--bookmark-tile-height": "4.5rem",
-    gap: 0,
+    paddingInlineStart: `calc(${sizeVars.controlSm} + ${spacingVars.space2} - ${tileSizes.action})`,
   },
+
   draggingContent: {
     opacity: 0.5,
     outlineStyle: "dashed",
@@ -98,9 +106,14 @@ const styles = stylex.create({
     zIndex: 1,
   },
   items: { position: "relative", display: "grid", alignContent: "start", alignItems: "start" },
-  gridAdd: { minWidth: 0 },
+  gridAdd: { flexShrink: 0, paddingInline: tileSizes.action, width: tileSizes.width },
   gridEditor: { gridColumn: "1 / -1", width: "100%", maxWidth: "24rem" },
-  gridAddContent: { width: "100%", fontWeight: typo.fontWeightRegular, lineHeight: typo.lineHeightNormal },
+  gridAddContent: {
+    width: "100%",
+    fontWeight: typo.fontWeightRegular,
+    lineHeight: typo.lineHeightNormal,
+    textAlign: "start",
+  },
   gridAddIcon: {
     width: sizeVars.iconLg,
     height: sizeVars.iconLg,

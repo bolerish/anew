@@ -17,10 +17,19 @@ import { ItemEditor } from "./ItemEditor";
 import { ItemIcon } from "./ItemIcon";
 import { ItemMenu } from "./ItemMenu";
 import { rowStyles } from "./row-styles";
+import { tileSizes } from "./tile-sizes.stylex";
 import { tileStyles } from "./tile-styles";
 
 const styles = stylex.create({
-  tile: { marginBlock: 0, marginInlineStart: 0, marginInlineEnd: 0, minWidth: 0 },
+  // The handle sits before the content of the tile and the menu after it, in the room the tile keeps at both sides.
+  tile: {
+    marginBlock: 0,
+    marginInlineStart: 0,
+    marginInlineEnd: 0,
+    flexShrink: 0,
+    paddingInline: tileSizes.action,
+    width: tileSizes.width,
+  },
   floatingActions: {
     flexDirection: "column",
     gap: 0,
@@ -28,7 +37,7 @@ const styles = stylex.create({
     top: 0,
     margin: 0,
     transform: "none",
-    insetInlineEnd: 0,
+    insetInlineEnd: `calc(${tileSizes.action} * -1)`,
     zIndex: 1,
   },
   tileMarkerContent: { flexDirection: "row", justifyContent: "center" },
@@ -36,7 +45,7 @@ const styles = stylex.create({
   labelWithUrl: { display: "flex", alignItems: "baseline", gap: spacingVars.space1 },
   titleText: { overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 },
   domain: { color: colorVars.fgSecondary, overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, flexShrink: 3 },
-  tileLink: { paddingInline: 0, paddingBlock: 0, textAlign: "center" },
+  tileLink: { paddingInline: 0, paddingBlock: 0, textAlign: "start" },
   actions: {
     alignSelf: "center",
     display: "flex",
