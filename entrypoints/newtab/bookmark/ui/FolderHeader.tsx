@@ -12,6 +12,7 @@ import { DragHandle } from "./DragHandle";
 import { editorStyles } from "./editor-styles";
 import { FolderMenu } from "./FolderMenu";
 import { FolderTitleEditor } from "./FolderTitleEditor";
+import { rowStyles } from "./row-styles";
 
 const styles = stylex.create({
   actions: {
@@ -81,11 +82,6 @@ const styles = stylex.create({
     "--bookmark-actions-opacity": { default: 0, ":hover": 1, ":focus-within": 1 },
     ":hover": { backgroundColor: colorVars.interactionHover },
   },
-  folderToggle: {
-    width: sizeVars.controlSm,
-    flexShrink: 0,
-    margin: 0,
-  },
 });
 
 type FolderHeaderProps = {
@@ -113,13 +109,19 @@ export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHe
       aria-label={`${folder.displayTitle} ${UI_LANGUAGE.bookmark.toggleFolder}`}
       ref={toggleRef}
       style={{ minHeight: sizeVars.controlMd, paddingBlock: 0 }}
-      xstyle={styles.folderToggle}
+      xstyle={rowStyles.folderToggle}
       type="button"
     />
   );
 
   return (
-    <header {...stylex.props(styles.header, isEditing && [editorStyles.group, inputFocusStyles.underline])}>
+    <header
+      {...stylex.props(
+        styles.header,
+        rowStyles.folderInset,
+        isEditing && [editorStyles.group, inputFocusStyles.underline],
+      )}
+    >
       {!isEditing ? (
         <DragHandle
           kind="folder"
