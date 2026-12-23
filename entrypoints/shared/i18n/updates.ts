@@ -24,6 +24,26 @@ export const updatesMessages = {
         ],
       },
     ],
+    gridSections: [
+      {
+        title: "그리드가 더 차분해졌어요",
+        items: [
+          "그리드에서 이름은 아이콘 아래 가운데에 놓이고, 두 줄까지 보이다가 넘치면 …로 줄여요. 끌어서 옮기는 핸들과 메뉴는 아이콘과 이름 바깥, 타일의 모서리에 있어요.",
+          "그리드에서 북마크를 추가하거나 수정하면 타일 아래에 작은 입력창이 떠서, 주변 타일이 밀리지 않아요.",
+          "추가 타일에는 +만 보여요. 마우스를 올리면 이름이 나와요.",
+        ],
+      },
+      {
+        title: "이렇게 나아졌어요",
+        items: [
+          "스토어에 보이는 Anew의 이름과 설명이 이제 하는 일을 말해 줘요. 폴더별 북마크, 검색, RSS를 새 탭 하나에서요.",
+          "아래쪽 단축키 안내가 검색창의 검색 엔진 아이콘 아래에서 시작해요.",
+          "검색 엔진 메뉴에서 로고가 이름 밑으로 들어가던 것을 고치고, Bing 로고도 다른 로고만큼 크게 보여요.",
+          "폴더 메뉴에서 아이콘이 이름 밑으로 들어가던 것을 고쳤어요.",
+          "그리드에서 이름을 숨겨도 아이콘이 제자리에 있어요.",
+        ],
+      },
+    ],
     backupSections: [
       {
         title: "설정을 파일로 백업해요",
@@ -136,6 +156,26 @@ export const updatesMessages = {
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
+    gridSections: [
+      {
+        title: "A calmer grid",
+        items: [
+          'In the grid, each name is centered under its icon. It takes up to two lines, then is cut with "…". The handle for dragging and the menu stand in the corners of the tile, outside the icon and the name.',
+          "Adding or editing a bookmark in the grid opens a small form under its tile, so the tiles around it stay where they are.",
+          "The add tile is just a plus. Point at it to see its name.",
+        ],
+      },
+      {
+        title: "What got better",
+        items: [
+          "The name and summary of Anew in the store now say what it does: your bookmarks by folder, search, and RSS on one new tab.",
+          "The key hints at the bottom now start under the engine icon of the search field.",
+          "In the search engine menu, logos no longer run under their names, and the Bing logo is as large as the others.",
+          "In the folder menu, icons no longer run under their labels.",
+          "When you hide the names in the grid, the icons stay where they were.",
         ],
       },
     ],
@@ -254,6 +294,26 @@ export const updatesMessages = {
         ],
       },
     ],
+    gridSections: [
+      {
+        title: "グリッドがすっきりしました",
+        items: [
+          "グリッドでは、名前がアイコンの下の中央に並び、2行まで表示して、あふれる分は「…」で省きます。ドラッグ用のハンドルとメニューは、アイコンと名前の外側、タイルの角にあります。",
+          "グリッドでブックマークを追加または編集すると、タイルの下に小さなフォームが開くので、まわりのタイルは動きません。",
+          "追加タイルは「＋」だけの表示です。ポインターを合わせると名前が出ます。",
+        ],
+      },
+      {
+        title: "よくなったところ",
+        items: [
+          "ストアでのAnewの名前と説明が、できることを伝えるようになりました。フォルダーごとのブックマーク、検索、RSSを1つの新しいタブで。",
+          "下のキー案内が、検索欄の検索エンジンのアイコンの下から始まります。",
+          "検索エンジンのメニューで、ロゴが名前の下に入り込んでいたのを直し、Bingのロゴも他と同じ大きさで表示します。",
+          "フォルダーのメニューで、アイコンがラベルの下に入り込んでいたのを直しました。",
+          "グリッドで名前を隠しても、アイコンは元の位置のままです。",
+        ],
+      },
+    ],
     backupSections: [
       {
         title: "設定をファイルにバックアップ",
@@ -369,6 +429,26 @@ export const updatesMessages = {
         ],
       },
     ],
+    gridSections: [
+      {
+        title: "Una cuadrícula más serena",
+        items: [
+          "En la cuadrícula, cada nombre queda centrado bajo su icono. Ocupa hasta dos líneas y, si se pasa, se corta con «…». El asa para arrastrar y el menú están en las esquinas del mosaico, fuera del icono y del nombre.",
+          "Al añadir o editar un marcador en la cuadrícula se abre un pequeño formulario bajo su mosaico, así que los mosaicos de alrededor no se mueven.",
+          "El mosaico de añadir es solo un «+». Pasa el puntero para ver su nombre.",
+        ],
+      },
+      {
+        title: "Qué mejoró",
+        items: [
+          "El nombre y el resumen de Anew en la tienda ahora dicen lo que hace: tus marcadores por carpeta, la búsqueda y RSS en una sola pestaña nueva.",
+          "Los atajos de abajo ahora empiezan bajo el icono del buscador del campo de búsqueda.",
+          "En el menú de buscadores, los logotipos ya no se meten bajo sus nombres, y el logotipo de Bing se ve tan grande como los demás.",
+          "En el menú de carpeta, los iconos ya no se meten bajo sus etiquetas.",
+          "Si ocultas los nombres en la cuadrícula, los iconos se quedan donde estaban.",
+        ],
+      },
+    ],
     backupSections: [
       {
         title: "Haz una copia de tus ajustes",
@@ -481,6 +561,26 @@ export const updatesMessages = {
           "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
+        ],
+      },
+    ],
+    gridSections: [
+      {
+        title: "网格更清爽",
+        items: [
+          "在网格中，名称居中显示在图标下方，最多两行，超出的部分用“…”截断。用于拖动的手柄和菜单位于图标和名称之外，在磁贴的角上。",
+          "在网格中添加或编辑书签时，磁贴下方会弹出一个小表单，周围的磁贴不会被挤动。",
+          "添加磁贴只显示“+”。指向它即可看到名称。",
+        ],
+      },
+      {
+        title: "改进了这些",
+        items: [
+          "Anew 在商店中的名称和简介现在直接说明它的用途：按文件夹整理的书签、搜索和 RSS，都在一个新标签页里。",
+          "底部的快捷键提示现在从搜索框的搜索引擎图标下方开始。",
+          "在搜索引擎菜单中，徽标不再压到名称下面，Bing 的徽标也和其他的一样大。",
+          "在文件夹菜单中，图标不再压到标签下面。",
+          "在网格中隐藏名称时，图标会保持原来的位置。",
         ],
       },
     ],

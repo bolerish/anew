@@ -1,5 +1,31 @@
 # Changelog
 
+## Version v1.3.7
+
+Released on 2026-12-23.
+
+### A calmer grid
+
+<!-- prettier-ignore -->
+- In the grid, each name is centered under its icon. It takes up to two lines,
+    then is cut with "…". The handle for dragging and the menu stand in the
+    corners of the tile, outside the icon and the name.
+- Adding or editing a bookmark in the grid opens a small form under its tile, so
+    the tiles around it stay where they are.
+- The add tile is just a plus. Point at it to see its name.
+
+### What got better
+
+<!-- prettier-ignore -->
+- The name and summary of Anew in the store now say what it does: your bookmarks
+    by folder, search, and RSS on one new tab.
+- The key hints at the bottom now start under the engine icon of the search
+    field.
+- In the search engine menu, logos no longer run under their names, and the Bing
+    logo is as large as the others.
+- In the folder menu, icons no longer run under their labels.
+- When you hide the names in the grid, the icons stay where they were.
+
 ## Version v1.3.6
 
 Released on 2026-12-23.
