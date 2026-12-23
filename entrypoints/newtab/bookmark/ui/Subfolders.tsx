@@ -77,7 +77,6 @@ const styles = stylex.create({
     transitionProperty: "opacity",
     transitionDuration: motionVars.durationFast,
   },
-  toggle: { width: sizeVars.controlSm, flexShrink: 0, margin: 0 },
   titleButton: {
     appearance: "none",
     padding: 0,
@@ -152,7 +151,7 @@ function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
       aria-label={`${subfolder.title} ${UI_LANGUAGE.bookmark.toggleFolder}`}
       disabled={!hasContent}
       style={{ minHeight: sizeVars.controlMd, paddingBlock: 0 }}
-      xstyle={styles.toggle}
+      xstyle={rowStyles.folderToggle}
     />
   );
 
@@ -164,11 +163,13 @@ function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
     >
       <AccordionItem xstyle={styles.item} value={subfolder.id}>
         {isEditing ? (
-          <div {...stylex.props(styles.folderRow, editorStyles.group, inputFocusStyles.underline)}>
+          <div
+            {...stylex.props(styles.folderRow, rowStyles.folderInset, editorStyles.group, inputFocusStyles.underline)}
+          >
             <FolderTitleEditor toggle={toggle} />
           </div>
         ) : (
-          <div {...stylex.props(styles.folderRow)}>
+          <div {...stylex.props(styles.folderRow, rowStyles.folderInset)}>
             <div {...stylex.props(styles.titleRow)}>
               {toggle}
               <button

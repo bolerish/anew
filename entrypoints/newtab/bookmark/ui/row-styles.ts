@@ -18,4 +18,8 @@ export const rowStyles = stylex.create({
     flexShrink: 0,
   },
   labelInset: { paddingInline: spacingVars.space1 },
+  // A folder's row keeps the same space before its toggle as a bookmark's row keeps before its icon. The toggle is
+  // narrower by that space, so the name stays where it was.
+  folderInset: { paddingInlineStart: spacingVars.space2 },
+  folderToggle: { width: `calc(${sizeVars.controlSm} - ${spacingVars.space2})`, flexShrink: 0, margin: 0 },
 });
