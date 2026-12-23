@@ -14,12 +14,18 @@ export const settingsMessages = {
     motion: "모션",
     updates: "업데이트 기록",
     backup: "설정 백업",
-    backupDescription:
-      "설정을 파일로 저장했다가 다른 브라우저나 기기에서 불러올 수 있어요. 폴더별 배치와 RSS 폴더는 이름 경로가 같은 폴더에 적용돼요.",
+    backupDescription: "설정을 파일로 저장해 다른 브라우저에서 불러와요.",
     backupExport: "설정 내보내기",
     backupImport: "설정 가져오기",
     backupImported: "설정을 가져왔어요.",
-    backupImportedPartly: "설정을 가져왔지만, 이 브라우저에 없는 폴더의 설정은 건너뛰었어요.",
+    backupBookmarks: "북마크는 따로 옮겨요",
+    backupBookmarksChrome:
+      "북마크는 파일에 들어 있지 않아요. 새 브라우저에서는 북마크를 먼저 옮긴 뒤 설정을 가져오세요.",
+    backupBookmarksFirefox:
+      "북마크는 파일에 들어 있지 않아요. 새 브라우저에서는 북마크 보관함의 ‘가져오기 및 백업’으로 북마크를 먼저 옮긴 뒤 설정을 가져오세요.",
+    backupOpenBookmarks: "북마크 관리자 열기",
+    backupImportedPartly:
+      "설정을 가져왔어요. 이 브라우저에 없는 폴더의 설정은 건너뛰었으니, 북마크를 먼저 옮긴 뒤 다시 가져와 보세요.",
     backupInvalid: "Anew 설정 파일이 아니에요. 파일을 확인해 주세요.",
     backupNewer: "더 새로운 버전의 Anew에서 만든 파일이에요. Anew를 업데이트한 뒤 다시 시도해 주세요.",
     backupEmpty: "가져올 설정이 없어요.",
@@ -113,12 +119,18 @@ export const settingsMessages = {
     motion: "Motion",
     updates: "Update history",
     backup: "Back up settings",
-    backupDescription:
-      "Save your settings to a file and load them in another browser or on another device. Folder layouts and RSS folders go to the folders with the same name path.",
+    backupDescription: "Save your settings to a file and load them in another browser or on another device.",
     backupExport: "Export settings",
     backupImport: "Import settings",
     backupImported: "Settings imported.",
-    backupImportedPartly: "Settings imported, except those of folders this browser does not have.",
+    backupBookmarks: "Move bookmarks separately",
+    backupBookmarksChrome:
+      "Bookmarks are not in the file. In a new browser, move your bookmarks first, then import your settings.",
+    backupBookmarksFirefox:
+      "Bookmarks are not in the file. In a new browser, move your bookmarks first with “Import and Backup” in the Library, then import your settings.",
+    backupOpenBookmarks: "Open bookmark manager",
+    backupImportedPartly:
+      "Settings imported. Those of folders this browser does not have were skipped. Move your bookmarks first, then import again.",
     backupInvalid: "This is not an Anew settings file. Check the file and try again.",
     backupNewer: "This file was made by a newer version of Anew. Update Anew and try again.",
     backupEmpty: "There are no settings to import.",
@@ -213,12 +225,18 @@ export const settingsMessages = {
     motion: "モーション",
     updates: "更新履歴",
     backup: "設定のバックアップ",
-    backupDescription:
-      "設定をファイルに保存して、別のブラウザーや端末で読み込めます。フォルダーごとのレイアウトとRSSのフォルダーは、同じ名前のパスのフォルダーに適用されます。",
+    backupDescription: "設定をファイルに保存して、別のブラウザーや端末で読み込めます。",
     backupExport: "設定を書き出す",
     backupImport: "設定を読み込む",
     backupImported: "設定を読み込みました。",
-    backupImportedPartly: "設定を読み込みました。このブラウザーにないフォルダーの設定は除きました。",
+    backupBookmarks: "ブックマークは別に移します",
+    backupBookmarksChrome:
+      "ブックマークはファイルに含まれません。新しいブラウザーでは、先にブックマークを移してから設定を読み込んでください。",
+    backupBookmarksFirefox:
+      "ブックマークはファイルに含まれません。新しいブラウザーでは、ライブラリの「インポートとバックアップ」で先にブックマークを移してから設定を読み込んでください。",
+    backupOpenBookmarks: "ブックマークマネージャーを開く",
+    backupImportedPartly:
+      "設定を読み込みました。このブラウザーにないフォルダーの設定は除いたので、先にブックマークを移してからもう一度読み込んでください。",
     backupInvalid: "Anewの設定ファイルではありません。ファイルを確認してください。",
     backupNewer: "新しいバージョンのAnewで作成されたファイルです。Anewを更新してからもう一度お試しください。",
     backupEmpty: "読み込む設定がありません。",
@@ -315,12 +333,18 @@ export const settingsMessages = {
     motion: "Movimiento",
     updates: "Historial de actualizaciones",
     backup: "Copia de seguridad de los ajustes",
-    backupDescription:
-      "Guarda tus ajustes en un archivo y cárgalos en otro navegador o dispositivo. La disposición de las carpetas y las carpetas de RSS se aplican a las carpetas con la misma ruta de nombres.",
+    backupDescription: "Guarda tus ajustes en un archivo y cárgalos en otro navegador o dispositivo.",
     backupExport: "Exportar ajustes",
     backupImport: "Importar ajustes",
     backupImported: "Ajustes importados.",
-    backupImportedPartly: "Ajustes importados, salvo los de las carpetas que este navegador no tiene.",
+    backupBookmarks: "Mueve los marcadores aparte",
+    backupBookmarksChrome:
+      "Los marcadores no están en el archivo. En un navegador nuevo, mueve primero los marcadores y luego importa los ajustes.",
+    backupBookmarksFirefox:
+      "Los marcadores no están en el archivo. En un navegador nuevo, mueve primero los marcadores con «Importar y respaldar» de la Biblioteca y luego importa los ajustes.",
+    backupOpenBookmarks: "Abrir el administrador de marcadores",
+    backupImportedPartly:
+      "Ajustes importados. Se omitieron los de las carpetas que este navegador no tiene; mueve antes los marcadores e impórtalo de nuevo.",
     backupInvalid: "Este archivo no es de ajustes de Anew. Revísalo e inténtalo de nuevo.",
     backupNewer: "Este archivo lo creó una versión más reciente de Anew. Actualiza Anew e inténtalo de nuevo.",
     backupEmpty: "No hay ajustes que importar.",
@@ -420,12 +444,15 @@ export const settingsMessages = {
     motion: "动态效果",
     updates: "更新记录",
     backup: "备份设置",
-    backupDescription:
-      "将设置保存为文件，可在其他浏览器或设备上导入。文件夹布局和 RSS 文件夹会应用到名称路径相同的文件夹。",
+    backupDescription: "将设置保存为文件，可在其他浏览器或设备上导入。",
     backupExport: "导出设置",
     backupImport: "导入设置",
     backupImported: "设置已导入。",
-    backupImportedPartly: "设置已导入，但此浏览器中没有的文件夹的设置已跳过。",
+    backupImportedPartly: "设置已导入。此浏览器中没有的文件夹的设置已跳过，请先迁移书签，再重新导入。",
+    backupBookmarks: "书签需单独迁移",
+    backupBookmarksChrome: "书签不在文件中。在新浏览器中，请先迁移书签，再导入设置。",
+    backupBookmarksFirefox: "书签不在文件中。在新浏览器中，请先通过“库”的“导入和备份”迁移书签，再导入设置。",
+    backupOpenBookmarks: "打开书签管理器",
     backupInvalid: "这不是 Anew 的设置文件，请检查后重试。",
     backupNewer: "该文件由更新版本的 Anew 创建。请更新 Anew 后重试。",
     backupEmpty: "没有可导入的设置。",
