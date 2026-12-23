@@ -45,13 +45,14 @@ export function BackupSetting() {
       const copy = getMessages(sanitizePreferences(await preferenceStorage.getValue()).language).settings;
       const messages: Record<ImportResult, string> = {
         imported: copy.backupImported,
+        partial: copy.backupImportedPartly,
         invalid: copy.backupInvalid,
         newer: copy.backupNewer,
         empty: copy.backupEmpty,
       };
       toast.add({
         id: "settings-import",
-        type: result === "imported" ? undefined : "error",
+        type: result === "imported" || result === "partial" ? undefined : "error",
         title: messages[result],
       });
     } catch (error) {

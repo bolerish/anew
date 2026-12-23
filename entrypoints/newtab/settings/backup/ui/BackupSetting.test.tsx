@@ -1,8 +1,10 @@
 import { toast } from "@bolerish/ui/toast";
 import { fireEvent, render, waitFor } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { getMessages } from "~shared/i18n";
 import { themeStorage } from "~shared/lib/theme";
+
+import { browser } from "#imports";
 
 import { BackupSetting } from "./BackupSetting";
 
@@ -10,6 +12,11 @@ vi.mock("@bolerish/ui/toast", () => ({ toast: { add: vi.fn<(options: unknown) =>
 vi.mock("~shared/lib/preferences", async (importOriginal) => {
   const original = await importOriginal<typeof import("~shared/lib/preferences")>();
   return { ...original, useLanguage: () => getMessages("en") };
+});
+
+// The fake browser has no bookmarks; a browser always has a tree, if only an empty one.
+beforeEach(() => {
+  vi.spyOn(browser.bookmarks, "getTree").mockResolvedValue([{ id: "0", title: "", children: [] }] as never);
 });
 
 test("choosing a settings file applies it, and choosing the same file again still works", async () => {
