@@ -24,6 +24,22 @@ export const updatesMessages = {
         ],
       },
     ],
+    backupSections: [
+      {
+        title: "설정을 파일로 백업해요",
+        items: [
+          "설정의 '설정 백업'에서 설정을 파일로 저장했다가 다른 브라우저나 기기에서 불러올 수 있어요. 언어, 테마, 모서리, 날짜와 시간, 단축키, 날씨, RSS 옵션에 더해 폴더별 보기와 배치, RSS로 고른 폴더까지 담겨요.",
+          "폴더 설정은 폴더 이름 경로로 이어서, 폴더 번호가 다른 브라우저에서도 같은 폴더를 찾아가요. 북마크는 파일에 들어 있지 않으니 브라우저의 북마크 내보내기·가져오기로 먼저 옮겨 주세요. 없는 폴더의 설정은 건너뛰고 알려 줘요.",
+        ],
+      },
+      {
+        title: "이렇게 나아졌어요",
+        items: [
+          "새로 설치하면 모서리가 10px 둥글게 시작해요. 이미 쓰고 있다면 지금 모서리 설정은 그대로예요.",
+          "북마크 목록에서 폴더에 마우스를 올렸을 때 화살표가 강조 영역의 왼쪽 끝에 붙어 보이던 것을 고쳤어요.",
+        ],
+      },
+    ],
     tidySections: [
       {
         title: "이렇게 나아졌어요",
@@ -120,6 +136,22 @@ export const updatesMessages = {
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
+    backupSections: [
+      {
+        title: "Back up your settings",
+        items: [
+          'Under "Back up settings" in the settings, save your settings to a file and load it in another browser or on another device. It holds language, theme, corners, date and time, shortcuts, weather, and RSS options, plus each folder\'s view and layout and the folders you chose for RSS.',
+          "Folder settings are matched by folder name, so they still find their folders in a browser that numbers them differently. Bookmarks are not in the file, so move them first with your browser's bookmark export and import. Settings of folders that are missing are skipped, and you are told.",
+        ],
+      },
+      {
+        title: "What got better",
+        items: [
+          "New installations start with 10px rounded corners. If you already use Anew, your corners stay as they are.",
+          "In the bookmark list, the arrow of a folder no longer touches the left edge of the highlight when you point at it.",
         ],
       },
     ],
@@ -222,6 +254,22 @@ export const updatesMessages = {
         ],
       },
     ],
+    backupSections: [
+      {
+        title: "設定をファイルにバックアップ",
+        items: [
+          "設定の「設定のバックアップ」から、設定をファイルに保存して、別のブラウザーや端末で読み込めます。言語、テーマ、角の丸み、日付と時刻、ショートカット、天気、RSSのオプションに加え、フォルダーごとの表示とレイアウト、RSS用に選んだフォルダーも含まれます。",
+          "フォルダーの設定はフォルダー名のパスで対応づけるので、フォルダーの番号が違うブラウザーでも同じフォルダーが見つかります。ブックマークはファイルに含まれないため、先にブラウザーのブックマークの書き出しと読み込みで移してください。ないフォルダーの設定は除いて、お知らせします。",
+        ],
+      },
+      {
+        title: "よくなったところ",
+        items: [
+          "新しくインストールすると、角の丸みが10pxで始まります。すでに使っている場合、今の設定はそのままです。",
+          "ブックマーク一覧で、フォルダーにポインターを合わせたとき、矢印がハイライトの左端に接して見えていたのを直しました。",
+        ],
+      },
+    ],
     tidySections: [
       {
         title: "よくなったところ",
@@ -321,6 +369,22 @@ export const updatesMessages = {
         ],
       },
     ],
+    backupSections: [
+      {
+        title: "Haz una copia de tus ajustes",
+        items: [
+          "En «Copia de ajustes», guarda tus ajustes en un archivo y cárgalo en otro navegador o dispositivo. Incluye el idioma, el tema, las esquinas, la fecha y la hora, los atajos, el tiempo y las opciones de RSS, además de la vista y la disposición de cada carpeta y las carpetas elegidas para RSS.",
+          "Los ajustes de las carpetas se emparejan por la ruta de sus nombres, así que encuentran sus carpetas aunque el navegador las numere de otra forma. Los marcadores no van en el archivo: muévelos antes con la exportación e importación de marcadores del navegador. Los ajustes de las carpetas que faltan se omiten y se te avisa.",
+        ],
+      },
+      {
+        title: "Qué mejoró",
+        items: [
+          "Las instalaciones nuevas empiezan con esquinas redondeadas de 10 px. Si ya usas Anew, tus esquinas siguen igual.",
+          "En la lista de marcadores, la flecha de una carpeta ya no toca el borde izquierdo del resaltado al pasar el puntero.",
+        ],
+      },
+    ],
     tidySections: [
       {
         title: "Qué mejoró",
@@ -417,6 +481,22 @@ export const updatesMessages = {
           "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
+        ],
+      },
+    ],
+    backupSections: [
+      {
+        title: "将设置备份为文件",
+        items: [
+          "在设置的“设置备份”中，可以把设置保存为文件，并在其他浏览器或设备上导入。其中包括语言、主题、圆角、日期和时间、快捷键、天气和 RSS 选项，以及各文件夹的视图和布局、为 RSS 选择的文件夹。",
+          "文件夹设置按文件夹名称路径对应，所以即使其他浏览器的文件夹编号不同，也能找到对应的文件夹。书签不在文件中，请先用浏览器的书签导出和导入迁移。不存在的文件夹的设置会被跳过，并会提示你。",
+        ],
+      },
+      {
+        title: "改进了这些",
+        items: [
+          "新安装时圆角默认为 10px。已经在使用的话，当前的圆角设置保持不变。",
+          "在书签列表中，指向文件夹时，箭头不再紧贴高亮区域的左边缘。",
         ],
       },
     ],
