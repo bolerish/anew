@@ -84,9 +84,6 @@ const styles = stylex.create({
     borderRadius: radiusVars.sm,
     backgroundColor: { default: null, ":hover": colorVars.interactionHover },
   },
-  // The handle and the menu that show on a hovered tile already say which one it is, and they stand outside the
-  // block the background would paint.
-  tileEditing: { backgroundColor: { default: null, ":hover": "transparent" } },
   active: { backgroundColor: colorVars.interactionSelected },
   titleArea: { alignSelf: "center", position: "relative", display: "grid", minWidth: 0, alignItems: "center" },
   linkArea: {
@@ -171,6 +168,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
   return (
     <div
       id={`bookmark-${item.id}`}
+      data-form-popover={displayMode === "icons" ? "" : undefined}
       {...stylex.props(styles.root, displayMode === "icons" && styles.tile)}
       ref={setItemElement}
     >
@@ -196,7 +194,6 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
               displayMode !== "icons" && rowStyles.inset,
               styles.view,
               displayMode === "icons" && tileStyles.view,
-              displayMode === "icons" && isEditMode && styles.tileEditing,
               isActive && styles.active,
               isRecentlyCreated && styles.created,
             ]}
@@ -267,7 +264,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
         {isEditing && displayMode !== "icons" ? <ItemEditor view={view} displayMode={displayMode} /> : null}
         {displayMode === "icons" ? (
           <TilePopover open={isEditing} onClose={editor.cancelInlineEditor}>
-            <ItemEditor view={view} displayMode="list" />
+            <ItemEditor view={view} displayMode="list" placement="popover" />
           </TilePopover>
         ) : null}
       </div>

@@ -21,6 +21,12 @@ export const editorStyles = stylex.create({
     borderBottomColor: colorVars.strokeFeedbackError,
     ":focus-within": { borderBottomColor: colorVars.strokeFeedbackError },
   },
+  // The form in a popover: the popover has its own edge, so the form needs no underline.
+  popoverGroup: {
+    marginBottom: 0,
+    borderBottomWidth: 0,
+    ":focus-within": { borderBottomColor: "transparent" },
+  },
   fields: {
     display: "grid",
     minWidth: 0,
@@ -37,3 +43,6 @@ export const editorStyles = stylex.create({
     gap: 0,
   },
 });
+
+/** For the fields of a form in a popover: no ring around a field, which would flash as it takes and loses focus. */
+export const popoverInputStyle = { outline: "none", boxShadow: "none" } as const;

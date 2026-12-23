@@ -150,6 +150,7 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
   const addForm = useAddForm({
     parentId: folder.id,
     onCreated: onBookmarksChange,
+    keepDraftWhileClosing: view === "icons",
   });
   const heightResize = useFolderResize((minHeight) => setFolderDisplay(folder.id, { ...display, minHeight }));
   const collapsedFolders = useStorageValue(collapsedFoldersStorage, getInitialCollapsedFolders);
@@ -216,6 +217,9 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                       <Popover
                         open={addForm.isAddingBookmark}
                         onOpenChange={(next) => (next ? addForm.toggleForm() : addForm.closeForm())}
+                        onOpenChangeComplete={(open) => {
+                          if (!open) addForm.resetDraft();
+                        }}
                       >
                         <TooltipProvider>
                           <Tooltip>
@@ -252,10 +256,10 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                                 />
                               }
                             />
-                            <TooltipContent>{UI_LANGUAGE.bookmark.addBookmark}</TooltipContent>
+                            <TooltipContent side="bottom">{UI_LANGUAGE.bookmark.addBookmark}</TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
-                        <PopoverContent finalFocus={false} xstyle={tilePopoverStyles.popup}>
+                        <PopoverContent initialFocus={false} finalFocus={false} xstyle={tilePopoverStyles.popup}>
                           <AddForm form={addForm} placement="popover" />
                         </PopoverContent>
                       </Popover>

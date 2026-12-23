@@ -15,7 +15,7 @@ import { inputFocusStyles } from "~shared/styles/input-focus";
 import type { useAddForm } from "../model/useAddForm";
 import { useFolderDisplay } from "../model/useFolderDisplay";
 import { useFormFocus } from "../model/useFormFocus";
-import { editorStyles } from "./editor-styles";
+import { editorStyles, popoverInputStyle } from "./editor-styles";
 import { SaveError } from "./SaveError";
 
 const styles = stylex.create({
@@ -50,6 +50,8 @@ type AddFormProps = {
 
 export function AddForm({ form, placement = "inline" }: AddFormProps) {
   const UI_LANGUAGE = useLanguage();
+  const isPopover = placement === "popover";
+  const inputStyle = isPopover ? popoverInputStyle : undefined;
   const { iconMode } = useFolderDisplay(form.parentId);
   const showIcon = iconMode !== "none";
   const focus = useFormFocus({
@@ -70,9 +72,14 @@ export function AddForm({ form, placement = "inline" }: AddFormProps) {
 
   const fields = (
     <InputGroup
-      className={stylex.props(inputFocusStyles.underline).className}
+      className={isPopover ? undefined : stylex.props(inputFocusStyles.underline).className}
       invalid={hasUrlError}
-      xstyle={[editorStyles.group, editorStyles.inputGroup, hasUrlError && editorStyles.invalid]}
+      xstyle={[
+        editorStyles.group,
+        editorStyles.inputGroup,
+        isPopover && editorStyles.popoverGroup,
+        !isPopover && hasUrlError && editorStyles.invalid,
+      ]}
     >
       <form
         {...stylex.props(styles.form, showIcon && styles.withIcon)}
@@ -101,6 +108,7 @@ export function AddForm({ form, placement = "inline" }: AddFormProps) {
             variant="inline"
             aria-label={UI_LANGUAGE.bookmark.title}
             xstyle={styles.input}
+            style={inputStyle}
             ref={focus.inputRef}
             value={form.title}
             onKeyDown={handleInputKeyDown}
@@ -114,6 +122,7 @@ export function AddForm({ form, placement = "inline" }: AddFormProps) {
               aria-describedby={hasUrlError ? urlErrorId : undefined}
               aria-invalid={hasUrlError}
               xstyle={styles.input}
+              style={inputStyle}
               value={form.url}
               onKeyDown={handleInputKeyDown}
               onChange={(e) => form.setUrl(e.target.value)}

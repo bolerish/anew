@@ -6,7 +6,7 @@ import { Input } from "@bolerish/ui/input";
 import { InputGroup } from "@bolerish/ui/input-group";
 import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useId, useRef, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { stopInteraction } from "~shared/lib/event";
 import { useLanguage } from "~shared/lib/preferences";
 import { inputFocusStyles } from "~shared/styles/input-focus";
@@ -14,7 +14,7 @@ import { inputFocusStyles } from "~shared/styles/input-focus";
 import { deriveItemLabel, type BookmarkItemView } from "../lib/item-view";
 import { canNormalizeUrl } from "../lib/url";
 import { useBookmarkContext } from "../model/Provider";
-import { editorStyles } from "./editor-styles";
+import { editorStyles, popoverInputStyle } from "./editor-styles";
 import { ItemIcon } from "./ItemIcon";
 import { SaveError } from "./SaveError";
 
@@ -40,17 +40,26 @@ const styles = stylex.create({
 type ItemEditorProps = {
   view: BookmarkItemView;
   displayMode: "list" | "icons";
+  /** `popover` is the form alone in a popover, which has its own edge. */
+  placement?: "inline" | "popover";
 };
 
 /** The inline form that edits the title and the address of the bookmark being edited. */
-export function ItemEditor({ view, displayMode }: ItemEditorProps) {
+export function ItemEditor({ view, displayMode, placement = "inline" }: ItemEditorProps) {
+  const isPopover = placement === "popover";
+  const inputStyle = isPopover ? popoverInputStyle : undefined;
   const UI_LANGUAGE = useLanguage();
   const { editor } = useBookmarkContext();
   const { icon, iconMarker, item, showBookmarkIcon } = view;
   const label = deriveItemLabel(item);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const urlErrorId = useId();
-  const isUrlValid = canNormalizeUrl(editor.inlineUrl);
+  // Closing clears what was typed. A form that fades out keeps showing the last of it, not an empty form with an error.
+  const [typed, setTyped] = useState({ title: editor.inlineTitle, url: editor.inlineUrl });
+  if (editor.inlineEditingBookmark && (typed.title !== editor.inlineTitle || typed.url !== editor.inlineUrl)) {
+    setTyped({ title: editor.inlineTitle, url: editor.inlineUrl });
+  }
+  const isUrlValid = canNormalizeUrl(typed.url);
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
@@ -64,9 +73,14 @@ export function ItemEditor({ view, displayMode }: ItemEditorProps) {
 
   return (
     <InputGroup
-      className={stylex.props(inputFocusStyles.underline).className}
+      className={isPopover ? undefined : stylex.props(inputFocusStyles.underline).className}
       invalid={!isUrlValid}
-      xstyle={[editorStyles.group, editorStyles.inputGroup, !isUrlValid && editorStyles.invalid]}
+      xstyle={[
+        editorStyles.group,
+        editorStyles.inputGroup,
+        isPopover && editorStyles.popoverGroup,
+        !isPopover && !isUrlValid && editorStyles.invalid,
+      ]}
     >
       <form
         {...stylex.props(
@@ -97,8 +111,9 @@ export function ItemEditor({ view, displayMode }: ItemEditorProps) {
             variant="inline"
             aria-label={UI_LANGUAGE.bookmark.title}
             xstyle={styles.input}
+            style={inputStyle}
             ref={titleInputRef}
-            value={editor.inlineTitle}
+            value={typed.title}
             onChange={(e) => editor.setInlineTitle(e.target.value)}
           />
           <Field invalid={!isUrlValid}>
@@ -108,8 +123,9 @@ export function ItemEditor({ view, displayMode }: ItemEditorProps) {
               aria-describedby={isUrlValid ? undefined : urlErrorId}
               aria-invalid={!isUrlValid}
               xstyle={styles.input}
+              style={inputStyle}
               title={isUrlValid ? undefined : UI_LANGUAGE.bookmark.invalidUrl}
-              value={editor.inlineUrl}
+              value={typed.url}
               onChange={(e) => editor.setInlineUrl(e.target.value)}
             />
             {!isUrlValid ? (

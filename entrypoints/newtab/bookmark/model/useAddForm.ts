@@ -8,9 +8,11 @@ import { canNormalizeUrl, normalizeUrl } from "../lib/url";
 type UseAddFormInput = {
   parentId: string | null;
   onCreated: () => Promise<void>;
+  /** Keeps what was typed while the form closes, until `resetDraft` clears it. For a form that fades out. */
+  keepDraftWhileClosing?: boolean;
 };
 
-export function useAddForm({ parentId, onCreated }: UseAddFormInput) {
+export function useAddForm({ parentId, onCreated, keepDraftWhileClosing = false }: UseAddFormInput) {
   const copy = useLanguage().bookmark;
   const [isAddingBookmark, setIsAddingBookmark] = useState(false);
   const [title, setTitle] = useState("");
@@ -27,11 +29,15 @@ export function useAddForm({ parentId, onCreated }: UseAddFormInput) {
   const isUrlValid = canNormalizeUrl(url);
   const canSave = Boolean(parentId) && isUrlValid && !isSaving;
 
-  function closeForm() {
-    setIsAddingBookmark(false);
+  function resetDraft() {
     setTitle("");
     setHasSaveError(false);
     setUrl("");
+  }
+
+  function closeForm() {
+    setIsAddingBookmark(false);
+    if (!keepDraftWhileClosing) resetDraft();
   }
 
   async function handleSubmit(e: SubmitEvent) {
@@ -85,6 +91,7 @@ export function useAddForm({ parentId, onCreated }: UseAddFormInput) {
     isSaving,
     canSave,
     closeForm,
+    resetDraft,
     handleSubmit,
     isAddingBookmark,
     setTitle,

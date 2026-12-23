@@ -36,7 +36,7 @@ export function TilePopover({ open, onClose, children }: TilePopoverProps) {
         nativeButton={false}
         xstyle={tilePopoverStyles.anchor}
       />
-      <PopoverContent finalFocus={false} xstyle={tilePopoverStyles.popup}>
+      <PopoverContent initialFocus={false} finalFocus={false} xstyle={tilePopoverStyles.popup}>
         {children}
       </PopoverContent>
     </Popover>
