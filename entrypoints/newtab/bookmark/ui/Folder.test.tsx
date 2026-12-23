@@ -108,8 +108,8 @@ test("a folder with no display of its own follows the default grid view and show
   const view = renderFolder({ bookmarkIconMode: "original", defaultView: "icons" });
 
   expect(view.getByText("Wiki")).toBeTruthy();
-  expect(view.getByRole("button", { name: "Add bookmark" }).getAttribute("title")).toBe("Add bookmark");
-  expect(view.getByText("Add bookmark")).toBeTruthy();
+  expect(view.getByRole("button", { name: "Add bookmark" })).toBeTruthy();
+  expect(view.queryByText("Add bookmark")).toBeNull();
   await openMenu(view);
   expect(isChecked(view, "menuitemradio", "Grid")).toBe(true);
   expect(isChecked(view, "menuitemcheckbox", "Show title")).toBe(true);
@@ -118,12 +118,12 @@ test("a folder with no display of its own follows the default grid view and show
 test("the folder's own view beats the default view", async () => {
   const view = renderFolder({ defaultView: "icons", folderView: "list" });
 
-  expect(view.getByRole("button", { name: "Add bookmark" }).hasAttribute("title")).toBe(false);
+  expect(view.getByText("Add bookmark")).toBeTruthy();
   await openMenu(view);
   expect(isChecked(view, "menuitemradio", "List")).toBe(true);
 });
 
-test("a grid folder with titles off hides the titles of its bookmarks and of its add button", async () => {
+test("a grid folder with titles off hides the titles of its bookmarks", async () => {
   const view = renderFolder({ display: { icon: "original", showTitle: false }, folderView: "icons" });
 
   expect(view.queryByText("Wiki")).toBeNull();

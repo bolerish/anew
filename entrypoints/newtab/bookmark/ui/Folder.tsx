@@ -3,6 +3,7 @@ import { colorVars, spacingVars, sizeVars, typo } from "@bolerish/tokens/semanti
 import { Accordion, AccordionContent, AccordionItem } from "@bolerish/ui/accordion";
 import { Button } from "@bolerish/ui/button";
 import { Item as BookmarkRow } from "@bolerish/ui/item";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@bolerish/ui/tooltip";
 import { PlusIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
 import { Fragment, useEffect, useState } from "react";
@@ -212,33 +213,38 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                   {view === "icons" && !isSearchActive ? (
                     <div {...stylex.props(styles.gridAdd, addForm.isAddingBookmark && styles.gridEditor)}>
                       {!addForm.isAddingBookmark ? (
-                        <Button
-                          xstyle={styles.fullWidth}
-                          style={{
-                            height: "auto",
-                            minHeight: "var(--bookmark-tile-height)",
-                            borderWidth: 0,
-                            paddingInline: 0,
-                            paddingBlock: 0,
-                          }}
-                          size="sm"
-                          type="button"
-                          variant="ghost"
-                          aria-label={UI_LANGUAGE.bookmark.addBookmark}
-                          title={UI_LANGUAGE.bookmark.addBookmark}
-                          data-add-bookmark={folder.id}
-                          onClick={addForm.toggleForm}
-                        >
-                          <span {...stylex.props(tileStyles.content, styles.addLabel, styles.gridAddContent)}>
-                            <PlusIcon aria-hidden="true" {...stylex.props(styles.gridAddIcon)} />
-                            {display.showTitle ? (
-                              <span {...stylex.props(tileStyles.label)}>{UI_LANGUAGE.bookmark.addBookmark}</span>
-                            ) : (
-                              // Keeps the room the name takes, so the plus stays level with the icons.
-                              <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
-                            )}
-                          </span>
-                        </Button>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  xstyle={styles.fullWidth}
+                                  style={{
+                                    height: "auto",
+                                    minHeight: "var(--bookmark-tile-height)",
+                                    borderWidth: 0,
+                                    paddingInline: 0,
+                                    paddingBlock: 0,
+                                  }}
+                                  size="sm"
+                                  type="button"
+                                  variant="ghost"
+                                  aria-label={UI_LANGUAGE.bookmark.addBookmark}
+                                  data-add-bookmark={folder.id}
+                                  onClick={addForm.toggleForm}
+                                >
+                                  <span {...stylex.props(tileStyles.content, styles.addLabel, styles.gridAddContent)}>
+                                    <PlusIcon aria-hidden="true" {...stylex.props(styles.gridAddIcon)} />
+                                    {/* The name would wrap and cut in a narrow tile, so the tooltip says it. The empty
+                                        label keeps the room a name takes, so the plus stays level with the icons. */}
+                                    <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
+                                  </span>
+                                </Button>
+                              }
+                            />
+                            <TooltipContent>{UI_LANGUAGE.bookmark.addBookmark}</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       ) : null}
                       <AddForm form={addForm} view="icons" />
                     </div>
