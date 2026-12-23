@@ -1,5 +1,6 @@
 import { browser } from "#imports";
 
+import { roundCornersForNewInstalls } from "./corner-radius";
 import { keepRssOffForUpdaters } from "./rss-migration";
 import { seedDevBookmarks } from "./seed-dev-bookmarks";
 import { scheduleUpdateAnnouncement, claimUpdateAnnouncement } from "./update-announcement";
@@ -8,6 +9,7 @@ export default defineBackground(() => {
   let announcementQueue: Promise<unknown> = Promise.resolve();
   browser.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
     announcementQueue = announcementQueue
+      .then(() => roundCornersForNewInstalls(reason))
       .then(() => keepRssOffForUpdaters(reason, previousVersion))
       .then(() => scheduleUpdateAnnouncement(reason, previousVersion))
       .catch(console.error);
