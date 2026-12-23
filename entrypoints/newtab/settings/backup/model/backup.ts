@@ -11,6 +11,7 @@ import { syncAppearanceSettings } from "../../appearance/model/update";
 import { dateStorage, sanitizeDateSettings } from "../../format/model/date";
 import { sanitizeTimeSettings, timeStorage } from "../../format/model/time";
 import { sanitizeShortcutSettings, shortcutStorage } from "../../shortcut/model/shortcut";
+import { readBookmarkSettings, readFeedSources, writeBookmarkSettings, writeFeedSources } from "./folder-settings";
 
 export const BACKUP_FORMAT = "anew-settings";
 export const BACKUP_VERSION = 1;
@@ -18,7 +19,8 @@ export const BACKUP_VERSION = 1;
 const MAX_BACKUP_CHARS = 1_000_000;
 
 type Item<T> = { getValue(): Promise<T>; setValue(value: T): Promise<void> };
-type Section = { read(): Promise<unknown>; write(value: unknown): Promise<void> };
+/** `write` reports the folders it could not find in this browser, if it looks for any. */
+type Section = { read(): Promise<unknown>; write(value: unknown): Promise<ReadonlySet<string> | void> };
 
 function section<T>(item: Item<T>, sanitize: (value: unknown) => T): Section {
   return {
@@ -28,8 +30,8 @@ function section<T>(item: Item<T>, sanitize: (value: unknown) => T): Section {
 }
 
 /**
- * The settings that travel in a backup. Settings keyed by a bookmark folder's id (folder layouts, the folders chosen
- * for RSS) stay out, because the same folder has another id in another browser.
+ * The settings that travel in a backup. Settings of a bookmark folder (its layout, the folders chosen for RSS) are
+ * written by the folder's path, because the same folder has another id in another browser.
  */
 const sections: Record<string, Section> = {
   preferences: section(preferenceStorage, sanitizePreferences),
@@ -42,6 +44,8 @@ const sections: Record<string, Section> = {
   date: section(dateStorage, sanitizeDateSettings),
   time: section(timeStorage, sanitizeTimeSettings),
   shortcut: section(shortcutStorage, sanitizeShortcutSettings),
+  bookmarks: { read: readBookmarkSettings, write: writeBookmarkSettings },
+  rss: { read: readFeedSources, write: writeFeedSources },
   weather: {
     read: () => weatherSettings.getValue(),
     write: async (value) => {
@@ -59,8 +63,11 @@ const backupSchema = z.object({
   settings: z.record(z.string(), z.unknown()),
 });
 
-/** `invalid`: not a settings file. `newer`: made by a later version. `empty`: a settings file with nothing we know. */
-export type ImportResult = "imported" | "invalid" | "newer" | "empty";
+/**
+ * `invalid`: not a settings file. `newer`: made by a later version. `empty`: a settings file with nothing we know.
+ * `partial`: imported, except the settings of folders this browser does not have.
+ */
+export type ImportResult = "imported" | "partial" | "invalid" | "newer" | "empty";
 
 /**
  * Collect the saved settings into the text of a backup file.
@@ -82,7 +89,7 @@ export async function exportSettings(): Promise<string> {
  * keeps its current value.
  *
  * @param text - The content of the file.
- * @returns What happened; only `imported` changed anything.
+ * @returns What happened; only `imported` and `partial` changed anything.
  * @throws When a setting cannot be saved.
  */
 export async function importSettings(text: string): Promise<ImportResult> {
@@ -99,6 +106,6 @@ export async function importSettings(text: string): Promise<ImportResult> {
   const { settings } = parsed.data;
   const present = Object.entries(sections).filter(([name]) => Object.hasOwn(settings, name));
   if (present.length === 0) return "empty";
-  await Promise.all(present.map(([name, { write }]) => write(settings[name])));
-  return "imported";
+  const written = await Promise.all(present.map(([name, { write }]) => write(settings[name])));
+  return written.some((missing) => missing && missing.size > 0) ? "partial" : "imported";
 }
