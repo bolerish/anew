@@ -46,10 +46,14 @@ test("the entries of each section are in alphabetical order", async () => {
   for (const section of [
     ["Font and text size", "Layout", "Theme"],
     ["Date and time", "RSS", "Search", "Weather"],
-    ["Back up settings", "Language", "Motion"],
+    ["Language", "Motion"],
   ]) {
     const positions = order(section);
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual(positions.toSorted((a, b) => a - b));
   }
+  // The backup handles every setting, so it follows the sections, before the update history.
+  const backup = names.indexOf("Back up settings");
+  expect(backup).toBeGreaterThan(names.indexOf("Motion"));
+  expect(backup).toBeLessThan(names.findIndex((name) => name.startsWith("Update history")));
 });

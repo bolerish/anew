@@ -71,7 +71,6 @@ export function SettingsHome({
       title: labels.usage,
       icon: <SlidersHorizontalIcon aria-hidden="true" {...stylex.props(styles.sectionIcon)} />,
       items: [
-        ["backup", labels.backup],
         ["language", labels.language],
         ["motion", labels.motion],
       ],
@@ -107,6 +106,17 @@ export function SettingsHome({
 
       <Separator />
       <div {...stylex.props(styles.navigationList)}>
+        {/* Handles all the settings together, so it sits apart from them, next to the update history. */}
+        <Button
+          type="button"
+          variant="ghost"
+          align="space-between"
+          xstyle={styles.navigation}
+          onClick={() => onNavigate("backup")}
+        >
+          {labels.backup}
+          <CaretRightIcon aria-hidden="true" />
+        </Button>
         <Button type="button" variant="ghost" align="space-between" xstyle={styles.navigation} onClick={onOpenUpdates}>
           <span {...stylex.props(styles.linkLabel)}>
             {labels.updates}
