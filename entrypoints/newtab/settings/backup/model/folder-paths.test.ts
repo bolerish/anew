@@ -34,3 +34,14 @@ test("folders that share a path cannot be told apart, so neither has one", () =>
   expect(index.pathOf("11")).toBeUndefined();
   expect(index.idAt(["bar", "Twin"])).toBeUndefined();
 });
+
+test("a browser that says which folder is the bookmarks bar needs no known id or title", () => {
+  const index = indexFolders([
+    {
+      id: "0",
+      title: "",
+      children: [{ id: "x9", title: "Bookmarks Bar", folderType: "bookmarks-bar", children: [folder("a", "Dev")] }],
+    },
+  ]);
+  expect(index.pathOf("a")).toEqual(["bar", "Dev"]);
+});
