@@ -230,7 +230,10 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
                               label
                             )}
                           </span>
-                        ) : null}
+                        ) : (
+                          // Keeps the room the name takes, so the icon stays where it is without the name.
+                          <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
+                        )}
                       </a>
                     }
                   />
