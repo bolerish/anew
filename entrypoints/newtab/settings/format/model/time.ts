@@ -61,6 +61,6 @@ const settingsSchema = z
   })
   .catch(() => ({ ...DEFAULT_TIME_SETTINGS }));
 
-function sanitizeTimeSettings(value: unknown): TimeSettings {
+export function sanitizeTimeSettings(value: unknown): TimeSettings {
   return settingsSchema.parse(value);
 }

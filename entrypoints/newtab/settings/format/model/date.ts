@@ -77,6 +77,6 @@ export async function updateDateSetting<SettingName extends keyof DateSettings>(
   }
 }
 
-function sanitizeDateSettings(value: unknown): DateSettings {
+export function sanitizeDateSettings(value: unknown): DateSettings {
   return settingsSchema.parse(value);
 }

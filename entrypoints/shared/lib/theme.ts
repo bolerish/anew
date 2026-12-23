@@ -47,7 +47,7 @@ export type Theme = z.output<typeof themeSchema>;
 const THEME_STORAGE_KEY = "newtab:theme-mode";
 const THEME_CACHE_KEY = `${THEME_STORAGE_KEY}:cache`;
 
-const themeStorage = storage.defineItem<Theme>(`local:${THEME_STORAGE_KEY}`, {
+export const themeStorage = storage.defineItem<Theme>(`local:${THEME_STORAGE_KEY}`, {
   fallback: "system",
 });
 

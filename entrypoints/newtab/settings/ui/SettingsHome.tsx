@@ -71,6 +71,7 @@ export function SettingsHome({
       title: labels.usage,
       icon: <SlidersHorizontalIcon aria-hidden="true" {...stylex.props(styles.sectionIcon)} />,
       items: [
+        ["backup", labels.backup],
         ["language", labels.language],
         ["motion", labels.motion],
       ],

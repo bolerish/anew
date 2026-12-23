@@ -9,6 +9,7 @@ export type SettingsPage =
   | "search"
   | "rss"
   | "language"
+  | "backup"
   | "motion"
   | "weather";
 

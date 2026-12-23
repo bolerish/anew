@@ -24,6 +24,7 @@ import { WeatherSettings } from "../../weather/ui/WeatherSettings";
 import { CornerRadiusField } from "../appearance/ui/CornerRadius";
 import { FontField } from "../appearance/ui/FontField";
 import { ThemeSelect } from "../appearance/ui/ThemeSelect";
+import { BackupSetting } from "../backup";
 import { Date, Time } from "../format";
 import { useSettingsNavigation } from "../model/useSettingsNavigation";
 import { Shortcut } from "../shortcut";
@@ -146,6 +147,7 @@ function Screens({ onOpenUpdates }: { onOpenUpdates: () => void }) {
     text: labels.text,
     layout: labels.layout,
     language: labels.language,
+    backup: labels.backup,
     motion: labels.motion,
     weather: weatherMessages[language].title,
     dateTime: labels.dateTime,
@@ -221,6 +223,7 @@ function Screens({ onOpenUpdates }: { onOpenUpdates: () => void }) {
           </div>
         )}
         language={() => <LanguageSetting />}
+        backup={() => <BackupSetting />}
         motion={() => <MotionSetting />}
         weather={() => <WeatherSettings />}
         search={() => <EngineSetting />}

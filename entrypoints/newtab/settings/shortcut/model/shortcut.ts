@@ -50,6 +50,6 @@ const settingsSchema = z
   })
   .catch(() => ({ ...DEFAULT_SHORTCUT_SETTINGS }));
 
-function sanitizeShortcutSettings(value: unknown): ShortcutSettings {
+export function sanitizeShortcutSettings(value: unknown): ShortcutSettings {
   return settingsSchema.parse(value);
 }
