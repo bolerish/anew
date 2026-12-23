@@ -225,7 +225,10 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                             <PlusIcon aria-hidden="true" {...stylex.props(styles.gridAddIcon)} />
                             {display.showTitle ? (
                               <span {...stylex.props(tileStyles.label)}>{UI_LANGUAGE.bookmark.addBookmark}</span>
-                            ) : null}
+                            ) : (
+                              // Keeps the room the name takes, so the plus stays level with the icons.
+                              <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
+                            )}
                           </span>
                         </Button>
                       ) : null}
