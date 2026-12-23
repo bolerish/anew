@@ -335,6 +335,30 @@ test("the menu of a bookmark opens its editor with the title selected", async ()
   expect(title.closest("form")?.hasAttribute("data-bookmark-draft")).toBe(true);
 });
 
+test("in the grid, the editor of a bookmark floats over the page and its tile stays", async () => {
+  const view = renderFolder({ defaultView: "icons" });
+
+  const { title } = await editBookmark(view);
+  expect(title.value).toBe("Wiki");
+  expect(view.getByRole("link", { name: "Wiki" })).toBeTruthy();
+  expect(title.closest("form")?.hasAttribute("data-inline-bookmark-editor")).toBe(true);
+  expect(title.closest("[role=dialog]")).not.toBeNull();
+  fireEvent.keyDown(title, { key: "Escape" });
+  await waitFor(() => expect(view.queryByLabelText("Title")).toBeNull());
+  expect(view.getByRole("link", { name: "Wiki" })).toBeTruthy();
+});
+
+test("in the grid, the add tile opens its form in a popover and Escape closes it", async () => {
+  const view = renderFolder({ defaultView: "icons" });
+
+  fireEvent.click(view.getByRole("button", { name: "Add bookmark" }));
+  const title = await view.findByLabelText("Title");
+  expect(title.closest("[role=dialog]")).not.toBeNull();
+  expect(view.getByRole("button", { name: "Add bookmark" })).toBeTruthy();
+  fireEvent.keyDown(title, { key: "Escape" });
+  await waitFor(() => expect(view.queryByLabelText("Title")).toBeNull());
+});
+
 test("a bookmark opens its editor from its link in edit mode", () => {
   const view = renderFolder({ isEditMode: true });
 

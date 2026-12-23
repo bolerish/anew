@@ -19,6 +19,7 @@ import { ItemMenu } from "./ItemMenu";
 import { rowStyles } from "./row-styles";
 import { tileSizes } from "./tile-sizes.stylex";
 import { tileStyles } from "./tile-styles";
+import { TilePopover } from "./TilePopover";
 
 const styles = stylex.create({
   // The handle sits before the content of the tile and the menu after it, in the room the tile keeps at both sides.
@@ -152,6 +153,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
 
   function openEditor(event: MouseEvent<HTMLElement>) {
     stopInteraction(event);
+    if (isEditing) return;
     editor.openInlineItemEditor(item);
   }
 
@@ -187,7 +189,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
             ref={handleRef}
           />
         ) : null}
-        {!isEditing ? (
+        {!isEditing || displayMode === "icons" ? (
           <BookmarkRow
             size="xs"
             xstyle={[
@@ -262,7 +264,12 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
             </ItemActions>
           </BookmarkRow>
         ) : null}
-        {isEditing ? <ItemEditor view={view} displayMode={displayMode} /> : null}
+        {isEditing && displayMode !== "icons" ? <ItemEditor view={view} displayMode={displayMode} /> : null}
+        {displayMode === "icons" ? (
+          <TilePopover open={isEditing} onClose={editor.cancelInlineEditor}>
+            <ItemEditor view={view} displayMode="list" />
+          </TilePopover>
+        ) : null}
       </div>
     </div>
   );

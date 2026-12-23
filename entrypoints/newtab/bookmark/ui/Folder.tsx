@@ -3,6 +3,7 @@ import { colorVars, spacingVars, sizeVars, typo } from "@bolerish/tokens/semanti
 import { Accordion, AccordionContent, AccordionItem } from "@bolerish/ui/accordion";
 import { Button } from "@bolerish/ui/button";
 import { Item as BookmarkRow } from "@bolerish/ui/item";
+import { Popover, PopoverContent, PopoverTrigger } from "@bolerish/ui/popover";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@bolerish/ui/tooltip";
 import { PlusIcon } from "@phosphor-icons/react";
 import * as stylex from "@stylexjs/stylex";
@@ -29,6 +30,7 @@ import { rowStyles } from "./row-styles";
 import { Subfolders } from "./Subfolders";
 import { tileSizes } from "./tile-sizes.stylex";
 import { tileStyles } from "./tile-styles";
+import { tilePopoverStyles } from "./TilePopover";
 
 const styles = stylex.create({
   addLabel: {
@@ -108,7 +110,6 @@ const styles = stylex.create({
   },
   items: { position: "relative", display: "grid", alignContent: "start", alignItems: "start" },
   gridAdd: { flexShrink: 0, paddingInline: tileSizes.action, width: tileSizes.width },
-  gridEditor: { gridColumn: "1 / -1", width: "100%", maxWidth: "24rem" },
   gridAddContent: {
     width: "100%",
     fontWeight: typo.fontWeightRegular,
@@ -211,42 +212,53 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                   ))}
                   {view === "list" ? <ItemDropPlaceholder isActive={activeDropIndex === folder.items.length} /> : null}
                   {view === "icons" && !isSearchActive ? (
-                    <div {...stylex.props(styles.gridAdd, addForm.isAddingBookmark && styles.gridEditor)}>
-                      {!addForm.isAddingBookmark ? (
+                    <div {...stylex.props(styles.gridAdd)}>
+                      <Popover
+                        open={addForm.isAddingBookmark}
+                        onOpenChange={(next) => (next ? addForm.toggleForm() : addForm.closeForm())}
+                      >
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger
                               render={
-                                <Button
-                                  xstyle={styles.fullWidth}
-                                  style={{
-                                    height: "auto",
-                                    minHeight: "var(--bookmark-tile-height)",
-                                    borderWidth: 0,
-                                    paddingInline: 0,
-                                    paddingBlock: 0,
-                                  }}
-                                  size="sm"
-                                  type="button"
-                                  variant="ghost"
-                                  aria-label={UI_LANGUAGE.bookmark.addBookmark}
-                                  data-add-bookmark={folder.id}
-                                  onClick={addForm.toggleForm}
-                                >
-                                  <span {...stylex.props(tileStyles.content, styles.addLabel, styles.gridAddContent)}>
-                                    <PlusIcon aria-hidden="true" {...stylex.props(styles.gridAddIcon)} />
-                                    {/* The name would wrap and cut in a narrow tile, so the tooltip says it. The empty
-                                        label keeps the room a name takes, so the plus stays level with the icons. */}
-                                    <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
-                                  </span>
-                                </Button>
+                                <PopoverTrigger
+                                  render={
+                                    <Button
+                                      xstyle={styles.fullWidth}
+                                      style={{
+                                        height: "auto",
+                                        minHeight: "var(--bookmark-tile-height)",
+                                        borderWidth: 0,
+                                        paddingInline: 0,
+                                        paddingBlock: 0,
+                                      }}
+                                      size="sm"
+                                      type="button"
+                                      variant="ghost"
+                                      aria-label={UI_LANGUAGE.bookmark.addBookmark}
+                                      data-add-bookmark={folder.id}
+                                    >
+                                      <span
+                                        {...stylex.props(tileStyles.content, styles.addLabel, styles.gridAddContent)}
+                                      >
+                                        <PlusIcon aria-hidden="true" {...stylex.props(styles.gridAddIcon)} />
+                                        {/* The name would wrap and cut in a narrow tile, so the tooltip says it. The
+                                            empty label keeps the room a name takes, so the plus stays level with the
+                                            icons. */}
+                                        <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
+                                      </span>
+                                    </Button>
+                                  }
+                                />
                               }
                             />
                             <TooltipContent>{UI_LANGUAGE.bookmark.addBookmark}</TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
-                      ) : null}
-                      <AddForm form={addForm} view="icons" />
+                        <PopoverContent finalFocus={false} xstyle={tilePopoverStyles.popup}>
+                          <AddForm form={addForm} placement="popover" />
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   ) : null}
                 </div>

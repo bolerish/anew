@@ -1,4 +1,4 @@
-import { colorVars, spacingVars, sizeVars, radiusVars } from "@bolerish/tokens/semantic.stylex";
+import { colorVars, spacingVars, sizeVars } from "@bolerish/tokens/semantic.stylex";
 import { Button } from "@bolerish/ui/button";
 import { ButtonGroup } from "@bolerish/ui/button-group";
 import { Collapsible, CollapsibleContent, CollapsiblePanel } from "@bolerish/ui/collapsible";
@@ -23,20 +23,6 @@ const styles = stylex.create({
   icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
   input: { minWidth: 0, width: "100%", flexGrow: 1 },
   collapseContent: { padding: 0 },
-  tileGroup: {
-    marginBottom: 0,
-    borderWidth: sizeVars.stroke,
-    borderStyle: "solid",
-    borderColor: colorVars.strokeDefault,
-    borderTopColor: { default: colorVars.strokeDefault, ":focus-within": colorVars.strokeDefault },
-    borderInlineStartColor: { default: colorVars.strokeDefault, ":focus-within": colorVars.strokeDefault },
-    borderInlineEndColor: { default: colorVars.strokeDefault, ":focus-within": colorVars.strokeDefault },
-    borderRadius: radiusVars.sm,
-    backgroundColor: "transparent",
-  },
-  tileForm: { gridTemplateColumns: "minmax(0,1fr)", padding: spacingVars.space2 },
-  tileIcon: { justifySelf: "center", height: sizeVars.controlMd },
-  tileActions: { justifySelf: "center" },
   withIcon: { gridTemplateColumns: "auto minmax(0,1fr) auto" },
   iconSlot: {
     display: "flex",
@@ -58,10 +44,11 @@ const styles = stylex.create({
 
 type AddFormProps = {
   form: ReturnType<typeof useAddForm>;
-  view?: "list" | "icons";
+  /** `popover` is the form alone, for a popover that opens and closes it. */
+  placement?: "inline" | "popover";
 };
 
-export function AddForm({ form, view = "list" }: AddFormProps) {
+export function AddForm({ form, placement = "inline" }: AddFormProps) {
   const UI_LANGUAGE = useLanguage();
   const { iconMode } = useFolderDisplay(form.parentId);
   const showIcon = iconMode !== "none";
@@ -81,106 +68,105 @@ export function AddForm({ form, view = "list" }: AddFormProps) {
     form.closeForm();
   }
 
+  const fields = (
+    <InputGroup
+      className={stylex.props(inputFocusStyles.underline).className}
+      invalid={hasUrlError}
+      xstyle={[editorStyles.group, editorStyles.inputGroup, hasUrlError && editorStyles.invalid]}
+    >
+      <form
+        {...stylex.props(styles.form, showIcon && styles.withIcon)}
+        ref={focus.formRef}
+        data-bookmark-draft={form.isAddingBookmark ? "" : undefined}
+        aria-busy={form.isSaving}
+        onSubmit={form.handleSubmit}
+      >
+        {showIcon ? (
+          <div aria-hidden="true" {...stylex.props(styles.iconSlot)}>
+            {iconMode === "original" ? (
+              <GlobeIcon {...stylex.props(styles.icon)} />
+            ) : (
+              <span>
+                {iconMode === "dot" ? (
+                  <CircleIcon aria-hidden="true" weight="fill" {...stylex.props(styles.dot)} />
+                ) : (
+                  "—"
+                )}
+              </span>
+            )}
+          </div>
+        ) : null}
+        <div {...stylex.props(editorStyles.fields)}>
+          <Input
+            variant="inline"
+            aria-label={UI_LANGUAGE.bookmark.title}
+            xstyle={styles.input}
+            ref={focus.inputRef}
+            value={form.title}
+            onKeyDown={handleInputKeyDown}
+            onChange={(e) => form.setTitle(e.target.value)}
+            placeholder={UI_LANGUAGE.bookmark.title}
+          />
+          <Field invalid={hasUrlError}>
+            <Input
+              variant="inline"
+              aria-label={UI_LANGUAGE.bookmark.url}
+              aria-describedby={hasUrlError ? urlErrorId : undefined}
+              aria-invalid={hasUrlError}
+              xstyle={styles.input}
+              value={form.url}
+              onKeyDown={handleInputKeyDown}
+              onChange={(e) => form.setUrl(e.target.value)}
+              placeholder={UI_LANGUAGE.bookmark.url}
+              title={hasUrlError ? UI_LANGUAGE.bookmark.invalidUrl : undefined}
+            />
+            {hasUrlError ? (
+              <FieldError match={true} id={urlErrorId} role="alert">
+                {UI_LANGUAGE.bookmark.invalidUrl}
+              </FieldError>
+            ) : null}
+          </Field>
+        </div>
+        <ButtonGroup xstyle={editorStyles.actions}>
+          <Button
+            aria-label={UI_LANGUAGE.bookmark.save}
+            disabled={!form.canSave}
+            size="icon"
+            style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
+            title={UI_LANGUAGE.bookmark.save}
+            type="submit"
+            variant="ghost"
+            onMouseDown={stopInteraction}
+          >
+            <CheckIcon {...stylex.props(styles.icon)} />
+          </Button>
+          <Button
+            type="button"
+            aria-label={UI_LANGUAGE.bookmark.cancel}
+            size="icon"
+            style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
+            title={UI_LANGUAGE.bookmark.cancel}
+            variant="ghost"
+            onMouseDown={stopInteraction}
+            onClick={(e) => {
+              stopInteraction(e);
+              form.closeForm();
+            }}
+          >
+            <XIcon {...stylex.props(styles.icon)} />
+          </Button>
+        </ButtonGroup>
+        {form.hasSaveError ? <SaveError /> : null}
+      </form>
+    </InputGroup>
+  );
+
+  if (placement === "popover") return fields;
+
   return (
     <Collapsible open={form.isAddingBookmark}>
       <CollapsiblePanel>
-        <CollapsibleContent xstyle={styles.collapseContent}>
-          <InputGroup
-            className={stylex.props(inputFocusStyles.underline).className}
-            invalid={hasUrlError}
-            xstyle={[
-              editorStyles.group,
-              editorStyles.inputGroup,
-              view === "icons" && styles.tileGroup,
-              hasUrlError && editorStyles.invalid,
-            ]}
-          >
-            <form
-              {...stylex.props(styles.form, showIcon && styles.withIcon, view === "icons" && styles.tileForm)}
-              ref={focus.formRef}
-              data-bookmark-draft={form.isAddingBookmark ? "" : undefined}
-              aria-busy={form.isSaving}
-              onSubmit={form.handleSubmit}
-            >
-              {showIcon ? (
-                <div aria-hidden="true" {...stylex.props(styles.iconSlot, view === "icons" && styles.tileIcon)}>
-                  {iconMode === "original" ? (
-                    <GlobeIcon {...stylex.props(styles.icon)} />
-                  ) : (
-                    <span>
-                      {iconMode === "dot" ? (
-                        <CircleIcon aria-hidden="true" weight="fill" {...stylex.props(styles.dot)} />
-                      ) : (
-                        "—"
-                      )}
-                    </span>
-                  )}
-                </div>
-              ) : null}
-              <div {...stylex.props(editorStyles.fields)}>
-                <Input
-                  variant="inline"
-                  aria-label={UI_LANGUAGE.bookmark.title}
-                  xstyle={styles.input}
-                  ref={focus.inputRef}
-                  value={form.title}
-                  onKeyDown={handleInputKeyDown}
-                  onChange={(e) => form.setTitle(e.target.value)}
-                  placeholder={UI_LANGUAGE.bookmark.title}
-                />
-                <Field invalid={hasUrlError}>
-                  <Input
-                    variant="inline"
-                    aria-label={UI_LANGUAGE.bookmark.url}
-                    aria-describedby={hasUrlError ? urlErrorId : undefined}
-                    aria-invalid={hasUrlError}
-                    xstyle={styles.input}
-                    value={form.url}
-                    onKeyDown={handleInputKeyDown}
-                    onChange={(e) => form.setUrl(e.target.value)}
-                    placeholder={UI_LANGUAGE.bookmark.url}
-                    title={hasUrlError ? UI_LANGUAGE.bookmark.invalidUrl : undefined}
-                  />
-                  {hasUrlError ? (
-                    <FieldError match={true} id={urlErrorId} role="alert">
-                      {UI_LANGUAGE.bookmark.invalidUrl}
-                    </FieldError>
-                  ) : null}
-                </Field>
-              </div>
-              <ButtonGroup xstyle={[editorStyles.actions, view === "icons" && styles.tileActions]}>
-                <Button
-                  aria-label={UI_LANGUAGE.bookmark.save}
-                  disabled={!form.canSave}
-                  size="icon"
-                  style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                  title={UI_LANGUAGE.bookmark.save}
-                  type="submit"
-                  variant="ghost"
-                  onMouseDown={stopInteraction}
-                >
-                  <CheckIcon {...stylex.props(styles.icon)} />
-                </Button>
-                <Button
-                  type="button"
-                  aria-label={UI_LANGUAGE.bookmark.cancel}
-                  size="icon"
-                  style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                  title={UI_LANGUAGE.bookmark.cancel}
-                  variant="ghost"
-                  onMouseDown={stopInteraction}
-                  onClick={(e) => {
-                    stopInteraction(e);
-                    form.closeForm();
-                  }}
-                >
-                  <XIcon {...stylex.props(styles.icon)} />
-                </Button>
-              </ButtonGroup>
-              {form.hasSaveError ? <SaveError /> : null}
-            </form>
-          </InputGroup>
-        </CollapsibleContent>
+        <CollapsibleContent xstyle={styles.collapseContent}>{fields}</CollapsibleContent>
       </CollapsiblePanel>
     </Collapsible>
   );
