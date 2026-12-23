@@ -1,4 +1,4 @@
-import { colorVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
+import { colorVars, sizeVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { Kbd, KbdGroup } from "@bolerish/ui/kbd";
 import * as stylex from "@stylexjs/stylex";
 import { useStorageValue } from "~shared/hooks/useStorageValue";
@@ -9,6 +9,8 @@ import { getInitialShortcutSettings, shortcutStorage } from "../settings/shortcu
 const styles = stylex.create({
   hints: {
     marginInlineEnd: "auto",
+    // As far in as the engine icon of the search field above, so the first key stands under it.
+    paddingInlineStart: `calc((${sizeVars.controlSm} - ${sizeVars.iconMd}) / 2 + ${spacingVars.space1})`,
     display: { default: "none", "@media (min-width: 700px)": "flex" },
     flexWrap: "wrap",
     justifyContent: "flex-start",
