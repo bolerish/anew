@@ -19,6 +19,7 @@ import { ItemMenu } from "./ItemMenu";
 import { rowStyles } from "./row-styles";
 import { tileSizes } from "./tile-sizes.stylex";
 import { tileStyles } from "./tile-styles";
+import { TilePopover } from "./TilePopover";
 
 const styles = stylex.create({
   // The handle sits before the content of the tile and the menu after it, in the room the tile keeps at both sides.
@@ -83,9 +84,6 @@ const styles = stylex.create({
     borderRadius: radiusVars.sm,
     backgroundColor: { default: null, ":hover": colorVars.interactionHover },
   },
-  // The handle and the menu that show on a hovered tile already say which one it is, and they stand outside the
-  // block the background would paint.
-  tileEditing: { backgroundColor: { default: null, ":hover": "transparent" } },
   active: { backgroundColor: colorVars.interactionSelected },
   titleArea: { alignSelf: "center", position: "relative", display: "grid", minWidth: 0, alignItems: "center" },
   linkArea: {
@@ -152,6 +150,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
 
   function openEditor(event: MouseEvent<HTMLElement>) {
     stopInteraction(event);
+    if (isEditing) return;
     editor.openInlineItemEditor(item);
   }
 
@@ -169,6 +168,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
   return (
     <div
       id={`bookmark-${item.id}`}
+      data-form-popover={displayMode === "icons" ? "" : undefined}
       {...stylex.props(styles.root, displayMode === "icons" && styles.tile)}
       ref={setItemElement}
     >
@@ -187,14 +187,13 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
             ref={handleRef}
           />
         ) : null}
-        {!isEditing ? (
+        {!isEditing || displayMode === "icons" ? (
           <BookmarkRow
             size="xs"
             xstyle={[
               displayMode !== "icons" && rowStyles.inset,
               styles.view,
               displayMode === "icons" && tileStyles.view,
-              displayMode === "icons" && isEditMode && styles.tileEditing,
               isActive && styles.active,
               isRecentlyCreated && styles.created,
             ]}
@@ -262,7 +261,12 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
             </ItemActions>
           </BookmarkRow>
         ) : null}
-        {isEditing ? <ItemEditor view={view} displayMode={displayMode} /> : null}
+        {isEditing && displayMode !== "icons" ? <ItemEditor view={view} displayMode={displayMode} /> : null}
+        {displayMode === "icons" ? (
+          <TilePopover open={isEditing} onClose={editor.cancelInlineEditor}>
+            <ItemEditor view={view} displayMode="list" placement="popover" />
+          </TilePopover>
+        ) : null}
       </div>
     </div>
   );

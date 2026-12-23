@@ -146,13 +146,13 @@ export function useEditor() {
     setInlineTitle("");
     setInlineUrl("");
     // Back to the bookmark's link or the folder's title. The drag handle comes first in the row, so the first
-    // button there would show the handle and its menu as if they were chosen.
+    // button there would show the handle and its menu as if they were chosen. A tile of the grid keeps the focus
+    // away: its form is a popover, and a ring around the tile after Escape reads as a leftover of the form.
     if (targetId)
       requestAnimationFrame(() => {
-        document
-          .getElementById(targetId)
-          ?.querySelector<HTMLElement>("a[href], [data-folder-trigger]")
-          ?.focus({ preventScroll: true });
+        const target = document.getElementById(targetId);
+        if (target?.hasAttribute("data-form-popover")) return;
+        target?.querySelector<HTMLElement>("a[href], [data-folder-trigger]")?.focus({ preventScroll: true });
       });
   }
 
