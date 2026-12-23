@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "Anew — New Tab for Bookmarks"
+    "message": "Anew — Bookmarks & RSS New Tab"
   },
   "extensionDescription": {
-    "message": "Find, open, and organize your bookmarks in a customizable new tab page."
+    "message": "Your bookmarks by folder, search for bookmarks and the web, and new posts from your RSS folders — all on one new tab."
   }
 }

@@ -2,7 +2,7 @@
   "name": "anew",
   "version": "1.3.6",
   "private": true,
-  "description": "Find, open, and organize your bookmarks in a customizable new tab page.",
+  "description": "Your bookmarks by folder, search for bookmarks and the web, and new posts from your RSS folders — all on one new tab.",
   "type": "module",
   "scripts": {
     "dev": "wxt",

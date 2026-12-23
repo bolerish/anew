@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "Anew — 从书签开启新标签页"
+    "message": "Anew — 书签与 RSS 新标签页"
   },
   "extensionDescription": {
-    "message": "在新标签页中查找、打开和整理书签，自由调整文件夹布局和页面外观。"
+    "message": "按文件夹打开书签，搜索书签和网页，还能在同一个新标签页里查看文件夹中 RSS 的新文章。"
   }
 }
