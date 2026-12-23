@@ -16,10 +16,9 @@ export const tileStyles = stylex.create({
     flexDirection: "column",
     alignItems: "center",
     gap: spacingVars.space1,
-    width: "fit-content",
-    maxWidth: "100%",
+    width: "100%",
   },
-  // The name starts at the start of the tile, under the name of the folder, while the icon stays in the middle.
+  // The icon and the name, of up to two lines, are centered on each other in the content of the tile.
   label: {
     width: "fit-content",
     maxWidth: "100%",
