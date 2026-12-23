@@ -1,5 +1,29 @@
 # Changelog
 
+## Version v1.3.6
+
+Released on 2026-12-23.
+
+### Back up your settings
+
+<!-- prettier-ignore -->
+- Under "Back up settings" in the settings, save your settings to a file and
+    load it in another browser or on another device. It holds language, theme,
+    corners, date and time, shortcuts, weather, and RSS options, plus each
+    folder's view and layout and the folders you chose for RSS.
+- Folder settings are matched by folder name, so they still find their folders
+    in a browser that numbers them differently. Bookmarks are not in the file,
+    so move them first with your browser's bookmark export and import. Settings
+    of folders that are missing are skipped, and you are told.
+
+### What got better
+
+<!-- prettier-ignore -->
+- New installations start with 10px rounded corners. If you already use Anew,
+    your corners stay as they are.
+- In the bookmark list, the arrow of a folder no longer touches the left edge
+    of the highlight when you point at it.
+
 ## Version v1.3.5
 
 Released on 2026-12-22.
