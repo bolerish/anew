@@ -62,12 +62,10 @@ const styles = stylex.create({
     minWidth: 0,
   },
   list: { paddingInlineStart: sizeVars.controlSm },
-  iconGridInset: { paddingInlineStart: sizeVars.controlXs },
   iconGrid: {
     gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 5rem), 1fr))",
     "--bookmark-tile-height": "4.5rem",
     gap: 0,
-    paddingInlineStart: sizeVars.controlXs,
   },
   draggingContent: {
     opacity: 0.5,
@@ -178,10 +176,7 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                 )}
                 ref={drop.ref}
               >
-                <Subfolders
-                  subfolders={folder.subfolders}
-                  xstyle={view === "icons" ? styles.iconGridInset : styles.list}
-                />
+                <Subfolders subfolders={folder.subfolders} xstyle={view === "list" ? styles.list : undefined} />
                 <div {...stylex.props(styles.items, view === "icons" ? styles.iconGrid : styles.list)}>
                   {view === "list" ? <ItemStartDropZone folderId={folder.id} onDropIndexChange={setDropIndex} /> : null}
                   {folder.items.map((item, itemIndex) => (

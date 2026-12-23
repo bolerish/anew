@@ -68,3 +68,21 @@ test("failed saving keeps the editor draft and exposes an inline error without a
   notification.mockRestore();
   log.mockRestore();
 });
+
+test("closing the editor of a bookmark focuses its link, not the drag handle before it", async () => {
+  const row = document.createElement("div");
+  row.id = "bookmark-one";
+  const handle = document.createElement("button");
+  handle.dataset.bookmarkDrag = "";
+  const link = document.createElement("a");
+  link.href = "https://example.com";
+  row.append(handle, link);
+  document.body.append(row);
+  const { result } = renderHook(() => useEditor());
+  act(() =>
+    result.current.openInlineItemEditor({ id: "one", parentId: "folder", title: "One", url: "https://example.com" }),
+  );
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  await waitFor(() => expect(document.activeElement).toBe(link));
+  row.remove();
+});

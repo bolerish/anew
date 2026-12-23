@@ -145,11 +145,13 @@ export function useEditor() {
     inlineEditingItemRef.current = null;
     setInlineTitle("");
     setInlineUrl("");
+    // Back to the bookmark's link or the folder's title. The drag handle comes first in the row, so the first
+    // button there would show the handle and its menu as if they were chosen.
     if (targetId)
       requestAnimationFrame(() => {
         document
           .getElementById(targetId)
-          ?.querySelector<HTMLElement>("a[href], button")
+          ?.querySelector<HTMLElement>("a[href], [data-folder-trigger]")
           ?.focus({ preventScroll: true });
       });
   }

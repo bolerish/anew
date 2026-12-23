@@ -178,7 +178,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
           <BookmarkRow
             size="xs"
             xstyle={[
-              rowStyles.inset,
+              displayMode !== "icons" && rowStyles.inset,
               styles.view,
               displayMode === "icons" && tileStyles.view,
               isActive && styles.active,

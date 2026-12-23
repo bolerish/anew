@@ -12,7 +12,7 @@ const styles = stylex.create({
     opacity: { default: "var(--bookmark-actions-opacity, 0)", ":hover": 1, ":focus-within": 1 },
     pointerEvents: "auto",
   },
-  floating: { top: 0, margin: 0, transform: "none", insetInlineStart: `calc(${sizeVars.controlXs} * -1)` },
+  floating: { top: 0, margin: 0, transform: "none", insetInlineStart: 0 },
   compactHandle: { margin: 0, width: sizeVars.controlXs, height: sizeVars.controlXs },
   dragging: { opacity: 1 },
   editing: { opacity: 1, pointerEvents: "auto" },
