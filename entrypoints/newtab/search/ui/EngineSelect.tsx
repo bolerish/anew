@@ -15,16 +15,11 @@ import { MenuRadioItem } from "~shared/ui/menu/CheckItems";
 const styles = stylex.create({
   trigger: { width: "100%" },
   label: { display: "inline-flex", alignItems: "center", gap: spacingVars.space2 },
-  // The engine's logo takes the place the design system keeps free at the start of a menu item.
-  menuLogo: {
-    position: "absolute",
-    insetInlineStart: spacingVars.space2,
-    display: "flex",
-    alignItems: "center",
-    width: sizeVars.iconMd,
-    height: sizeVars.iconMd,
-  },
+  // In the flow of the item, so the label starts after the logo and never runs under it.
+  menuLogo: { display: "flex", alignItems: "center", flexShrink: 0, width: sizeVars.iconMd, height: sizeVars.iconMd },
   logo: { width: sizeVars.iconMd, height: sizeVars.iconMd, objectFit: "contain", flexShrink: 0 },
+  // Bing's file draws its mark in the middle two thirds of the frame, the others fill theirs.
+  logoBing: { transform: "scale(1.5)" },
 });
 
 /** The search engine picker: a full button in the settings, or a small logo or letter inside the search field. */
@@ -99,7 +94,7 @@ const engineLogos: Record<string, string> = {
 };
 export function EngineLogo({ engine }: { engine: string }) {
   return engineLogos[engine] ? (
-    <img src={engineLogos[engine]} alt="" {...stylex.props(styles.logo)} />
+    <img src={engineLogos[engine]} alt="" {...stylex.props(styles.logo, engine === "bing" && styles.logoBing)} />
   ) : (
     <GlobeIcon aria-hidden="true" />
   );
