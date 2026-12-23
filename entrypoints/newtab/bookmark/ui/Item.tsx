@@ -45,7 +45,8 @@ const styles = stylex.create({
   labelWithUrl: { display: "flex", alignItems: "baseline", gap: spacingVars.space1 },
   titleText: { overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 },
   domain: { color: colorVars.fgSecondary, overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, flexShrink: 3 },
-  tileLink: { paddingInline: 0, paddingBlock: 0, textAlign: "start" },
+  // The lines of a name that wraps are centered on the icon above them.
+  tileLink: { paddingInline: 0, paddingBlock: 0, textAlign: "center" },
   actions: {
     alignSelf: "center",
     display: "flex",
@@ -80,8 +81,11 @@ const styles = stylex.create({
     gap: spacingVars.space2,
     minHeight: sizeVars.controlMd,
     borderRadius: radiusVars.sm,
-    ":hover": { backgroundColor: colorVars.interactionHover },
+    backgroundColor: { default: null, ":hover": colorVars.interactionHover },
   },
+  // The handle and the menu that show on a hovered tile already say which one it is, and they stand outside the
+  // block the background would paint.
+  tileEditing: { backgroundColor: { default: null, ":hover": "transparent" } },
   active: { backgroundColor: colorVars.interactionSelected },
   titleArea: { alignSelf: "center", position: "relative", display: "grid", minWidth: 0, alignItems: "center" },
   linkArea: {
@@ -190,6 +194,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
               displayMode !== "icons" && rowStyles.inset,
               styles.view,
               displayMode === "icons" && tileStyles.view,
+              displayMode === "icons" && isEditMode && styles.tileEditing,
               isActive && styles.active,
               isRecentlyCreated && styles.created,
             ]}
