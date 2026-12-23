@@ -36,3 +36,6 @@ store-assets/originals/
 
 # Agent workspaces
 .claude/worktrees/
+
+# Research notes stay on this machine.
+docs/research/
