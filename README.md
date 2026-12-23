@@ -1,4 +1,4 @@
-# Anew - New Tab for Bookmarks
+# Anew - Bookmarks & RSS New Tab
 
 ![Anew: your bookmarks, one calm new tab](./docs/images/hero.webp)
 

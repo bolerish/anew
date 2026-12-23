@@ -1,8 +1,8 @@
 {
   "extensionName": {
-    "message": "Anew — Tus marcadores en cada nueva pestaña"
+    "message": "Anew — Marcadores y RSS en tu nueva pestaña"
   },
   "extensionDescription": {
-    "message": "Busca, abre y organiza tus marcadores en una nueva pestaña que puedes personalizar."
+    "message": "Abre tus marcadores por carpetas, busca en ellos y en la web, y lee las novedades del RSS de tus carpetas, todo en una pestaña."
   }
 }
