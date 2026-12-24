@@ -32,13 +32,17 @@ html[data-motion-reduced="true"] *::after {
 [data-bookmark-scroll] :focus-visible {
   scroll-margin-block: 2rem 5rem;
 }
-/* The editor's shared bottom border carries focus for its nested inputs. */
-[data-bookmark-draft] input:focus-visible,
-[data-feed-draft] input:focus-visible {
+/*
+ * An underlined field shows focus on its bottom line only, and a popover form on its own frame: no ring around their
+ * inputs. These hold in every state, so that no ring flashes while a field loses focus or a form closes.
+ */
+[data-field="underline"],
+[data-field="underline"] [role="group"],
+[data-field] input {
   outline-style: none;
 }
 @media (forced-colors: active) {
-  [data-bookmark-column] :focus-visible:not([data-bookmark-draft] input, [data-bookmark-drag], [data-bookmark-resize]) {
+  [data-bookmark-column] :focus-visible:not([data-field] input, [data-bookmark-drag], [data-bookmark-resize]) {
     outline: 2px solid Highlight;
   }
 }

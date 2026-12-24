@@ -3,7 +3,6 @@ import * as stylex from "@stylexjs/stylex";
 
 export const inputFocusStyles = stylex.create({
   underline: {
-    outlineStyle: { default: "none", ":focus-within": "none", ":has(input:focus-visible)": "none" },
     borderBottomColor: {
       default: colorVars.strokeDefault,
       ":has(input:focus-visible)": {

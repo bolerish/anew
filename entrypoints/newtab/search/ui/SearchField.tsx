@@ -130,6 +130,7 @@ export function SearchField<T>({
       }}
     >
       <form
+        data-field="underline"
         {...stylex.props(styles.form, flushEnd && styles.formFlushEnd)}
         onSubmit={(e) => {
           e.preventDefault();

@@ -73,6 +73,7 @@ export function ItemEditor({ view, displayMode, placement = "inline" }: ItemEdit
 
   return (
     <InputGroup
+      data-field={isPopover ? "popover" : "underline"}
       className={isPopover ? undefined : stylex.props(inputFocusStyles.underline).className}
       invalid={!isUrlValid}
       xstyle={[

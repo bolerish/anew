@@ -129,6 +129,7 @@ export function AddFolder({ alwaysVisible = false, index, parentId }: AddFolderP
               {...stylex.props(styles.form, editorStyles.group, inputFocusStyles.underline)}
               ref={focus.formRef}
               data-bookmark-draft={form.isAdding ? "" : undefined}
+              data-field="underline"
               aria-busy={form.isSaving}
               onSubmit={form.handleSubmit}
             >
