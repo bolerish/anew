@@ -1,5 +1,18 @@
 # Changelog
 
+## Version v1.3.8
+
+Released on 2026-12-24.
+
+### What got better
+
+<!-- prettier-ignore -->
+- A boxed outline no longer flashes around a field when you press Esc to close
+    the add bookmark form or leave the search field. Underlined fields now show
+    focus on their bottom line only.
+- The arrow keys now work in RSS. Up and down move through posts, and left and
+    right go between the folder list and the posts.
+
 ## Version v1.3.7
 
 Released on 2026-12-23.
@@ -17,8 +30,6 @@ Released on 2026-12-23.
 ### What got better
 
 <!-- prettier-ignore -->
-- The name and summary of Anew in the store now say what it does: your bookmarks
-    by folder, search, and RSS on one new tab.
 - The key hints at the bottom now start under the engine icon of the search
     field.
 - In the search engine menu, logos no longer run under their names, and the Bing
