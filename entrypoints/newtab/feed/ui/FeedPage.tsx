@@ -6,6 +6,7 @@ import { useLanguage } from "~shared/lib/preferences";
 
 import type { FeedSource } from "../lib/sources";
 import { markItemsRead, useReadState } from "../model/read";
+import { useFeedNavigation } from "../model/useFeedNavigation";
 import { useFeeds } from "../model/useFeeds";
 import { useFeedView } from "../model/useFeedView";
 import { AccessBanner } from "./AccessBanner";
@@ -45,6 +46,7 @@ export function FeedPage() {
   const { bookmarkTree, settings, sources, cache, refreshing, refresh, access } = useFeeds();
   const read = useReadState();
   const view = useFeedView(sources, cache, read);
+  useFeedNavigation();
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [unfollowing, setUnfollowing] = useState<FeedSource | null>(null);
 
