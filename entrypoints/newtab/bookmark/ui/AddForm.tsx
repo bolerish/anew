@@ -72,6 +72,7 @@ export function AddForm({ form, placement = "inline" }: AddFormProps) {
 
   const fields = (
     <InputGroup
+      data-field={isPopover ? "popover" : "underline"}
       className={isPopover ? undefined : stylex.props(inputFocusStyles.underline).className}
       invalid={hasUrlError}
       xstyle={[

@@ -63,6 +63,7 @@ export function InlineEditor({ busy, canSave, icon, invalid, onCancel, onSubmit,
 
   return (
     <InputGroup
+      data-field="underline"
       className={stylex.props(inputFocusStyles.underline).className}
       invalid={invalid}
       xstyle={[editorStyles.group, editorStyles.inputGroup, invalid && editorStyles.invalid]}

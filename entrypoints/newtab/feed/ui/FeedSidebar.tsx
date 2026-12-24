@@ -143,7 +143,13 @@ export function FeedSidebar({ groups, unread, value, onAddFolder, onChange }: Fe
   } as CSSProperties;
 
   return (
-    <nav ref={navRef} aria-label={copy.sidebarLabel} {...stylex.props(styles.nav)} style={fadeStyle}>
+    <nav
+      ref={navRef}
+      data-feed-sidebar=""
+      aria-label={copy.sidebarLabel}
+      {...stylex.props(styles.nav)}
+      style={fadeStyle}
+    >
       <SidebarItem
         label={copy.all}
         count={unread.all}

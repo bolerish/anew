@@ -55,6 +55,7 @@ export function FolderTitleEditor({ toggle }: FolderTitleEditorProps) {
       {...stylex.props(styles.contents)}
       data-inline-bookmark-editor=""
       data-bookmark-draft=""
+      data-field="underline"
       onSubmit={handleSubmit}
     >
       <div {...stylex.props(styles.titleRow)}>

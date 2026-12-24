@@ -1,4 +1,12 @@
-import { colorVars, opacityVars, radiusVars, spacingVars, typo, motionVars } from "@bolerish/tokens/semantic.stylex";
+import {
+  colorVars,
+  opacityVars,
+  radiusVars,
+  sizeVars,
+  spacingVars,
+  typo,
+  motionVars,
+} from "@bolerish/tokens/semantic.stylex";
 import { Checkbox } from "@bolerish/ui/checkbox";
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
@@ -40,6 +48,9 @@ const styles = stylex.create({
     color: "inherit",
     textDecoration: "none",
     outlineOffset: 2,
+    // The day heading stays at the top of the list; a post moved to with the arrows stops below it.
+    scrollMarginBlock: "3rem",
+    ":focus-visible": { outlineStyle: "solid", outlineWidth: sizeVars.focusRing, outlineColor: colorVars.strokeFocus },
   },
   // The image is a thumbnail at the end of the row, so the text starts at the same place with or without one.
   linkWithImage: {
@@ -168,6 +179,7 @@ export function FeedCard({
       </div>
       <a
         href={item.url}
+        data-feed-post=""
         onClick={onRead}
         onAuxClick={onRead}
         {...stylex.props(styles.link, image !== null && styles.linkWithImage)}

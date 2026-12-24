@@ -120,7 +120,7 @@ test("the RSS page shows the feed with its own hints", async () => {
   await viewStorage.setValue("feeds");
   render(<App />);
   await waitFor(() => expect(screen.getByTestId("feed-page")).toBeTruthy());
-  expect(hintKeys()).toEqual(["/", "B"]);
+  expect(hintKeys()).toEqual(["/", "↑", "↓", "←", "→", "B"]);
   expect(screen.queryByTestId("bookmark")).toBeNull();
   expect(screen.queryByText(copy.bookmark.skipToBookmarks)).toBeNull();
 });

@@ -24,6 +24,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    keyboardSections: [
+      {
+        title: "이렇게 나아졌어요",
+        items: [
+          "RSS에서도 방향키로 이동할 수 있어요. ↑↓로 글을 고르고, ←→로 폴더 목록과 글 사이를 오가요.",
+          "Esc로 북마크 추가 입력창을 닫거나 검색창에서 빠져나올 때, 입력칸에 네모난 테두리가 잠깐 깜빡이던 문제를 고쳤어요.",
+        ],
+      },
+    ],
     gridSections: [
       {
         title: "그리드가 더 차분해졌어요",
@@ -36,7 +45,6 @@ export const updatesMessages = {
       {
         title: "이렇게 나아졌어요",
         items: [
-          "스토어에 보이는 Anew의 이름과 설명이 이제 하는 일을 말해 줘요. 폴더별 북마크, 검색, RSS를 새 탭 하나에서요.",
           "아래쪽 단축키 안내가 검색창의 검색 엔진 아이콘 아래에서 시작해요.",
           "검색 엔진 메뉴에서 로고가 이름 밑으로 들어가던 것을 고치고, Bing 로고도 다른 로고만큼 크게 보여요.",
           "폴더 메뉴에서 아이콘이 이름 밑으로 들어가던 것을 고쳤어요.",
@@ -159,6 +167,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    keyboardSections: [
+      {
+        title: "What got better",
+        items: [
+          "The arrow keys now work in RSS: ↑ and ↓ move through posts, and ← and → go between the folder list and the posts.",
+          "Fixed a boxed outline that flashed around a field when you pressed Esc to close the add bookmark form or leave the search field.",
+        ],
+      },
+    ],
     gridSections: [
       {
         title: "A calmer grid",
@@ -171,7 +188,6 @@ export const updatesMessages = {
       {
         title: "What got better",
         items: [
-          "The name and summary of Anew in the store now say what it does: your bookmarks by folder, search, and RSS on one new tab.",
           "The key hints at the bottom now start under the engine icon of the search field.",
           "In the search engine menu, logos no longer run under their names, and the Bing logo is as large as the others.",
           "In the folder menu, icons no longer run under their labels.",
@@ -294,6 +310,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    keyboardSections: [
+      {
+        title: "よくなったところ",
+        items: [
+          "RSSでも矢印キーで移動できます。↑↓で記事を選び、←→でフォルダ一覧と記事を行き来します。",
+          "Escキーでブックマーク追加フォームを閉じたり検索欄から抜けたりするとき、入力欄のまわりに四角い枠が一瞬表示される問題を修正しました。",
+        ],
+      },
+    ],
     gridSections: [
       {
         title: "グリッドがすっきりしました",
@@ -306,7 +331,6 @@ export const updatesMessages = {
       {
         title: "よくなったところ",
         items: [
-          "ストアでのAnewの名前と説明が、できることを伝えるようになりました。フォルダーごとのブックマーク、検索、RSSを1つの新しいタブで。",
           "下のキー案内が、検索欄の検索エンジンのアイコンの下から始まります。",
           "検索エンジンのメニューで、ロゴが名前の下に入り込んでいたのを直し、Bingのロゴも他と同じ大きさで表示します。",
           "フォルダーのメニューで、アイコンがラベルの下に入り込んでいたのを直しました。",
@@ -429,6 +453,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    keyboardSections: [
+      {
+        title: "Qué mejoró",
+        items: [
+          "Las flechas ahora funcionan en RSS: ↑ y ↓ recorren las entradas, y ← y → van de la lista de carpetas a las entradas.",
+          "Se corrigió el borde rectangular que parpadeaba alrededor de un campo al pulsar Esc para cerrar el formulario de nuevo marcador o salir del buscador.",
+        ],
+      },
+    ],
     gridSections: [
       {
         title: "Una cuadrícula más serena",
@@ -441,7 +474,6 @@ export const updatesMessages = {
       {
         title: "Qué mejoró",
         items: [
-          "El nombre y el resumen de Anew en la tienda ahora dicen lo que hace: tus marcadores por carpeta, la búsqueda y RSS en una sola pestaña nueva.",
           "Los atajos de abajo ahora empiezan bajo el icono del buscador del campo de búsqueda.",
           "En el menú de buscadores, los logotipos ya no se meten bajo sus nombres, y el logotipo de Bing se ve tan grande como los demás.",
           "En el menú de carpeta, los iconos ya no se meten bajo sus etiquetas.",
@@ -564,6 +596,15 @@ export const updatesMessages = {
         ],
       },
     ],
+    keyboardSections: [
+      {
+        title: "改进了这些",
+        items: [
+          "在 RSS 中也能用方向键移动：↑↓ 选择文章，←→ 在文件夹列表和文章之间切换。",
+          "修复了按 Esc 关闭添加书签表单或离开搜索框时，输入框四周短暂闪现方框的问题。",
+        ],
+      },
+    ],
     gridSections: [
       {
         title: "网格更清爽",
@@ -576,7 +617,6 @@ export const updatesMessages = {
       {
         title: "改进了这些",
         items: [
-          "Anew 在商店中的名称和简介现在直接说明它的用途：按文件夹整理的书签、搜索和 RSS，都在一个新标签页里。",
           "底部的快捷键提示现在从搜索框的搜索引擎图标下方开始。",
           "在搜索引擎菜单中，徽标不再压到名称下面，Bing 的徽标也和其他的一样大。",
           "在文件夹菜单中，图标不再压到标签下面。",

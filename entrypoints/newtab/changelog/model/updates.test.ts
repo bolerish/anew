@@ -23,21 +23,23 @@ test("the newest release matches the package version in every language", async (
   for (const language of ["ko", "en", "ja", "es", "zh"] as const) {
     const entries = getUpdateEntries(language);
     expect(entries[0].version).toBe(metadata.version);
-    expect(entries[0].sections.map((section) => section.items.length)).toEqual([3, 5]);
-    expect(entries[1].version).toBe("1.3.6");
-    expect(entries[1].sections.map((section) => section.items.length)).toEqual([2, 2]);
-    expect(entries[2].version).toBe("1.3.5");
-    expect(entries[2].sections.map((section) => section.items.length)).toEqual([4]);
-    expect(entries[3].version).toBe("1.3.4");
-    expect(entries[3].sections.map((section) => section.items.length)).toEqual([1]);
-    expect(entries[4].version).toBe("1.3.3");
+    expect(entries[0].sections.map((section) => section.items.length)).toEqual([2]);
+    expect(entries[1].version).toBe("1.3.7");
+    expect(entries[1].sections.map((section) => section.items.length)).toEqual([3, 4]);
+    expect(entries[2].version).toBe("1.3.6");
+    expect(entries[2].sections.map((section) => section.items.length)).toEqual([2, 2]);
+    expect(entries[3].version).toBe("1.3.5");
+    expect(entries[3].sections.map((section) => section.items.length)).toEqual([4]);
+    expect(entries[4].version).toBe("1.3.4");
     expect(entries[4].sections.map((section) => section.items.length)).toEqual([1]);
-    expect(entries[5].version).toBe("1.3.2");
-    expect(entries[5].sections.map((section) => section.items.length)).toEqual([2]);
-    expect(entries[6].version).toBe("1.3.1");
-    expect(entries[6].sections[0].items).toHaveLength(2);
-    expect(entries[7].version).toBe("1.3.0");
-    expect(entries[7].sections[0].items).toHaveLength(7);
+    expect(entries[5].version).toBe("1.3.3");
+    expect(entries[5].sections.map((section) => section.items.length)).toEqual([1]);
+    expect(entries[6].version).toBe("1.3.2");
+    expect(entries[6].sections.map((section) => section.items.length)).toEqual([2]);
+    expect(entries[7].version).toBe("1.3.1");
+    expect(entries[7].sections[0].items).toHaveLength(2);
+    expect(entries[8].version).toBe("1.3.0");
+    expect(entries[8].sections[0].items).toHaveLength(7);
   }
 });
 

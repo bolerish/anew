@@ -37,8 +37,11 @@ export function ShortcutHints({ isBookmarkView }: { isBookmarkView: boolean }) {
           <ShortcutHint keys={["↑", "↓", "←", "→"]} label={UI_LANGUAGE.bookmark.moveSelection} />
         </>
       ) : (
-        // The reader has no edit mode or bookmark selection, but "/" still jumps to its search.
-        <ShortcutHint keys={["/"]} label={UI_LANGUAGE.search.label} />
+        // The reader has no edit mode, but "/" still jumps to its search and the arrows still move.
+        <>
+          <ShortcutHint keys={["/"]} label={UI_LANGUAGE.search.label} />
+          <ShortcutHint keys={["↑", "↓", "←", "→"]} label={UI_LANGUAGE.bookmark.moveSelection} />
+        </>
       )}
       {preferences.rssEnabled ? (
         <ShortcutHint
