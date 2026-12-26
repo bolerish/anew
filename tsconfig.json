@@ -1,6 +1,8 @@
 {
   "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
+    // Recheck only what changed since the last run. The cache is the gitignored tsconfig.tsbuildinfo.
+    "incremental": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "paths": {
