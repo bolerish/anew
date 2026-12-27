@@ -11,6 +11,7 @@ import type { BookmarkFolder, BookmarkIconDisplayMode } from "../model/types";
 import { useAddForm } from "../model/useAddForm";
 import { useDndMove } from "../model/useDndMove";
 import { useKeyboardNavigation } from "../model/useKeyboardNavigation";
+import { useRowFill } from "../model/useRowFill";
 import { AddFolder } from "./AddFolder";
 import { AddForm } from "./AddForm";
 import { ColumnLayout } from "./ColumnLayout";
@@ -106,6 +107,7 @@ export function Bookmark({
 function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
   const { activeBookmark, editor, folders, isEditMode, onBookmarksChange, setActiveBookmark, visibleFolders } =
     useBookmarkContext();
+  const { isFilled, fillRows } = useRowFill();
   useDndMove({ folders, onBookmarksChange });
 
   const orderedIds = resolveColumnLayout(
@@ -114,11 +116,18 @@ function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
     settings.initialColumns,
   ).columns.flat();
   const orderedFolders = orderedIds.map((id) => visibleFolders.find((folder) => folder.id === id)!);
-  useKeyboardNavigation({ isEditMode, activeBookmark, editor, setActiveBookmark, visibleFolders: orderedFolders });
+  useKeyboardNavigation({
+    isEditMode,
+    activeBookmark,
+    editor,
+    setActiveBookmark,
+    visibleFolders: orderedFolders,
+    fillRows,
+  });
 
   return (
     <div {...stylex.props(styles.body)}>
-      {visibleFolders.length > 1 ? <FolderContents folders={orderedFolders} /> : null}
+      {visibleFolders.length > 1 ? <FolderContents folders={orderedFolders} fillRows={fillRows} /> : null}
       <ScrollArea xstyle={styles.scroll} scrollbars="both">
         <ScrollAreaViewport id="bookmark-content" tabIndex={-1} data-bookmark-scroll="">
           <ScrollAreaContent xstyle={styles.content}>
@@ -128,6 +137,7 @@ function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
                 sourceId={selectedLocationId}
                 saved={settings.layouts[selectedLocationId]}
                 initialColumns={settings.initialColumns}
+                isFilled={isFilled}
               />
             ) : null}
 

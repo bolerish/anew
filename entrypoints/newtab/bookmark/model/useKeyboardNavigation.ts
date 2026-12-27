@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 
 import type { BookmarkContextValue } from "./Provider";
@@ -6,7 +6,10 @@ import type { BookmarkContextValue } from "./Provider";
 type UseBookmarkKeyboardNavigationInput = Pick<
   BookmarkContextValue,
   "isEditMode" | "activeBookmark" | "editor" | "setActiveBookmark" | "visibleFolders"
->;
+> & {
+  /** Builds the rows that are not in the page yet, so an arrow can reach them. */
+  fillRows: () => void;
+};
 
 export function useKeyboardNavigation({
   isEditMode,
@@ -14,8 +17,10 @@ export function useKeyboardNavigation({
   editor,
   setActiveBookmark,
   visibleFolders,
+  fillRows,
 }: UseBookmarkKeyboardNavigationInput) {
   const keyboardItems = visibleFolders.flatMap((folder) => folder.items);
+  const fill = useEffectEvent(fillRows);
 
   useEffect(() => {
     if (keyboardItems.length === 0 || activeBookmark?.kind !== "item") {
@@ -50,6 +55,7 @@ export function useKeyboardNavigation({
         return;
       }
 
+      if (e.key.startsWith("Arrow")) fill();
       const navigationItems = keyboardItems.filter(
         (item) => document.getElementById(`bookmark-${item.id}`)?.getClientRects().length,
       );
