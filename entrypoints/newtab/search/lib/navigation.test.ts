@@ -1,3 +1,4 @@
+// @vitest-environment node
 /* oxlint-disable no-await-in-loop -- Check each navigation before the next engine replaces its destination. */
 import { test, vi, expect } from "vitest";
 
