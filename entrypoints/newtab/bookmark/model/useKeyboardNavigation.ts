@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 
-import type { BookmarkContextValue } from "./Provider";
+import type { BookmarkInteractionValue } from "./Provider";
+import type { BookmarkFolder } from "./types";
 
-type UseBookmarkKeyboardNavigationInput = Pick<
-  BookmarkContextValue,
-  "isEditMode" | "activeBookmark" | "editor" | "setActiveBookmark" | "visibleFolders"
->;
+type UseBookmarkKeyboardNavigationInput = BookmarkInteractionValue & {
+  isEditMode: boolean;
+  visibleFolders: readonly BookmarkFolder[];
+};
 
 export function useKeyboardNavigation({
   isEditMode,

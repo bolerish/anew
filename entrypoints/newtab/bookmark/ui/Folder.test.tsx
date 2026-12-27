@@ -71,7 +71,6 @@ function renderFolder({
       folders={[target]}
       isEditMode={isEditMode}
       onBookmarksChange={onBookmarksChange}
-      visibleFolders={[target]}
     >
       <Folder folder={target} parentId="1" onMove={() => {}} />
     </BookmarkProvider>,

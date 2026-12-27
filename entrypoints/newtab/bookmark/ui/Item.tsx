@@ -2,12 +2,12 @@ import { colorVars, spacingVars, sizeVars, radiusVars, motionVars, typo } from "
 import { Item as BookmarkRow, ItemContent, ItemActions } from "@bolerish/ui/item";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@bolerish/ui/tooltip";
 import * as stylex from "@stylexjs/stylex";
-import type { MouseEvent } from "react";
+import { memo, type MouseEvent } from "react";
 import { stopInteraction } from "~shared/lib/event";
 import { useLanguage } from "~shared/lib/preferences";
 
 import { deriveBookmarkItemView, deriveItemLabel, type BookmarkItemEntry } from "../lib/item-view";
-import { useBookmarkContext } from "../model/Provider";
+import { useBookmarkContext, useIsActiveItem, useIsEditing } from "../model/Provider";
 import { useFolderDisplay } from "../model/useFolderDisplay";
 import { useItemActions } from "../model/useItemActions";
 import { useItemDnd } from "../model/useItemDnd";
@@ -120,19 +120,25 @@ const styles = stylex.create({
   },
 });
 
-type ItemProps = {
-  itemEntry: BookmarkItemEntry;
+type ItemProps = BookmarkItemEntry & {
   showDropBefore?: boolean;
   showDropAfter?: boolean;
   isRecentlyCreated?: boolean;
   onDropIndexChange: (index: number | null) => void;
 };
 
-export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAfter, isRecentlyCreated }: ItemProps) {
+/** A bookmark of a folder. It renders again only when its own bookmark, place or state changes. */
+export const Item = memo(function Item({
+  item,
+  itemIndex,
+  onDropIndexChange,
+  showDropBefore,
+  showDropAfter,
+  isRecentlyCreated,
+}: ItemProps) {
   const UI_LANGUAGE = useLanguage();
-  const { item, itemIndex } = itemEntry;
   const label = deriveItemLabel(item);
-  const { editor, activeBookmark, isEditMode } = useBookmarkContext();
+  const { isEditMode, rowStore } = useBookmarkContext();
   const { display, view: displayMode } = useFolderDisplay(item.parentId);
   const { icon: iconMode } = display;
   let domain = "";
@@ -146,13 +152,13 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
   const hideTitle = displayMode === "icons" && iconMode === "original" && display.showTitle === false;
   const view = deriveBookmarkItemView(item, iconMode);
   const { icon, iconMarker, showBookmarkIcon } = view;
-  const isActive = activeBookmark?.kind === "item" && activeBookmark.id === item.id;
-  const isEditing = editor.inlineEditingBookmark?.kind === "item" && editor.inlineEditingBookmark.id === item.id;
+  const isActive = useIsActiveItem(item.id);
+  const isEditing = useIsEditing("item", item.id);
 
   function openEditor(event: MouseEvent<HTMLElement>) {
     stopInteraction(event);
     if (isEditing) return;
-    editor.openInlineItemEditor(item);
+    rowStore.getState().editor.openInlineItemEditor(item);
   }
 
   const { handleRef, isDragSource, isSelfDrop, setItemElement } = useItemDnd({
@@ -164,7 +170,7 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
     onDropIndexChange,
   });
 
-  const { deleteItem, moveItem } = useItemActions(itemEntry);
+  const { deleteItem, moveItem } = useItemActions({ item, itemIndex });
 
   return (
     <div
@@ -263,11 +269,11 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
         ) : null}
         {isEditing && displayMode !== "icons" ? <ItemEditor view={view} /> : null}
         {displayMode === "icons" ? (
-          <TilePopover open={isEditing} onClose={editor.cancelInlineEditor}>
+          <TilePopover open={isEditing} onClose={() => rowStore.getState().editor.cancelInlineEditor()}>
             <ItemEditor view={view} placement="popover" />
           </TilePopover>
         ) : null}
       </div>
     </div>
   );
-}
+});

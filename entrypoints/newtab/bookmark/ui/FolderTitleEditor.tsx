@@ -8,7 +8,7 @@ import { useEffect, useRef, type ReactNode, type SubmitEvent } from "react";
 import { stopInteraction } from "~shared/lib/event";
 import { useLanguage } from "~shared/lib/preferences";
 
-import { useBookmarkContext } from "../model/Provider";
+import { useBookmarkInteraction } from "../model/Provider";
 import { editorStyles } from "./editor-styles";
 import { SaveError } from "./SaveError";
 
@@ -37,7 +37,7 @@ type FolderTitleEditorProps = {
 /** The inline form that renames the folder being edited, in a section header or in the tree inside a folder. */
 export function FolderTitleEditor({ toggle }: FolderTitleEditorProps) {
   const UI_LANGUAGE = useLanguage();
-  const { editor } = useBookmarkContext();
+  const { editor } = useBookmarkInteraction();
   const titleInputRef = useRef<HTMLInputElement | null>(null);
 
   async function handleSubmit(event: SubmitEvent) {

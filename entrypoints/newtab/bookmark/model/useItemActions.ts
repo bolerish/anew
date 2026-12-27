@@ -14,7 +14,7 @@ import { useBookmarkContext } from "./Provider";
  * const { deleteItem, moveItem } = useItemActions({ item, itemIndex });
  */
 export function useItemActions({ item, itemIndex }: BookmarkItemEntry) {
-  const { folders, onBookmarksChange } = useBookmarkContext();
+  const { onBookmarksChange, rowStore } = useBookmarkContext();
 
   function deleteItem() {
     void deleteBookmarkItem(item).catch(notifyError);
@@ -25,7 +25,7 @@ export function useItemActions({ item, itemIndex }: BookmarkItemEntry) {
       return;
     }
 
-    const parentFolder = folders.find((folder) => folder.id === item.parentId);
+    const parentFolder = rowStore.getState().folders.find((folder) => folder.id === item.parentId);
     const nextItem = parentFolder?.items[itemIndex + (direction === "up" ? -1 : 1)];
 
     if (!nextItem) {

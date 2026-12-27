@@ -38,7 +38,6 @@ function renderedIcon({ parentId, pageIcon, folderDisplays }: Setup) {
       folders={[]}
       isEditMode={false}
       onBookmarksChange={async () => {}}
-      visibleFolders={[]}
     >
       <OpenAddForm parentId={parentId} />
     </BookmarkProvider>,

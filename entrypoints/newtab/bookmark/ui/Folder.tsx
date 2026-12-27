@@ -197,7 +197,8 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                     <Fragment key={item.id}>
                       {view === "list" ? <ItemDropPlaceholder isActive={activeDropIndex === itemIndex} /> : null}
                       <Item
-                        itemEntry={{ item, itemIndex }}
+                        item={item}
+                        itemIndex={itemIndex}
                         isRecentlyCreated={item.url === addForm.recentlyCreatedUrl}
                         onDropIndexChange={setDropIndex}
                         showDropBefore={view === "icons" && activeDropIndex === itemIndex}

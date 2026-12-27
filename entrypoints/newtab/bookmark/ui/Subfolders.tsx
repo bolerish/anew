@@ -9,7 +9,7 @@ import { inputFocusStyles } from "~shared/styles/input-focus";
 
 import { deleteFolder } from "../api/update";
 import { deriveBookmarkItemView, deriveItemLabel } from "../lib/item-view";
-import { useBookmarkContext } from "../model/Provider";
+import { useBookmarkContext, useIsEditing } from "../model/Provider";
 import type { BookmarkFolder, BookmarkItem, BookmarkSubfolder } from "../model/types";
 import { editorStyles } from "./editor-styles";
 import { FolderActionsMenu } from "./FolderActionsMenu";
@@ -136,11 +136,11 @@ function SubfolderList({ subfolders, xstyle }: SubfoldersProps) {
 
 function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
   const UI_LANGUAGE = useLanguage();
-  const { editor, isEditMode } = useBookmarkContext();
+  const { isEditMode, rowStore } = useBookmarkContext();
   const toggleRef = useRef<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const hasContent = subfolder.items.length > 0 || subfolder.subfolders.length > 0;
-  const isEditing = editor.inlineEditingBookmark?.kind === "folder" && editor.inlineEditingBookmark.id === subfolder.id;
+  const isEditing = useIsEditing("folder", subfolder.id);
 
   const toggle = (
     <AccordionTrigger
@@ -176,7 +176,7 @@ function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
                 disabled={!hasContent && !isEditMode}
                 {...stylex.props(styles.titleButton)}
                 onClick={() => {
-                  if (isEditMode) editor.openInlineFolderEditor(subfolder);
+                  if (isEditMode) rowStore.getState().editor.openInlineFolderEditor(subfolder);
                   else toggleRef.current?.click();
                 }}
               >
@@ -186,7 +186,7 @@ function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
             <div {...stylex.props(styles.actions)}>
               <FolderActionsMenu
                 title={subfolder.title}
-                onEdit={() => editor.openInlineFolderEditor(subfolder)}
+                onEdit={() => rowStore.getState().editor.openInlineFolderEditor(subfolder)}
                 onDelete={() => void deleteFolder(subfolder).catch(notifyError)}
               />
             </div>

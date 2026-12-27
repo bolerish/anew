@@ -13,7 +13,7 @@ import { inputFocusStyles } from "~shared/styles/input-focus";
 
 import { deriveItemLabel, type BookmarkItemView } from "../lib/item-view";
 import { canNormalizeUrl } from "../lib/url";
-import { useBookmarkContext } from "../model/Provider";
+import { useBookmarkInteraction } from "../model/Provider";
 import { editorStyles, popoverInputStyle } from "./editor-styles";
 import { ItemIcon } from "./ItemIcon";
 import { SaveError } from "./SaveError";
@@ -44,7 +44,7 @@ export function ItemEditor({ view, placement = "inline" }: ItemEditorProps) {
   const isPopover = placement === "popover";
   const inputStyle = isPopover ? popoverInputStyle : undefined;
   const UI_LANGUAGE = useLanguage();
-  const { editor } = useBookmarkContext();
+  const { editor } = useBookmarkInteraction();
   const { icon, iconMarker, item, showBookmarkIcon } = view;
   const label = deriveItemLabel(item);
   const titleInputRef = useRef<HTMLInputElement | null>(null);

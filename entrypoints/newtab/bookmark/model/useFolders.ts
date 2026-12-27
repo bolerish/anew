@@ -1,3 +1,6 @@
+import { useState } from "react";
+
+import { reuseUnchanged } from "../lib/reuse-unchanged";
 import { deriveLocations, deriveVisibleFolders } from "../lib/tree";
 import type { BookmarkFolder, BookmarkLocation } from "./types";
 import { useLocation } from "./useLocation";
@@ -15,7 +18,9 @@ export function useFolders(): FoldersState {
   const { bookmarkTree, loadBookmarks } = useTree();
   const locations = deriveLocations(bookmarkTree);
   const { selectedLocationId, setSelectedLocation } = useLocation(locations);
-  const folders = deriveVisibleFolders(bookmarkTree, selectedLocationId);
+  const [shownFolders, setShownFolders] = useState<BookmarkFolder[]>([]);
+  const folders = reuseUnchanged(shownFolders, deriveVisibleFolders(bookmarkTree, selectedLocationId));
+  if (folders !== shownFolders) setShownFolders(folders);
 
   return {
     folders,
