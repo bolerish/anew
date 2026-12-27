@@ -21,11 +21,14 @@ export async function loadInitialFeedCache() {
   initialFeedCache = sanitizeFeedCache(await feedCacheStorage.getValue());
 }
 
-export async function changeFeedCache(change: (current: FeedCache) => FeedCache) {
+/** Resolves to whether the change was saved. */
+export async function changeFeedCache(change: (current: FeedCache) => FeedCache): Promise<boolean> {
   try {
     await updateStoredValue(feedCacheStorage, (current) => sanitizeFeedCache(change(sanitizeFeedCache(current))));
+    return true;
   } catch (error) {
     console.error("[feed] Could not save cached items", error);
+    return false;
   }
 }
 

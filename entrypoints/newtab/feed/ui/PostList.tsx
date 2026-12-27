@@ -14,6 +14,9 @@ import { markItemsRead, markItemsUnread } from "../model/read";
 import type { FeedView } from "../model/useFeedView";
 import { FeedCard } from "./FeedCard";
 
+/** About as many posts as a tall screen shows. The others are completed when they come near the visible part. */
+const FIRST_SCREEN_POSTS = 12;
+
 const styles = stylex.create({
   scroll: { flex: 1, minHeight: 0 },
   // An empty view fills the posts pane and centers its message, like the bookmark page does for an empty list.
@@ -57,9 +60,10 @@ type PostListProps = {
 /** The posts in view, grouped by day for the last week and by month before that, or why there are none. */
 export function PostList({ view, sources, read, refreshing, onChooseFolders, onUnfollow }: PostListProps) {
   const copy = useLanguage().feed;
-  const { language } = usePreferences();
+  const { language, rssGifAutoplay } = usePreferences();
   const now = Date.now();
   const periods = groupByPeriod(view.items, now);
+  const firstScreen = new Set(view.items.slice(0, FIRST_SCREEN_POSTS));
 
   function toggleRead(item: TimelineItem) {
     const entry = [{ feedId: item.feed.key, itemId: item.id }];
@@ -103,6 +107,10 @@ export function PostList({ view, sources, read, refreshing, onChooseFolders, onU
                         <FeedCard
                           groups={sources.groups}
                           item={item}
+                          language={language}
+                          gifAutoplay={rssGifAutoplay}
+                          selectLabel={copy.selectPost}
+                          complete={firstScreen.has(item)}
                           read={isRead(read, item.feed.key, item.id)}
                           selected={view.isPicked(item)}
                           showDate={period.kind !== "day"}

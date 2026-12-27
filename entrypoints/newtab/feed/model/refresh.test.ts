@@ -327,3 +327,128 @@ test("a page whose readable feed turns out to be another page is not RSS", async
   expect(state?.feedUrl).toBeNull();
   expect(takeNotFeeds()).toEqual(["Blog"]);
 });
+
+const post = (id: string) => ({ ...parsed(id, 1), publishedAt: 1 });
+const savedFeed = (fetchedAt: number, ...ids: string[]) => ({
+  fetchedAt,
+  error: null,
+  feedUrl: null,
+  etag: '"v1"',
+  lastModified: null,
+  items: ids.map(post),
+});
+
+/** Follow one bookmark per name, at `https://{name}.example/rss`, and return the keys they are saved under. */
+async function follow(...names: string[]) {
+  vi.spyOn(browser.permissions, "contains").mockResolvedValue(true as never);
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [] });
+  const marks = names.map((name, index) => mark(String(100 + index), name, `https://${name}.example/rss`));
+  const getTree = vi.spyOn(browser.bookmarks, "getTree").mockResolvedValue(treeWith(...marks) as never);
+  return {
+    keys: names.map((name) => `https://${name}.example/rss`),
+    unfollow: (name: string) =>
+      getTree.mockResolvedValue(treeWith(...marks.filter((entry) => entry.title !== name)) as never),
+  };
+}
+
+test("a run over many feeds saves them in a few writes, not one per feed", async () => {
+  const { keys } = await follow(...Array.from({ length: 40 }, (_, index) => `feed${index}`));
+  await feedCacheStorage.setValue(Object.fromEntries(keys.map((key) => [key, savedFeed(0, key)])));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () => new Response(null, { status: 304 })),
+  );
+  const write = vi.spyOn(feedCacheStorage, "setValue");
+
+  await refreshFeeds();
+
+  const saved = await feedCacheStorage.getValue();
+  expect(keys.every((key) => saved[key]!.fetchedAt > 0 && saved[key]!.items[0]?.id === key)).toBe(true);
+  // The run takes milliseconds here: the first results, and the rest at the end. A slow machine may fit in a few more.
+  expect(write.mock.calls.length).toBeLessThan(10);
+});
+
+test("posts are saved while another host has not answered yet", async () => {
+  const { keys } = await follow("quick", "second", "stuck");
+  let release: () => void = () => {};
+  const gates = {
+    second: new Promise<void>((resolve) => setTimeout(resolve, 100)),
+    stuck: new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input) => {
+      if (String(input).includes("second")) await gates.second;
+      if (String(input).includes("stuck")) await gates.stuck;
+      return new Response(RSS("any"));
+    }),
+  );
+
+  const running = refreshFeeds();
+  await waitFor(async () => expect(Object.keys(await feedCacheStorage.getValue())).toEqual([keys[0]]));
+  await waitFor(async () => expect(Object.keys(await feedCacheStorage.getValue())).toEqual([keys[0], keys[1]]));
+  release();
+  await running;
+  expect(Object.keys(await feedCacheStorage.getValue())).toEqual(keys);
+});
+
+test("what another tab changed during a run is kept", async () => {
+  const { keys, unfollow } = await follow("mine", "failing", "unchanged", "removed");
+  const [mine, failing, unchanged, removed] = keys as [string, string, string, string];
+  await feedCacheStorage.setValue(Object.fromEntries(keys.map((key) => [key, savedFeed(0, "old")])));
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const fetchFeed = vi.fn<typeof fetch>(async (input) => {
+    await gate;
+    const url = String(input);
+    if (url === failing) throw new TypeError("offline");
+    return url === unchanged ? new Response(null, { status: 304 }) : new Response(RSS("new"));
+  });
+  vi.stubGlobal("fetch", fetchFeed);
+
+  const running = refreshFeeds();
+  await waitFor(() => expect(fetchFeed).toHaveBeenCalledTimes(4));
+  // The other tab downloaded two of the feeds, and one was unfollowed.
+  unfollow("removed");
+  await feedCacheStorage.setValue({
+    [mine]: savedFeed(0, "old"),
+    [failing]: savedFeed(Date.now() - 1, "from the other tab"),
+    [unchanged]: savedFeed(Date.now() - 1, "from the other tab"),
+  });
+  release();
+  await running;
+
+  const saved = await feedCacheStorage.getValue();
+  expect(saved[mine]?.items[0]?.title).toBe("new post");
+  expect(saved[failing]?.items[0]?.id).toBe("from the other tab");
+  expect(saved[failing]?.error).toBeNull();
+  expect(saved[unchanged]?.items[0]?.id).toBe("from the other tab");
+  expect(saved[removed]).toBeUndefined();
+});
+
+test("when a batch does not fit in storage, the feeds that fit are saved, and no timer is left behind", async () => {
+  const { keys } = await follow("small", "large", "other");
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input) => new Response(RSS(String(input).includes("large") ? "large" : "small"))),
+  );
+  const write = feedCacheStorage.setValue;
+  vi.spyOn(feedCacheStorage, "setValue").mockImplementation(async (cache) => {
+    if (JSON.stringify(cache).includes("large post")) throw new Error("QUOTA_BYTES quota exceeded");
+    await write(cache);
+  });
+
+  try {
+    await refreshFeeds();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(Object.keys(await feedCacheStorage.getValue())).toEqual([keys[0], keys[2]]);
+});

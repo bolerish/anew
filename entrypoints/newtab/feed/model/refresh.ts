@@ -17,7 +17,7 @@ import {
   setFeedsDisabled,
   sourcesStorage,
 } from "./store";
-import type { FeedError, FeedItem, FeedState } from "./types";
+import type { FeedCache, FeedError, FeedItem, FeedState } from "./types";
 
 /** Even the refresh button leaves a feed alone for this long after it was fetched. */
 export const MIN_REFETCH_MS = 2 * 60 * 1000;
@@ -25,6 +25,8 @@ export const MIN_REFETCH_MS = 2 * 60 * 1000;
 export const NOT_A_FEED_STALE_MS = 24 * 60 * 60 * 1000;
 export const MAX_ITEMS_PER_FEED = 30;
 const CONCURRENCY = 4;
+/** Results are saved together, this long apart: every save makes each open page read and show all the posts again. */
+const SAVE_INTERVAL_MS = 1000;
 
 let running: Promise<void> | null = null;
 /** Bookmarks that turned out not to be RSS and were switched off, until the page has told the reader. */
@@ -72,20 +74,112 @@ async function run(force: boolean) {
   const now = Date.now();
   const staleMs = sanitizePreferences(await preferenceStorage.getValue()).rssInterval * 60 * 1000;
   const queue = sources.feeds.filter((feed) => !feed.disabled && isDue(cache[feed.key], now, force, staleMs));
+  const results = collectResults(cache);
   const drain = async (): Promise<void> => {
     const feed = queue.shift();
     if (!feed) return;
-    await refreshOne(feed);
+    results.add(feed, await refreshOne(feed, cache[feed.key]));
     return drain();
   };
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, drain));
-  const active = new Set(sources.feeds.map((feed) => feed.key));
-  await changeFeedCache((current) => Object.fromEntries(Object.entries(current).filter(([key]) => active.has(key))));
+  try {
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, drain));
+  } finally {
+    await results.finish();
+  }
+  await forgetRemovedFeeds();
   await pruneReadState();
 }
 
-async function refreshOne(source: FeedSource) {
-  const previous = sanitizeFeedCache(await feedCacheStorage.getValue())[source.key];
+/** Drop the saved posts of feeds that are gone by the end of the run, which may be later than it started. */
+async function forgetRemovedFeeds() {
+  const { feeds } = await readSources();
+  const active = new Set(feeds.map((feed) => feed.key));
+  const saved = sanitizeFeedCache(await feedCacheStorage.getValue());
+  if (Object.keys(saved).every((key) => active.has(key))) return;
+  await changeFeedCache((current) => Object.fromEntries(Object.entries(current).filter(([key]) => active.has(key))));
+}
+
+type Result = { source: FeedSource; state: FeedState };
+
+/**
+ * Saves the results of one run in batches: the first at once, so a first load shows posts early, and then
+ * whatever arrived since the last save. `finish` saves the rest and leaves no timer behind.
+ */
+function collectResults(before: FeedCache) {
+  let waiting: Result[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let saving: Promise<void> | null = null;
+  let delay = 0;
+  let finished = false;
+
+  function schedule() {
+    if (finished || saving || timer !== undefined || waiting.length === 0) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      saving = save().finally(() => {
+        saving = null;
+        schedule();
+      });
+    }, delay);
+    delay = SAVE_INTERVAL_MS;
+  }
+  async function save() {
+    const batch = waiting;
+    waiting = [];
+    if (batch.length > 0) await saveResults(batch, before);
+  }
+
+  return {
+    add(source: FeedSource, state: FeedState) {
+      waiting.push({ source, state });
+      schedule();
+    },
+    async finish() {
+      finished = true;
+      clearTimeout(timer);
+      await saving;
+      await save();
+    },
+  };
+}
+
+async function saveResults(batch: readonly Result[], before: FeedCache) {
+  const saved = await changeFeedCache((current) => mergeResults(current, batch, before));
+  // Storage may be nearly full. Saved on their own, one after another, the results that still fit are kept.
+  if (!saved && batch.length > 1) {
+    await Promise.all(batch.map((result) => changeFeedCache((current) => mergeResults(current, [result], before))));
+  }
+  // A page that is not RSS is switched off, so it is not asked again every day. Other errors may pass.
+  const off = batch.filter(({ state }) => state.error === "parse");
+  if (off.length === 0) return;
+  notFeeds.push(...off.map(({ source }) => source.title));
+  const keys = off.map(({ source }) => source.key);
+  await changeSources((current) => setFeedsDisabled(current, keys, true));
+}
+
+/** Add results to the cache, which may have been changed, by this page or another tab, since the run read it. */
+function mergeResults(current: FeedCache, batch: readonly Result[], before: FeedCache): FeedCache {
+  const next = { ...current };
+  for (const { source, state } of batch) {
+    const previous = before[source.key];
+    const saved = current[source.key];
+    const savedElsewhere = saved !== undefined && saved.fetchedAt !== previous?.fetchedAt;
+    if (savedElsewhere && !isNewer(state, saved, previous)) continue;
+    next[source.key] = state;
+  }
+  return next;
+}
+
+/** Whether a result is worth more than what another tab saved for the same feed in the meantime. */
+function isNewer(state: FeedState, saved: FeedState, previous: FeedState | undefined): boolean {
+  // An error or an unchanged feed only repeats the posts the run started with.
+  const isDownloaded = state.error === null && state.items !== previous?.items;
+  if (saved.error === null && !isDownloaded) return false;
+  if (saved.error !== null && state.error === null) return true;
+  return state.fetchedAt > saved.fetchedAt;
+}
+
+async function refreshOne(source: FeedSource, previous: FeedState | undefined): Promise<FeedState> {
   let next: FeedState;
   try {
     const loaded = await load(previous?.feedUrl ?? source.url, source.url, previous);
@@ -115,12 +209,7 @@ async function refreshOne(source: FeedSource) {
       items: previous?.items ?? [],
     };
   }
-  await changeFeedCache((current) => ({ ...current, [source.key]: next }));
-  // A page that is not RSS is switched off, so it is not asked again every day. Other errors may pass.
-  if (next.error === "parse") {
-    notFeeds.push(source.title);
-    await changeSources((current) => setFeedsDisabled(current, [source.key], true));
-  }
+  return next;
 }
 
 /** Load a bookmark's feed, from the address it was last found at. */

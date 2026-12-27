@@ -965,3 +965,71 @@ test("picked posts are let go when the folder or the unread filter changes", asy
   await waitFor(() => expect(queryByRole("button", { name: "Mark as read" })).toBeNull());
   expect(getByRole("checkbox", { name: "Select post: Only post" }).getAttribute("aria-checked")).toBe("false");
 });
+
+test("a long list has every post's link, completes a post when it comes near, and selects them all", async () => {
+  // jsdom lays nothing out, so the test says which posts are near.
+  let report: (post: Element, isIntersecting: boolean) => void = () => {};
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(callback: (entries: { target: Element; isIntersecting: boolean }[]) => void) {
+        report = (target, isIntersecting) => act(() => callback([{ target, isIntersecting }]));
+      }
+      observe() {}
+      unobserve() {}
+    },
+  );
+  allowAccess(true);
+  const names = ["a", "b", "c"];
+  showBookmarks(
+    treeOf(
+      folder(
+        "20",
+        "RSS",
+        names.map((name, index) => mark(String(21 + index), name, `https://${name}.example/rss`)),
+      ),
+    ),
+  );
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [] });
+  const now = Date.now();
+  await feedCacheStorage.setValue(
+    Object.fromEntries(
+      names.map((name, feed) => [
+        `https://${name}.example/rss`,
+        {
+          ...fresh,
+          items: Array.from({ length: 30 }, (_, index) => ({
+            id: `${name}${index}`,
+            title: `${name}${index}`,
+            url: `https://${name}.example/${index}`,
+            summary: "",
+            image: `https://${name}.example/${index}.png`,
+            publishedAt: now - (index * 3 + feed) * 1000,
+          })),
+        },
+      ]),
+    ),
+  );
+  const { getAllByRole, getByRole } = render(<FeedPage />);
+
+  await waitFor(() => expect(getAllByRole("article")).toHaveLength(90));
+  const posts = getAllByRole("article");
+  expect(posts.every((post) => post.querySelector("a[data-feed-post] h3"))).toBe(true);
+  expect(posts[0]!.querySelector('[role="checkbox"]')).not.toBeNull();
+  const far = posts[80]!;
+  expect(far.querySelector('[role="checkbox"], button, img')).toBeNull();
+
+  const link = far.querySelector("a")!;
+  link.focus();
+  report(far, false);
+  expect(far.querySelector('[role="checkbox"]')).toBeNull();
+  report(far, true);
+  expect(far.querySelector('[role="checkbox"]')).not.toBeNull();
+  expect(far.querySelector("button")).not.toBeNull();
+  expect(far.querySelector("img")).not.toBeNull();
+  expect(document.activeElement).toBe(link);
+
+  fireEvent.click(getByRole("checkbox", { name: "Select all posts" }));
+  fireEvent.click(getByRole("button", { name: "Mark as read" }));
+  await waitFor(() => expect(posts.every((post) => post.hasAttribute("data-read"))).toBe(true));
+});

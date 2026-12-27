@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### What got better
+
+<!-- prettier-ignore -->
+- RSS no longer freezes the page while it looks for new posts. If you follow
+    many feeds, new posts are now added about once a second instead of feed by
+    feed.
+- RSS opens faster and uses less memory when there are many posts. You can still
+    search the page, jump to the end, and move through every post with the arrow
+    keys.
+
 ## Version v1.3.8
 
 Released on 2026-12-24.
