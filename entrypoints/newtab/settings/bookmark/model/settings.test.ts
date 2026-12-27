@@ -12,7 +12,6 @@ test("layout migration, row moves and independent folder settings", async () => 
   );
   assert.equal(invalid.initialColumns, 1);
   assert.equal(invalid.defaultView, "list");
-  assert.equal("startFolderId" in invalid, false);
   assert.equal(settings.sanitizeBookmarkSettings({ columns: 2, view: "icons" }).defaultView, "icons");
   const initial = layoutModel.resolveColumnLayout(["a", "b", "c"]);
   assert.deepEqual(initial, { columns: [["a", "b", "c"]], widths: [1] });

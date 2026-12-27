@@ -7,18 +7,17 @@ import { isRootBookmarkFolder, type BookmarkFolder, type BookmarkItem, type Inli
 /** What the title editor needs of a folder: a folder of a section, or one listed inside another. */
 type EditableFolder = Pick<BookmarkFolder, "id" | "parentId" | "title">;
 
+type CurrentInlineEditor =
+  | { kind: "folder"; id: string; folder: EditableFolder }
+  | { kind: "item"; id: string; item: BookmarkItem };
+
 export function useEditor() {
   const [inlineEditingBookmark, setInlineEditingBookmark] = useState<InlineEditingBookmark | null>(null);
   const [hasSaveError, setHasSaveError] = useState(false);
   const saving = useRef(false);
   const [inlineTitle, setInlineTitle] = useState("");
   const [inlineUrl, setInlineUrl] = useState("");
-  const currentInlineEditorRef = useRef<InlineEditingBookmark | null>(null);
-  const inlineEditingFolderRef = useRef<EditableFolder | null>(null);
-  const inlineEditingItemRef = useRef<BookmarkItem | null>(null);
-  function cancelInlineEditor() {
-    closeInlineEditor();
-  }
+  const currentInlineEditorRef = useRef<CurrentInlineEditor | null>(null);
   async function updateCurrentInlineEditor() {
     const currentInlineEditor = currentInlineEditorRef.current;
 
@@ -30,11 +29,11 @@ export function useEditor() {
     setHasSaveError(false);
     try {
       if (currentInlineEditor.kind === "folder") {
-        await updateCurrentFolderTitle(currentInlineEditor);
+        await updateCurrentFolderTitle(currentInlineEditor.folder, currentInlineEditor);
         return;
       }
 
-      await updateCurrentItem(currentInlineEditor);
+      await updateCurrentItem(currentInlineEditor.item, currentInlineEditor);
     } catch (error) {
       console.error("[min] Could not save bookmark", error);
       if (isSameInlineEditingBookmark(currentInlineEditorRef.current, currentInlineEditor)) setHasSaveError(true);
@@ -43,7 +42,7 @@ export function useEditor() {
     }
   }
   const save = useEffectEvent(updateCurrentInlineEditor);
-  const cancel = useEffectEvent(cancelInlineEditor);
+  const cancel = useEffectEvent(closeInlineEditor);
 
   useEffect(() => {
     function handleDocumentKeyDown(e: globalThis.KeyboardEvent) {
@@ -82,28 +81,18 @@ export function useEditor() {
       return;
     }
 
-    setInlineEditingBookmarkState({ kind: "folder", id: folder.id });
-    inlineEditingFolderRef.current = folder;
-    inlineEditingItemRef.current = null;
+    setInlineEditingBookmarkState({ kind: "folder", id: folder.id, folder });
     setInlineTitle(folder.title);
     setInlineUrl("");
   }
 
   function openInlineItemEditor(item: BookmarkItem) {
-    setInlineEditingBookmarkState({ kind: "item", id: item.id });
-    inlineEditingFolderRef.current = null;
-    inlineEditingItemRef.current = item;
+    setInlineEditingBookmarkState({ kind: "item", id: item.id, item });
     setInlineTitle(item.title);
     setInlineUrl(item.url);
   }
 
-  async function updateCurrentFolderTitle(currentInlineEditor: InlineEditingBookmark) {
-    const folder = inlineEditingFolderRef.current;
-
-    if (!folder || currentInlineEditor.kind !== "folder" || currentInlineEditor.id !== folder.id) {
-      return;
-    }
-
+  async function updateCurrentFolderTitle(folder: EditableFolder, currentInlineEditor: InlineEditingBookmark) {
     const title = inlineTitle.trim();
 
     if (!title) {
@@ -111,17 +100,11 @@ export function useEditor() {
       return;
     }
 
-    await updateTitle(currentInlineEditor.id, title);
+    await updateTitle(folder.id, title);
     closeInlineEditorIfCurrent(currentInlineEditor);
   }
 
-  async function updateCurrentItem(currentInlineEditor: InlineEditingBookmark) {
-    const item = inlineEditingItemRef.current;
-
-    if (!item || currentInlineEditor.kind !== "item" || currentInlineEditor.id !== item.id) {
-      return;
-    }
-
+  async function updateCurrentItem(item: BookmarkItem, currentInlineEditor: InlineEditingBookmark) {
     const title = inlineTitle.trim();
     const url = inlineUrl.trim();
 
@@ -141,8 +124,6 @@ export function useEditor() {
     const prefix = current?.kind === "item" ? "bookmark" : "folder";
     const targetId = current ? `${prefix}-${current.id}` : null;
     setInlineEditingBookmarkState(null);
-    inlineEditingFolderRef.current = null;
-    inlineEditingItemRef.current = null;
     setInlineTitle("");
     setInlineUrl("");
     // Back to the bookmark's link or the folder's title. The drag handle comes first in the row, so the first
@@ -156,10 +137,10 @@ export function useEditor() {
       });
   }
 
-  function setInlineEditingBookmarkState(bookmark: InlineEditingBookmark | null) {
+  function setInlineEditingBookmarkState(bookmark: CurrentInlineEditor | null) {
     setHasSaveError(false);
     currentInlineEditorRef.current = bookmark;
-    setInlineEditingBookmark(bookmark);
+    setInlineEditingBookmark(bookmark && { kind: bookmark.kind, id: bookmark.id });
   }
 
   function closeInlineEditorIfCurrent(bookmark: InlineEditingBookmark) {
@@ -172,7 +153,7 @@ export function useEditor() {
 
   return {
     hasSaveError,
-    cancelInlineEditor,
+    cancelInlineEditor: closeInlineEditor,
     openInlineFolderEditor,
     openInlineItemEditor,
     inlineEditingBookmark,

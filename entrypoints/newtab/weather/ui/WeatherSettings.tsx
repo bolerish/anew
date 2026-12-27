@@ -131,87 +131,85 @@ export function WeatherSettings() {
         ) : null}
       </Field>
       {settings.enabled ? (
-        <FieldSet xstyle={styles.locationGroup}>
-          <Field>
-            <FieldLabel htmlFor="weather-city">{copy.city}</FieldLabel>
-
-            <Combobox<City>
-              disabled={locating}
-              open={isSearchOpen}
-              onOpenChange={setOpen}
-              items={cities}
-              filter={null}
-              value={null}
-              inputValue={query ?? settings.city?.name ?? ""}
-              onInputValueChange={(value, details) => {
-                if (details.reason !== "input-change" && details.reason !== "input-clear") return;
-                setQuery(value);
-                setMessage("");
-              }}
-              itemToStringLabel={(city) => city.name}
-              onValueChange={handleCityChange}
-            >
-              <ComboboxInput
-                id="weather-city"
-                disabled={locating}
-                aria-busy={searching || locating}
-                aria-describedby={message ? "weather-city-error" : undefined}
-                placeholder={copy.search}
-                xstyle={styles.full}
-                startAddon={searching ? <Spinner label={copy.loading} /> : <BuildingsIcon aria-hidden="true" />}
-                endAddon={
-                  <InputGroupButton
-                    type="button"
-                    size="icon"
-                    style={{ height: sizeVars.controlXs, width: sizeVars.controlXs }}
-                    aria-label={copy.gps}
-                    title={copy.gps}
-                    disabled={locating}
-                    onClick={handleLocate}
-                  >
-                    {locating ? <Spinner label={copy.loading} /> : <GpsFixIcon aria-hidden="true" />}
-                  </InputGroupButton>
-                }
-              />
-              <ComboboxPopup>
-                <ComboboxEmpty>
-                  <output {...stylex.props(styles.status, status === "error" && styles.error)}>
-                    {searching ? <Spinner label={copy.loading} aria-hidden="true" /> : null}
-                    {status === "error" ? <WarningCircleIcon aria-hidden="true" /> : null}
-                    {searching ? copy.loading : searchMessage || copy.empty}
-                  </output>
-                </ComboboxEmpty>
-                <ComboboxList>
-                  {(city: City) => (
-                    <ComboboxItem key={`${city.latitude},${city.longitude}`} value={city}>
-                      {city.name}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxPopup>
-            </Combobox>
-            {message ? (
-              <FieldError id="weather-city-error" match={true} role="alert">
-                {message}
-              </FieldError>
-            ) : null}
-          </Field>
-          <Field>
-            <div {...stylex.props(styles.row)}>
-              <FieldLabel htmlFor="weather-show-city">{copy.showCity}</FieldLabel>
-              <Switch
-                id="weather-show-city"
-                checked={settings.showCity !== false}
-                onCheckedChange={(showCity) =>
-                  void updateStoredValue(weatherSettings, (current) => ({ ...current, showCity })).catch(notifyError)
-                }
-              />
-            </div>
-          </Field>
-        </FieldSet>
-      ) : null}
-      {settings.enabled ? (
         <>
+          <FieldSet xstyle={styles.locationGroup}>
+            <Field>
+              <FieldLabel htmlFor="weather-city">{copy.city}</FieldLabel>
+
+              <Combobox<City>
+                disabled={locating}
+                open={isSearchOpen}
+                onOpenChange={setOpen}
+                items={cities}
+                filter={null}
+                value={null}
+                inputValue={query ?? settings.city?.name ?? ""}
+                onInputValueChange={(value, details) => {
+                  if (details.reason !== "input-change" && details.reason !== "input-clear") return;
+                  setQuery(value);
+                  setMessage("");
+                }}
+                itemToStringLabel={(city) => city.name}
+                onValueChange={handleCityChange}
+              >
+                <ComboboxInput
+                  id="weather-city"
+                  disabled={locating}
+                  aria-busy={searching || locating}
+                  aria-describedby={message ? "weather-city-error" : undefined}
+                  placeholder={copy.search}
+                  xstyle={styles.full}
+                  startAddon={searching ? <Spinner label={copy.loading} /> : <BuildingsIcon aria-hidden="true" />}
+                  endAddon={
+                    <InputGroupButton
+                      type="button"
+                      size="icon"
+                      style={{ height: sizeVars.controlXs, width: sizeVars.controlXs }}
+                      aria-label={copy.gps}
+                      title={copy.gps}
+                      disabled={locating}
+                      onClick={handleLocate}
+                    >
+                      {locating ? <Spinner label={copy.loading} /> : <GpsFixIcon aria-hidden="true" />}
+                    </InputGroupButton>
+                  }
+                />
+                <ComboboxPopup>
+                  <ComboboxEmpty>
+                    <output {...stylex.props(styles.status, status === "error" && styles.error)}>
+                      {searching ? <Spinner label={copy.loading} aria-hidden="true" /> : null}
+                      {status === "error" ? <WarningCircleIcon aria-hidden="true" /> : null}
+                      {searching ? copy.loading : searchMessage || copy.empty}
+                    </output>
+                  </ComboboxEmpty>
+                  <ComboboxList>
+                    {(city: City) => (
+                      <ComboboxItem key={`${city.latitude},${city.longitude}`} value={city}>
+                        {city.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxPopup>
+              </Combobox>
+              {message ? (
+                <FieldError id="weather-city-error" match={true} role="alert">
+                  {message}
+                </FieldError>
+              ) : null}
+            </Field>
+            <Field>
+              <div {...stylex.props(styles.row)}>
+                <FieldLabel htmlFor="weather-show-city">{copy.showCity}</FieldLabel>
+                <Switch
+                  id="weather-show-city"
+                  checked={settings.showCity !== false}
+                  onCheckedChange={(showCity) =>
+                    void updateStoredValue(weatherSettings, (current) => ({ ...current, showCity })).catch(notifyError)
+                  }
+                />
+              </div>
+            </Field>
+          </FieldSet>
           <Field>
             <FieldLabel id="weather-unit-label">{copy.unit}</FieldLabel>
             <Select

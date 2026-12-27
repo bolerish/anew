@@ -54,9 +54,9 @@ export const themeStorage = storage.defineItem<Theme>(`local:${THEME_STORAGE_KEY
 /** Apply the cached theme before settings load, then resolve the saved theme. */
 export async function initializeTheme(): Promise<void> {
   const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  syncThemeStyles(getCachedTheme("system"), mediaQuery.matches);
+  syncThemeStyles(getCachedTheme(), mediaQuery.matches);
 
-  const theme = sanitizeTheme(await themeStorage.getValue(), "system");
+  const theme = sanitizeTheme(await themeStorage.getValue());
   cacheTheme(theme);
   syncThemeStyles(theme, mediaQuery.matches);
 }
@@ -78,10 +78,7 @@ export function useThemeSync() {
 }
 
 export function useTheme() {
-  const theme = sanitizeTheme(
-    useStorageValue(themeStorage, () => getCachedTheme("system")),
-    "system",
-  );
+  const theme = sanitizeTheme(useStorageValue(themeStorage, getCachedTheme));
   return {
     theme,
     setTheme: (value: Theme) => {
@@ -97,16 +94,16 @@ function cacheTheme(theme: Theme): void {
   } catch {}
 }
 
-function getCachedTheme(defaultTheme: Theme): Theme {
+function getCachedTheme(): Theme {
   try {
-    return sanitizeTheme(window.localStorage.getItem(THEME_CACHE_KEY), defaultTheme);
+    return sanitizeTheme(window.localStorage.getItem(THEME_CACHE_KEY));
   } catch {
-    return defaultTheme;
+    return "system";
   }
 }
 
-function sanitizeTheme(theme: unknown, defaultTheme: Theme): Theme {
-  return themeSchema.safeParse(theme).data ?? defaultTheme;
+function sanitizeTheme(theme: unknown): Theme {
+  return themeSchema.safeParse(theme).data ?? "system";
 }
 
 function syncThemeStyles(theme: Theme, systemPrefersDark: boolean) {

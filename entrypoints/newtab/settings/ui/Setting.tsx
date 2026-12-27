@@ -106,7 +106,6 @@ export function Setting({ open, onOpenChange, xstyle }: SettingProps) {
             <TooltipTrigger
               render={
                 <DrawerTrigger
-                  aria-label={UI_LANGUAGE.settings.settings}
                   render={
                     <Button
                       aria-label={UI_LANGUAGE.settings.settings}
@@ -188,7 +187,6 @@ function Screens({ onOpenUpdates }: { onOpenUpdates: () => void }) {
           </BreadcrumbList>
         </Breadcrumb>
         <DrawerClose
-          aria-label={labels.close}
           render={
             <Button
               aria-label={UI_LANGUAGE.settings.close}

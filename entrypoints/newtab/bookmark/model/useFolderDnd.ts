@@ -134,7 +134,6 @@ export function useFolderDnd(folder: BookmarkFolder) {
       dropEdge: folderDropEdge,
       handleRef: setHandleElement,
       isDragSource: isFolderDragSource,
-      isDropTarget: folderDropEdge !== null,
       ref: setFolderElement,
     },
   };

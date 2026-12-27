@@ -66,7 +66,7 @@ test.each(cases)(
   async ({ source, target, edge, index }) => {
     const move = vi.spyOn(browser.bookmarks, "move").mockResolvedValue(undefined);
     const onBookmarksChange = vi.fn<() => Promise<void>>(async () => {});
-    renderHook(() => useDndMove({ folders: [folder], isSearchActive: false, onBookmarksChange }));
+    renderHook(() => useDndMove({ folders: [folder], onBookmarksChange }));
     const monitor = vi.mocked(monitorForElements).mock.calls.at(-1)![0];
     await act(async () => {
       await monitor.onDrop?.(dropEvent(items[source], { kind: "item", item: items[target], edge }));
@@ -80,7 +80,7 @@ test.each(cases)(
 test("cancelling a drag sends no move or refresh", async () => {
   const move = vi.spyOn(browser.bookmarks, "move");
   const onBookmarksChange = vi.fn<() => Promise<void>>(async () => {});
-  renderHook(() => useDndMove({ folders: [folder], isSearchActive: false, onBookmarksChange }));
+  renderHook(() => useDndMove({ folders: [folder], onBookmarksChange }));
   const monitor = vi.mocked(monitorForElements).mock.calls.at(-1)![0];
   await act(async () => {
     await monitor.onDrop?.(dropEvent(items[0]));
@@ -109,7 +109,7 @@ test("same-folder drop previews, cancels, then saves the same order on re-read",
   });
   const settings = { folderViews: {}, layouts: {}, defaultView: "list", initialColumns: 1 } as const;
   const onBookmarksChange = vi.fn<() => Promise<void>>(async () => {});
-  renderHook(() => useDndMove({ folders: [folder], isSearchActive: false, onBookmarksChange }));
+  renderHook(() => useDndMove({ folders: [folder], onBookmarksChange }));
   const monitor = vi.mocked(monitorForElements).mock.calls.at(-1)![0];
   const event = dropEvent(items[0], { kind: "item", item: items[2], edge: "after" });
   try {

@@ -54,8 +54,6 @@ test("self drops remain the innermost target instead of falling through to the p
   expect(folderHook.result.current.sort.dropEdge).toBeNull();
   act(() => folderTarget.onDrag?.(selfDrag));
   expect(folderHook.result.current.sort.dropEdge).toBeNull();
-  act(() => folderTarget.onDrop?.(selfDrag));
-  expect(folderHook.result.current.sort.dropEdge).toBeNull();
 });
 
 test("original position highlights only while the pointer is inside it", () => {

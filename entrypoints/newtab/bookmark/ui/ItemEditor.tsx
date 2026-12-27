@@ -29,23 +29,18 @@ const styles = stylex.create({
     alignItems: "start",
     paddingInline: spacingVars.space2,
   },
-  tileForm: { padding: 0, gridTemplateColumns: "minmax(0,1fr)", textAlign: "center" },
-  tileMarkerForm: { gridTemplateColumns: "auto minmax(0,1fr)", textAlign: "start" },
-  tileEditIcon: { justifyContent: "center" },
-  tileEditActions: { gridColumn: "1 / -1", justifySelf: "center" },
   formWithIcon: { gridTemplateColumns: "auto minmax(0,1fr) auto" },
   editIcon: { display: "flex", alignItems: "center", minHeight: sizeVars.controlMd },
 });
 
 type ItemEditorProps = {
   view: BookmarkItemView;
-  displayMode: "list" | "icons";
   /** `popover` is the form alone in a popover, which has its own edge. */
   placement?: "inline" | "popover";
 };
 
 /** The inline form that edits the title and the address of the bookmark being edited. */
-export function ItemEditor({ view, displayMode, placement = "inline" }: ItemEditorProps) {
+export function ItemEditor({ view, placement = "inline" }: ItemEditorProps) {
   const isPopover = placement === "popover";
   const inputStyle = isPopover ? popoverInputStyle : undefined;
   const UI_LANGUAGE = useLanguage();
@@ -84,27 +79,14 @@ export function ItemEditor({ view, displayMode, placement = "inline" }: ItemEdit
       ]}
     >
       <form
-        {...stylex.props(
-          styles.form,
-          showBookmarkIcon && styles.formWithIcon,
-          displayMode === "icons" && styles.tileForm,
-          displayMode === "icons" && iconMarker && styles.tileMarkerForm,
-        )}
+        {...stylex.props(styles.form, showBookmarkIcon && styles.formWithIcon)}
         data-inline-bookmark-editor=""
         data-bookmark-draft=""
         onSubmit={handleSubmit}
       >
         {showBookmarkIcon ? (
-          <div
-            {...stylex.props(styles.editIcon, displayMode === "icons" && styles.tileEditIcon)}
-            data-bookmark-edit-icon=""
-          >
-            <ItemIcon
-              icon={icon}
-              label={label}
-              marker={iconMarker}
-              size={displayMode === "icons" ? "grid" : "default"}
-            />
+          <div {...stylex.props(styles.editIcon)}>
+            <ItemIcon icon={icon} label={label} marker={iconMarker} />
           </div>
         ) : null}
         <div {...stylex.props(editorStyles.fields)}>
@@ -136,7 +118,7 @@ export function ItemEditor({ view, displayMode, placement = "inline" }: ItemEdit
             ) : null}
           </Field>
         </div>
-        <ButtonGroup xstyle={[editorStyles.actions, displayMode === "icons" && styles.tileEditActions]}>
+        <ButtonGroup xstyle={editorStyles.actions}>
           <Button
             aria-label={UI_LANGUAGE.bookmark.save}
             disabled={!isUrlValid}

@@ -16,13 +16,12 @@ const styles = stylex.create({
   form: {
     width: "100%",
     display: "grid",
-    gridTemplateColumns: "minmax(0,1fr) auto",
+    gridTemplateColumns: "auto minmax(0,1fr) auto",
     alignItems: "start",
     gap: spacingVars.space2,
     paddingInline: spacingVars.space2,
     fontFamily: typo.fontFamilyBody,
   },
-  withIcon: { gridTemplateColumns: "auto minmax(0,1fr) auto" },
   iconSlot: {
     display: "flex",
     alignItems: "center",
@@ -38,7 +37,7 @@ type InlineEditorProps = {
   canSave: boolean;
   invalid?: boolean;
   /** Leading icon, in the same slot the bookmark editors use. */
-  icon?: ReactNode;
+  icon: ReactNode;
   onCancel: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   /** Receives the ref that gets focus when the editor opens. */
@@ -68,18 +67,10 @@ export function InlineEditor({ busy, canSave, icon, invalid, onCancel, onSubmit,
       invalid={invalid}
       xstyle={[editorStyles.group, editorStyles.inputGroup, invalid && editorStyles.invalid]}
     >
-      <form
-        {...stylex.props(styles.form, Boolean(icon) && styles.withIcon)}
-        ref={focus.formRef}
-        data-feed-draft=""
-        aria-busy={busy}
-        onSubmit={onSubmit}
-      >
-        {icon ? (
-          <div aria-hidden="true" {...stylex.props(styles.iconSlot)}>
-            {icon}
-          </div>
-        ) : null}
+      <form {...stylex.props(styles.form)} ref={focus.formRef} data-feed-draft="" aria-busy={busy} onSubmit={onSubmit}>
+        <div aria-hidden="true" {...stylex.props(styles.iconSlot)}>
+          {icon}
+        </div>
         <div {...stylex.props(editorStyles.fields)}>{children(focus.inputRef)}</div>
         <ButtonGroup xstyle={editorStyles.actions}>
           <Button

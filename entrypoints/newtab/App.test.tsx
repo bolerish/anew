@@ -96,7 +96,6 @@ test("the bookmark page shows the search row, the bookmarks, and its shortcut hi
     bookmarkIconMode: "original",
     rootTitle: "Other bookmarks",
     selectedLocationId: "other",
-    isSearchActive: false,
     settings: { folderViews: {}, layouts: {}, defaultView: "list", initialColumns: 1 },
   });
 });

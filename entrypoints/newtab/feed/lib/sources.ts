@@ -72,11 +72,6 @@ export function deriveSources(
   return { groups, feeds };
 }
 
-/** Folder the reader can pick, with its depth for indenting. */
-export function listFolders(tree: readonly BookmarkTreeNode[]) {
-  return deriveLocations(tree);
-}
-
 /** The folder called `name`, ignoring case: a suggestion for the first run. */
 export function findFolderIdByName(tree: readonly BookmarkTreeNode[], name: string): string | null {
   const wanted = name.toLowerCase();

@@ -101,10 +101,7 @@ function resolveNodeInTree(node: BookmarkTreeNode, nodeId: string): BookmarkTree
 
 function deriveFoldersFromSource(source: BookmarkTreeNode): BookmarkFolder[] {
   const directItems = deriveBookmarkItems(source);
-  const sourceFolder =
-    directItems.length > 0
-      ? [createBookmarkFolder(source, source.title.trim() || DEFAULT_BOOKMARK_SOURCE_TITLE, directItems)]
-      : [];
+  const sourceFolder = directItems.length > 0 ? [deriveBookmarkFolder(source)] : [];
   const nestedFolders = (source.children ?? []).filter(isFolderNode).map(deriveBookmarkFolder);
 
   return [...sourceFolder, ...nestedFolders];
@@ -113,21 +110,13 @@ function deriveFoldersFromSource(source: BookmarkTreeNode): BookmarkFolder[] {
 function deriveBookmarkFolder(node: BookmarkTreeNode): BookmarkFolder {
   const title = node.title.trim() || DEFAULT_BOOKMARK_SOURCE_TITLE;
 
-  return createBookmarkFolder(node, title, deriveBookmarkItems(node));
-}
-
-function createBookmarkFolder(
-  node: BookmarkTreeNode,
-  displayTitle: string,
-  items: BookmarkFolder["items"],
-): BookmarkFolder {
   return {
     bookmarkIndex: node.index,
-    displayTitle,
+    displayTitle: title,
     id: node.id,
     parentId: node.parentId,
-    title: node.title.trim() || DEFAULT_BOOKMARK_SOURCE_TITLE,
-    items,
+    title,
+    items: deriveBookmarkItems(node),
     subfolders: deriveSubfolders(node),
   };
 }

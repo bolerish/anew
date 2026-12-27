@@ -58,13 +58,11 @@ export function ColumnLayout({
   sourceId,
   saved,
   initialColumns,
-  editable,
 }: {
   folders: readonly BookmarkFolder[];
   sourceId: string;
   saved?: Layout;
   initialColumns: number;
-  editable: boolean;
 }) {
   const layout = resolveColumnLayout(
     folders.map((folder) => folder.id),
@@ -80,19 +78,10 @@ export function ColumnLayout({
     <div {...stylex.props(styles.rows)}>
       {rows.map((indices, row) => (
         <Fragment key={indices.map((index) => layout.columns[index].join(",")).join("|")}>
-          <ColumnRow
-            folders={folders}
-            sourceId={sourceId}
-            layout={layout}
-            indices={indices}
-            row={row}
-            editable={editable}
-          />
-          {editable ? (
-            <Column index={layout.columns.length} row={row + 1} layout={layout} sourceId={sourceId} editable newRow>
-              {null}
-            </Column>
-          ) : null}
+          <ColumnRow folders={folders} sourceId={sourceId} layout={layout} indices={indices} row={row} />
+          <Column index={layout.columns.length} row={row + 1} layout={layout} sourceId={sourceId} newRow>
+            {null}
+          </Column>
         </Fragment>
       ))}
     </div>
@@ -105,14 +94,12 @@ function ColumnRow({
   layout,
   indices,
   row,
-  editable,
 }: {
   folders: readonly BookmarkFolder[];
   sourceId: string;
   layout: Layout;
   indices: readonly number[];
   row: number;
-  editable: boolean;
 }) {
   const labels = useLanguage().settings;
   const { isEditMode } = useBookmarkContext();
@@ -126,7 +113,7 @@ function ColumnRow({
     handleResizeStart,
     handleResizeEnd,
     cancelResize,
-  } = useColumnResize({ layout, indices, editable, sourceId });
+  } = useColumnResize({ layout, indices, sourceId });
   function moveFolder(id: string, index: number, direction: "up" | "down") {
     const ids = layout.columns[index];
     const position = ids.indexOf(id);
@@ -159,7 +146,7 @@ function ColumnRow({
                 aria-valuenow={Math.round((widths[index - 1] / (widths[index - 1] + widths[index])) * 100)}
                 aria-valuemin={MIN_COLUMN_RATIO * 100}
                 aria-valuemax={MAX_COLUMN_RATIO * 100}
-                tabIndex={editable ? 0 : -1}
+                tabIndex={0}
                 {...stylex.props(
                   resizeStyles.handle,
                   resizeStyles.vertical,
@@ -174,7 +161,7 @@ function ColumnRow({
                 onKeyDown={(event) => handleResizeKeyDown(event, index)}
               />
             ) : null}
-            <Column index={index} row={row} layout={layout} sourceId={sourceId} editable={editable}>
+            <Column index={index} row={row} layout={layout} sourceId={sourceId}>
               {ids.map((id) => {
                 const folder = folders.find((folder) => folder.id === id);
                 return folder ? (
@@ -197,7 +184,6 @@ function Column({
   index,
   layout,
   sourceId,
-  editable,
   newColumn = false,
   newRow = false,
   row,
@@ -206,7 +192,6 @@ function Column({
   index: number;
   layout: Layout;
   sourceId: string;
-  editable: boolean;
   newColumn?: boolean;
   newRow?: boolean;
   row: number;
@@ -217,7 +202,6 @@ function Column({
     index,
     layout,
     sourceId,
-    editable,
     newColumn,
     newRow,
     row,
@@ -243,8 +227,8 @@ function Column({
         </div>
       ) : null}
       {children}
-      {editable && !newColumn && !newRow ? (
-        <Column index={index + 1} row={row} layout={layout} sourceId={sourceId} editable newColumn>
+      {!newColumn && !newRow ? (
+        <Column index={index + 1} row={row} layout={layout} sourceId={sourceId} newColumn>
           {null}
         </Column>
       ) : null}

@@ -52,7 +52,7 @@ export function AddForm({ form, placement = "inline" }: AddFormProps) {
   const UI_LANGUAGE = useLanguage();
   const isPopover = placement === "popover";
   const inputStyle = isPopover ? popoverInputStyle : undefined;
-  const { iconMode } = useFolderDisplay(form.parentId);
+  const { icon: iconMode } = useFolderDisplay(form.parentId).display;
   const showIcon = iconMode !== "none";
   const focus = useFormFocus({
     onClose: form.closeForm,

@@ -30,7 +30,7 @@ export function looksLikeHtml(text: string): boolean {
 }
 
 function parseRss(root: Element, feedUrl: string): ParsedFeed {
-  const channel = firstDescendant(root, "channel") ?? root;
+  const channel = descendants(root, "channel")[0] ?? root;
   const items: ParsedItem[] = [];
   for (const node of descendants(root, "item")) {
     const url = toWebUrl(text(node, "link") || text(node, "guid"), feedUrl);
@@ -181,9 +181,6 @@ function children(parent: Element, localName: string): Element[] {
 }
 function descendants(parent: Element, localName: string): Element[] {
   return Array.from(parent.getElementsByTagNameNS("*", localName));
-}
-function firstDescendant(parent: Element, localName: string): Element | undefined {
-  return descendants(parent, localName)[0];
 }
 function text(parent: Element, localName: string): string {
   return children(parent, localName)[0]?.textContent?.trim() ?? "";

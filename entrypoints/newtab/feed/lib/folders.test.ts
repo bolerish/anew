@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
+import { deriveLocations } from "~newtab/bookmark/lib/tree";
 import type { BookmarkTreeNode } from "~newtab/bookmark/model/types";
 
 import { buildSections, countBookmarks, describeViewedFolder, pickViewedFolder } from "./folders";
-import { deriveSources, listFolders } from "./sources";
+import { deriveSources } from "./sources";
 
 const mark = (id: string, title: string, url: string): BookmarkTreeNode => ({ id, title, url });
 const folder = (id: string, title: string, children: BookmarkTreeNode[]): BookmarkTreeNode => ({ id, title, children });
@@ -20,7 +21,7 @@ const tree: BookmarkTreeNode[] = [
     folder("2", "Other bookmarks", []),
   ]),
 ];
-const entries = listFolders(tree);
+const entries = deriveLocations(tree);
 const folders = entries.filter((entry) => entry.depth > 0);
 
 test("the flat folder list nests under its root, and a root with no folders is left out", () => {

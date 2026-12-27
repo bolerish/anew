@@ -36,7 +36,6 @@ function renderedIcon({ parentId, pageIcon, folderDisplays }: Setup) {
       folderViews={{}}
       defaultView="list"
       folders={[]}
-      isSearchActive={false}
       isEditMode={false}
       onBookmarksChange={async () => {}}
       visibleFolders={[]}

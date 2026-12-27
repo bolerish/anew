@@ -107,10 +107,12 @@ async function refreshOne(source: FeedSource) {
     const kind: FeedError = error instanceof FeedLoadError ? error.kind : "network";
     const pending = error instanceof FeedLoadError && kind === "permission" ? error.feedUrl : undefined;
     next = {
-      ...emptyState(previous),
-      feedUrl: pending ?? previous?.feedUrl ?? null,
       fetchedAt: Date.now(),
       error: kind,
+      feedUrl: pending ?? previous?.feedUrl ?? null,
+      etag: previous?.etag ?? null,
+      lastModified: previous?.lastModified ?? null,
+      items: previous?.items ?? [],
     };
   }
   await changeFeedCache((current) => ({ ...current, [source.key]: next }));
@@ -119,17 +121,6 @@ async function refreshOne(source: FeedSource) {
     notFeeds.push(source.title);
     await changeSources((current) => setFeedsDisabled(current, [source.key], true));
   }
-}
-
-function emptyState(previous: FeedState | undefined): FeedState {
-  return {
-    fetchedAt: 0,
-    error: null,
-    feedUrl: previous?.feedUrl ?? null,
-    etag: previous?.etag ?? null,
-    lastModified: previous?.lastModified ?? null,
-    items: previous?.items ?? [],
-  };
 }
 
 /** Load a bookmark's feed, from the address it was last found at. */

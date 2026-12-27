@@ -65,7 +65,6 @@ export function BookmarkPage({
         settings={session.draft?.settings ?? storedSettings}
         bookmarkIconMode={bookmarkIconMode}
         folders={folders}
-        isSearchActive={false}
         rootTitle={selectedLocation?.title ?? null}
         selectedLocationId={selectedLocationId}
         visibleFolders={folders}

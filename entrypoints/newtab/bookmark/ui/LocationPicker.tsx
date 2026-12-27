@@ -25,16 +25,12 @@ const styles = stylex.create({
 });
 
 type LocationPickerProps = {
-  xstyle?: import("@bolerish/ui/button").ButtonProps["xstyle"];
-  ariaLabel?: string;
   locations: readonly BookmarkLocation[];
   onLocationChange: (locationId: string) => void;
   selectedLocationId: string | null;
 };
 
 export function LocationPicker({
-  xstyle,
-  ariaLabel,
   locations: sourceLocations,
   onLocationChange,
   selectedLocationId,
@@ -66,8 +62,8 @@ export function LocationPicker({
       }}
     >
       <SelectTrigger
-        aria-label={ariaLabel ?? UI_LANGUAGE.bookmark.source}
-        xstyle={[styles.trigger, xstyle]}
+        aria-label={UI_LANGUAGE.bookmark.source}
+        xstyle={styles.trigger}
         // The border color of the search field beside it.
         className={stylex.props(searchBorderStyles.box).className}
       >
