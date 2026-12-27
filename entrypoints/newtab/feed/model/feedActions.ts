@@ -7,12 +7,16 @@ import { changeFeedCache, changeSources, setFeedsDisabled } from "./store";
 
 /** Switch RSS on or off. One that was found not to be RSS is checked again at once, not after a day. */
 export function showFeeds(keys: readonly string[], shown: boolean) {
+  if (shown) {
+    // Before the sources: the page refreshes as soon as they change, and would skip a feed that still has the error.
+    const again = new Set(keys);
+    void changeFeedCache((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([key, state]) => !(again.has(key) && state.error === "parse")),
+      ),
+    );
+  }
   void changeSources((current) => setFeedsDisabled(current, keys, !shown));
-  if (!shown) return;
-  const again = new Set(keys);
-  void changeFeedCache((current) =>
-    Object.fromEntries(Object.entries(current).filter(([key, state]) => !(again.has(key) && state.error === "parse"))),
-  );
 }
 
 /** Delete the bookmarks of the RSS. */
