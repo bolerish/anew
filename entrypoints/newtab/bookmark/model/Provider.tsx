@@ -8,7 +8,6 @@ export type BookmarkContextValue = {
   folders: BookmarkFolder[];
   editor: ReturnType<typeof useEditor>;
   onBookmarksChange: () => Promise<void>;
-  isSearchActive: boolean;
   isEditMode: boolean;
   setActiveBookmark: (bookmark: InlineEditingBookmark | null) => void;
   bookmarkIconMode: BookmarkIconDisplayMode;
@@ -25,7 +24,6 @@ type BookmarkProviderProps = {
   defaultView: "list" | "icons";
   children: ReactNode;
   folders: BookmarkFolder[];
-  isSearchActive: boolean;
   isEditMode: boolean;
   onBookmarksChange: () => Promise<void>;
   visibleFolders: BookmarkFolder[];
@@ -40,7 +38,6 @@ export function BookmarkProvider({
   defaultView,
   children,
   folders,
-  isSearchActive,
   isEditMode,
   onBookmarksChange,
   visibleFolders,
@@ -58,7 +55,6 @@ export function BookmarkProvider({
       folders,
       editor,
       onBookmarksChange,
-      isSearchActive,
       isEditMode,
       setActiveBookmark,
       visibleFolders,
@@ -72,7 +68,6 @@ export function BookmarkProvider({
       folders,
       editor,
       onBookmarksChange,
-      isSearchActive,
       isEditMode,
       visibleFolders,
     ],

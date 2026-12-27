@@ -24,52 +24,6 @@ module.exports = {
       to: {},
     },
     {
-      name: "no-deprecated-core",
-      severity: "warn",
-      from: {},
-      to: {
-        dependencyTypes: ["core"],
-        path: [
-          "^v8/tools/codemap$",
-          "^v8/tools/consarray$",
-          "^v8/tools/csvparser$",
-          "^v8/tools/logreader$",
-          "^v8/tools/profile_view$",
-          "^v8/tools/profile$",
-          "^v8/tools/SourceMap$",
-          "^v8/tools/splaytree$",
-          "^v8/tools/tickprocessor-driver$",
-          "^v8/tools/tickprocessor$",
-          "^node-inspect/lib/_inspect$",
-          "^node-inspect/lib/internal/inspect_client$",
-          "^node-inspect/lib/internal/inspect_repl$",
-          "^async_hooks$",
-          "^punycode$",
-          "^domain$",
-          "^constants$",
-          "^sys$",
-          "^_linklist$",
-          "^_stream_wrap$",
-        ],
-      },
-    },
-    {
-      name: "not-to-deprecated",
-      severity: "warn",
-      from: {},
-      to: {
-        dependencyTypes: ["deprecated"],
-      },
-    },
-    {
-      name: "no-non-package-json",
-      severity: "error",
-      from: {},
-      to: {
-        dependencyTypes: ["npm-no-pkg", "npm-unknown"],
-      },
-    },
-    {
       name: "not-to-unresolvable",
       severity: "error",
       from: {},
@@ -95,19 +49,6 @@ module.exports = {
       },
     },
     {
-      name: "not-to-dev-dep",
-      severity: "error",
-      from: {
-        path: "^entrypoints/newtab",
-        pathNot: "[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
-      },
-      to: {
-        dependencyTypes: ["npm-dev"],
-        dependencyTypesNot: ["type-only"],
-        pathNot: ["node_modules/@types/"],
-      },
-    },
-    {
       name: "date-not-to-settings",
       severity: "error",
       from: {
@@ -125,22 +66,6 @@ module.exports = {
       },
       to: {
         path: "^entrypoints/newtab/date/(?!index[.]ts$)",
-      },
-    },
-    {
-      name: "optional-deps-used",
-      severity: "info",
-      from: {},
-      to: {
-        dependencyTypes: ["npm-optional"],
-      },
-    },
-    {
-      name: "peer-deps-used",
-      severity: "warn",
-      from: {},
-      to: {
-        dependencyTypes: ["npm-peer"],
       },
     },
   ],
@@ -162,13 +87,6 @@ module.exports = {
     reporterOptions: {
       dot: {
         collapsePattern: "node_modules/(?:@[^/]+/[^/]+|[^/]+)",
-      },
-      archi: {
-        collapsePattern:
-          "^(?:packages|newtab|lib(s?)|app(s?)|bin|test(s?)|spec(s?))/[^/]+|node_modules/(?:@[^/]+/[^/]+|[^/]+)",
-      },
-      text: {
-        highlightFocused: true,
       },
     },
   },

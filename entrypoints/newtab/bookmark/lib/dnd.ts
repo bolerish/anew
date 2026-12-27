@@ -34,18 +34,14 @@ export function isPointerInsideElement(
 }
 
 export function resolveDrop(e: ElementEventBasePayload): Drop | null {
-  const dragged = resolveDragData(e.source.data);
-  const target = resolveDropData(e.location.current.dropTargets[0]?.data);
+  const dragged = e.source.data;
+  const target = e.location.current.dropTargets[0]?.data;
 
-  if (!dragged || !target) {
+  if (!isDragData(dragged) || !isDropData(target)) {
     return null;
   }
 
   return { dragged, target };
-}
-
-export function resolveDragData(value: unknown): DragData | null {
-  return isDragData(value) ? value : null;
 }
 
 export function isDragData(value: unknown): value is DragData {
@@ -74,10 +70,6 @@ export function resolveHorizontalEdge(clientX: number, element: Element): DropEd
 
 export function resolveDropEdge(value: unknown): DropEdge | null {
   return dropEdgeDataSchema.safeParse(value).data?.edge ?? null;
-}
-
-function resolveDropData(value: unknown): DropData | null {
-  return isDropData(value) ? value : null;
 }
 
 export function isDropData(value: unknown): value is DropData {

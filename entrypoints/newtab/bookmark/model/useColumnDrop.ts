@@ -11,7 +11,6 @@ export function useColumnDrop({
   index,
   layout,
   sourceId,
-  editable,
   newColumn,
   newRow,
   row,
@@ -19,7 +18,6 @@ export function useColumnDrop({
   index: number;
   layout: ColumnLayout;
   sourceId: string;
-  editable: boolean;
   newColumn: boolean;
   newRow: boolean;
   row: number;
@@ -28,15 +26,15 @@ export function useColumnDrop({
   const [active, setActive] = useState(false);
   const [isFolderDragging, setIsFolderDragging] = useState(false);
   useEffect(() => {
-    if (!editable || (!newColumn && !newRow)) return;
+    if (!newColumn && !newRow) return;
     return monitorForElements({
       canMonitor: ({ source }) => isFolderDragData(source.data),
       onDragStart: () => setIsFolderDragging(true),
       onDrop: () => setIsFolderDragging(false),
     });
-  }, [editable, newColumn, newRow]);
+  }, [newColumn, newRow]);
   useEffect(() => {
-    if (!editable || !ref.current) return;
+    if (!ref.current) return;
     return dropTargetForElements({
       element: ref.current,
       canDrop: ({ source }) => isFolderDragData(source.data),
@@ -89,6 +87,6 @@ export function useColumnDrop({
         void saveColumnLayout(sourceId, next);
       },
     });
-  }, [editable, index, layout, sourceId, row, newRow, newColumn]);
+  }, [index, layout, sourceId, row, newRow, newColumn]);
   return { ref, active, isFolderDragging };
 }

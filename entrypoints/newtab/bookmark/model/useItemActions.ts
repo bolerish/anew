@@ -9,19 +9,19 @@ import { useBookmarkContext } from "./Provider";
  * Deletes a bookmark, or moves it one place within its folder.
  *
  * @param itemEntry The bookmark and its place among the bookmarks of its folder.
- * @returns `deleteItem`, and `moveItem`, which does nothing while searching or at either end of the folder.
+ * @returns `deleteItem`, and `moveItem`, which does nothing at either end of the folder.
  * @example
  * const { deleteItem, moveItem } = useItemActions({ item, itemIndex });
  */
 export function useItemActions({ item, itemIndex }: BookmarkItemEntry) {
-  const { folders, isSearchActive, onBookmarksChange } = useBookmarkContext();
+  const { folders, onBookmarksChange } = useBookmarkContext();
 
   function deleteItem() {
     void deleteBookmarkItem(item).catch(notifyError);
   }
 
   async function moveItem(direction: "down" | "up") {
-    if (isSearchActive || item.bookmarkIndex === undefined) {
+    if (item.bookmarkIndex === undefined) {
       return;
     }
 

@@ -14,12 +14,10 @@ export { MIN_COLUMN_RATIO, MAX_COLUMN_RATIO };
 export function useColumnResize({
   layout,
   indices,
-  editable,
   sourceId,
 }: {
   layout: ColumnLayout;
   indices: readonly number[];
-  editable: boolean;
   sourceId: string;
 }) {
   const [resizing, setResizing] = useState<number[] | null>(null);
@@ -31,7 +29,6 @@ export function useColumnResize({
   const widths = resizing ?? layout.widths;
 
   function resetWidths() {
-    if (!editable) return;
     resize.current = null;
     setIsDragging(false);
     const next = [...layout.widths];
@@ -60,7 +57,6 @@ export function useColumnResize({
   }
 
   function handleResizeKeyDown(e: KeyboardEvent<HTMLDivElement>, index: number) {
-    if (!editable) return;
     if (e.key === "Home") {
       e.preventDefault();
       resetWidths();
@@ -80,7 +76,6 @@ export function useColumnResize({
   }
 
   function handleResizeStart(e: PointerEvent<HTMLDivElement>, index: number) {
-    if (!editable) return;
     resize.current = {
       x: e.clientX,
       widths: [...widths],

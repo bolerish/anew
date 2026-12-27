@@ -68,6 +68,4 @@ export type InlineEditingBookmark = { kind: "folder"; id: string } | { kind: "it
 export function isRootBookmarkFolder(folder: Pick<BookmarkFolder, "parentId">): boolean {
   return isRootBookmarkId(folder.parentId);
 }
-import type { BookmarkIconDisplayMode } from "~shared/config/appearance";
-
-export type { BookmarkIconDisplayMode };
+export type { BookmarkIconDisplayMode } from "~shared/config/appearance";

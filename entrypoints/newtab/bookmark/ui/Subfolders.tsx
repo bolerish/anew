@@ -115,9 +115,7 @@ type SubfoldersProps = {
 
 /** The folders inside a folder, as a tree: each opens in place to show its bookmarks and the folders inside it. */
 export function Subfolders({ subfolders, xstyle }: SubfoldersProps) {
-  const { isSearchActive } = useBookmarkContext();
-
-  if (isSearchActive || subfolders.length === 0) {
+  if (subfolders.length === 0) {
     return null;
   }
 

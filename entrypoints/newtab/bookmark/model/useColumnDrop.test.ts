@@ -15,7 +15,6 @@ test("extra column hit areas activate only for a folder drag", () => {
       index: 1,
       layout: { columns: [["a"], ["b"]], widths: [1, 1] },
       sourceId: "root",
-      editable: true,
       newColumn: true,
       newRow: false,
       row: 0,

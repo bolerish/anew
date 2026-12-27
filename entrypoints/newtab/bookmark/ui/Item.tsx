@@ -133,7 +133,8 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
   const { item, itemIndex } = itemEntry;
   const label = deriveItemLabel(item);
   const { editor, activeBookmark, isEditMode } = useBookmarkContext();
-  const { display, view: displayMode, iconMode } = useFolderDisplay(item.parentId);
+  const { display, view: displayMode } = useFolderDisplay(item.parentId);
+  const { icon: iconMode } = display;
   let domain = "";
   if (displayMode === "list" && display.showUrl) {
     try {
@@ -225,7 +226,6 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
                         ) : null}
                         {!hideTitle ? (
                           <span
-                            title={label}
                             {...stylex.props(
                               rowStyles.labelInset,
                               styles.link,
@@ -261,10 +261,10 @@ export function Item({ itemEntry, onDropIndexChange, showDropBefore, showDropAft
             </ItemActions>
           </BookmarkRow>
         ) : null}
-        {isEditing && displayMode !== "icons" ? <ItemEditor view={view} displayMode={displayMode} /> : null}
+        {isEditing && displayMode !== "icons" ? <ItemEditor view={view} /> : null}
         {displayMode === "icons" ? (
           <TilePopover open={isEditing} onClose={editor.cancelInlineEditor}>
-            <ItemEditor view={view} displayMode="list" placement="popover" />
+            <ItemEditor view={view} placement="popover" />
           </TilePopover>
         ) : null}
       </div>

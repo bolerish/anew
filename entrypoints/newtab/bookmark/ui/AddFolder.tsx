@@ -51,12 +51,11 @@ const styles = stylex.create({
 });
 
 type AddFolderProps = {
-  alwaysVisible?: boolean;
   index?: number;
   parentId: string;
 };
 
-export function AddFolder({ alwaysVisible = false, index, parentId }: AddFolderProps) {
+export function AddFolder({ index, parentId }: AddFolderProps) {
   const UI_LANGUAGE = useLanguage();
   const { onBookmarksChange } = useBookmarkContext();
   const form = useAddFolder({ index, parentId, onCreated: onBookmarksChange });
@@ -93,7 +92,7 @@ export function AddFolder({ alwaysVisible = false, index, parentId }: AddFolderP
       {...stylex.props(
         styles.root,
         form.isAdding && styles.expanded,
-        !(form.isAdding || alwaysVisible || isHovered) && styles.hidden,
+        !(form.isAdding || isHovered) && styles.hidden,
         isFolderDragging && styles.dragging,
       )}
       onPointerMove={() => {

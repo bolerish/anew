@@ -12,7 +12,6 @@ test("resize clamps, preserves total width, cancels and resets", async () => {
     useColumnResize({
       layout: { columns: [["a"], ["b"]], widths: [1, 1] },
       indices: [0, 1],
-      editable: true,
       sourceId: "root",
     }),
   );
@@ -52,7 +51,6 @@ test("only a drag turns off the width transition; a reset animates while it save
     useColumnResize({
       layout: { columns: [["a"], ["b"]], widths: [1.5, 0.5] },
       indices: [0, 1],
-      editable: true,
       sourceId: "root",
     }),
   );

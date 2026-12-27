@@ -88,7 +88,6 @@ function stubGeocoding(places: readonly Place[]) {
 }
 
 test("language changes rename a saved city by its place ID and keep its coordinates", async () => {
-  const { localizeCity } = await import("./weather");
   stubGeocoding([seoul]);
   // Search cannot find this name in any language, so only the saved ID can identify the place.
   const city = { id: 1835848, name: "서울", latitude: 37.5665, longitude: 126.978, language: "ko" };
@@ -96,7 +95,6 @@ test("language changes rename a saved city by its place ID and keep its coordina
 });
 
 test("language changes rename a city saved without a place ID", async () => {
-  const { localizeCity } = await import("./weather");
   stubGeocoding([seoul]);
   const city = { name: "서울특별시, 대한민국", latitude: 37.5665, longitude: 126.978, language: "ko" };
   expect(await localizeCity(city, "en")).toEqual({
@@ -115,7 +113,6 @@ test("language changes rename a city saved without a place ID", async () => {
 });
 
 test("language changes keep the saved name when the place is missing, far away, or ambiguous", async () => {
-  const { localizeCity } = await import("./weather");
   const city = { name: "서울특별시, 대한민국", latitude: 37.5665, longitude: 126.978, language: "ko" };
   stubGeocoding([]);
   expect(await localizeCity(city, "en")).toBeNull();

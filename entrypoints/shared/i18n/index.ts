@@ -14,4 +14,3 @@ export function getMessages(language: string) {
     settings: settingsMessages[locale],
   };
 }
-export const UI_LANGUAGE = getMessages(navigator.language.split("-")[0]);

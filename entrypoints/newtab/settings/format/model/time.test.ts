@@ -9,7 +9,6 @@ test("clock settings preserve visibility, localize AM/PM and format midnight", a
   await time.timeStorage.setValue({ showTime: false, timeFormat: "12h", showTimeSeconds: false });
   for (const timeFormat of ["12h", "24h"] as const) {
     for (const showTimeSeconds of [false, true]) {
-      // oxlint-disable-next-line no-await-in-loop -- Verify sequential changes to the same saved settings.
       await time.updateTimeSettings({ timeFormat, showTimeSeconds });
       assert.equal((await time.timeStorage.getValue()).timeFormat, timeFormat);
       assert.equal((await time.timeStorage.getValue()).showTimeSeconds, showTimeSeconds);

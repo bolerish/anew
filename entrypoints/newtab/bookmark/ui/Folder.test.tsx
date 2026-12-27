@@ -69,7 +69,6 @@ function renderFolder({
       folderViews={folderView ? { work: folderView } : {}}
       defaultView={defaultView}
       folders={[target]}
-      isSearchActive={false}
       isEditMode={isEditMode}
       onBookmarksChange={onBookmarksChange}
       visibleFolders={[target]}

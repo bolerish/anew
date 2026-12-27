@@ -9,13 +9,11 @@ import type { BookmarkFolder, BookmarkItem } from "./types";
 
 type UseDndMoveInput = {
   folders: readonly BookmarkFolder[];
-  isSearchActive: boolean;
   onBookmarksChange: () => Promise<void>;
 };
 
-export function useDndMove({ folders, isSearchActive, onBookmarksChange }: UseDndMoveInput) {
+export function useDndMove({ folders, onBookmarksChange }: UseDndMoveInput) {
   const handleDrop = useEffectEvent(async (e: ElementEventBasePayload) => {
-    if (isSearchActive) return;
     if (
       e.source.data.kind === "folder" &&
       e.location.current.dropTargets.some((target) => target.data.kind === "layout-column")

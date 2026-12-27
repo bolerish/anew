@@ -16,13 +16,11 @@ const styles = stylex.create({
 type FormatSelectProps = {
   customDateFormat: string;
   dateFormat: DateFormat;
-  disabled?: boolean;
   onCustomDateFormatChange: (value: string) => void;
   onDateFormatChange: (value: DateFormat) => void;
 };
 
 type CustomFormatInputProps = {
-  disabled?: boolean;
   onValueChange: (value: string) => void;
   value: string;
 };
@@ -30,7 +28,6 @@ type CustomFormatInputProps = {
 export function FormatSelect({
   customDateFormat,
   dateFormat,
-  disabled,
   onCustomDateFormatChange,
   onDateFormatChange,
 }: FormatSelectProps) {
@@ -60,7 +57,7 @@ export function FormatSelect({
           if (value) onDateFormatChange(value);
         }}
       >
-        <SelectTrigger aria-label={UI_LANGUAGE.settings.dateFormat} xstyle={styles.fullWidth} disabled={disabled}>
+        <SelectTrigger aria-label={UI_LANGUAGE.settings.dateFormat} xstyle={styles.fullWidth}>
           <SelectValue>{(value) => formatLabels.get(value) ?? value}</SelectValue>
         </SelectTrigger>
         <SelectPopup>
@@ -74,13 +71,13 @@ export function FormatSelect({
         </SelectPopup>
       </Select>
       {dateFormat === "custom" ? (
-        <CustomFormatInput disabled={disabled} value={customDateFormat} onValueChange={onCustomDateFormatChange} />
+        <CustomFormatInput value={customDateFormat} onValueChange={onCustomDateFormatChange} />
       ) : null}
     </div>
   );
 }
 
-function CustomFormatInput({ disabled, onValueChange, value }: CustomFormatInputProps) {
+function CustomFormatInput({ onValueChange, value }: CustomFormatInputProps) {
   const UI_LANGUAGE = useLanguage();
   const isValid = validateCustomDateFormat(value);
 
@@ -90,7 +87,6 @@ function CustomFormatInput({ disabled, onValueChange, value }: CustomFormatInput
         aria-describedby={isValid ? "custom-date-format-hint" : "custom-date-format-error"}
         aria-invalid={!isValid}
         aria-label={UI_LANGUAGE.settings.customDateFormat}
-        disabled={disabled}
         placeholder="MMM D, YYYY"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}

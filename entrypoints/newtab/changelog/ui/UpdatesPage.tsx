@@ -65,7 +65,7 @@ const styles = stylex.create({
   list: { paddingInlineStart: spacingVars.space5, margin: 0, display: "grid", gap: spacingVars.space2 },
   text: { whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: typo.lineHeightNormal },
 });
-export function UpdatesPage({ onBack }: { onBack?: () => void }) {
+export function UpdatesPage({ onBack }: { onBack: () => void }) {
   const { width, language } = usePreferences();
   const copy = updatesMessages[language];
   const entries = getUpdateEntries(language);
@@ -77,19 +77,17 @@ export function UpdatesPage({ onBack }: { onBack?: () => void }) {
       <ScrollAreaViewport xstyle={styles.viewport}>
         <ScrollAreaContent xstyle={[contentLayout.page, contentLayout.width(width)]}>
           <header {...stylex.props(styles.header)}>
-            {onBack ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
-                xstyle={styles.back}
-                aria-label={labels.back}
-                title={labels.back}
-                onClick={onBack}
-              >
-                <CaretLeftIcon aria-hidden="true" />
-              </Button>
-            ) : null}
+            <Button
+              variant="ghost"
+              size="icon"
+              style={{ height: sizeVars.controlSm, width: sizeVars.controlSm }}
+              xstyle={styles.back}
+              aria-label={labels.back}
+              title={labels.back}
+              onClick={onBack}
+            >
+              <CaretLeftIcon aria-hidden="true" />
+            </Button>
             <h1 {...stylex.props(styles.title)}>{labels.updates}</h1>
           </header>
           <div {...stylex.props(styles.content)}>

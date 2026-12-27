@@ -1,6 +1,5 @@
 import { colorVars, spacingVars, sizeVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { Button } from "@bolerish/ui/button";
-import { Empty, EmptyDescription } from "@bolerish/ui/empty";
 import { ScrollArea, ScrollAreaViewport, ScrollAreaContent } from "@bolerish/ui/scroll-area";
 import * as stylex from "@stylexjs/stylex";
 import { useLanguage } from "~shared/lib/preferences";
@@ -44,7 +43,6 @@ const styles = stylex.create({
     paddingInlineStart: sizeVars.controlSm,
     paddingInlineEnd: spacingVars.space4,
   },
-  empty: { borderWidth: 0, padding: spacingVars.space4 },
   section: { marginInline: spacingVars.space4, display: "grid" },
   header: {
     display: "grid",
@@ -62,7 +60,6 @@ type BookmarkProps = {
   bookmarkIconMode: BookmarkIconDisplayMode;
   settings: BookmarkSettings;
   folders: BookmarkFolder[];
-  isSearchActive: boolean;
   isEditMode: boolean;
   onBookmarksChange: () => Promise<void>;
   rootTitle: string | null;
@@ -82,7 +79,6 @@ export function Bookmark({
   bookmarkIconMode,
   settings,
   folders,
-  isSearchActive,
   isEditMode,
   onBookmarksChange,
   rootTitle,
@@ -97,7 +93,6 @@ export function Bookmark({
         folderViews={settings.folderViews}
         defaultView={settings.defaultView}
         folders={folders}
-        isSearchActive={isSearchActive}
         isEditMode={isEditMode}
         onBookmarksChange={onBookmarksChange}
         visibleFolders={visibleFolders}
@@ -109,18 +104,9 @@ export function Bookmark({
 }
 
 function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
-  const UI_LANGUAGE = useLanguage();
-  const {
-    activeBookmark,
-    editor,
-    folders,
-    isEditMode,
-    isSearchActive,
-    onBookmarksChange,
-    setActiveBookmark,
-    visibleFolders,
-  } = useBookmarkContext();
-  useDndMove({ folders, isSearchActive, onBookmarksChange });
+  const { activeBookmark, editor, folders, isEditMode, onBookmarksChange, setActiveBookmark, visibleFolders } =
+    useBookmarkContext();
+  useDndMove({ folders, onBookmarksChange });
 
   const orderedIds = resolveColumnLayout(
     visibleFolders.map((folder) => folder.id),
@@ -142,19 +128,10 @@ function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
                 sourceId={selectedLocationId}
                 saved={settings.layouts[selectedLocationId]}
                 initialColumns={settings.initialColumns}
-                editable={!isSearchActive}
               />
             ) : null}
 
-            {visibleFolders.length === 0 && isSearchActive ? (
-              <Empty xstyle={styles.empty}>
-                <EmptyDescription>
-                  <output>{UI_LANGUAGE.bookmark.noResults}</output>
-                </EmptyDescription>
-              </Empty>
-            ) : null}
-
-            {visibleFolders.length === 0 && !isSearchActive && selectedLocationId ? (
+            {visibleFolders.length === 0 && selectedLocationId ? (
               <RootFolder parentId={selectedLocationId} title={rootTitle} />
             ) : null}
           </ScrollAreaContent>
@@ -174,7 +151,7 @@ function RootFolder({ parentId, title }: RootFolderProps) {
         <h2 {...stylex.props(styles.title)}>{title ?? UI_LANGUAGE.bookmark.rootTitle}</h2>
       </header>
       {!form.isAddingBookmark ? (
-        <Button variant="ghost" align="start" data-add-bookmark={parentId} onClick={form.toggleForm}>
+        <Button variant="ghost" align="start" onClick={form.toggleForm}>
           {UI_LANGUAGE.bookmark.addBookmark}
         </Button>
       ) : null}

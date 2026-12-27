@@ -17,10 +17,7 @@ export async function updateItem(item: BookmarkItem, input: z.input<typeof updat
   await performBookmarkCommand({
     type: "update",
     id: item.id,
-    input: {
-      title: validated.title,
-      url: validated.url,
-    },
+    input: validated,
   });
 }
 

@@ -10,11 +10,12 @@ import { Button } from "@bolerish/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@bolerish/ui/dialog";
 import * as stylex from "@stylexjs/stylex";
 import { Fragment, useState } from "react";
+import { deriveLocations } from "~newtab/bookmark/lib/tree";
 import type { BookmarkTreeNode } from "~newtab/bookmark/model/types";
 import { useLanguage } from "~shared/lib/preferences";
 
 import { describeViewedFolder, pickViewedFolder } from "../lib/folders";
-import { listFolders, type SourceSet } from "../lib/sources";
+import type { SourceSet } from "../lib/sources";
 import { changeSources, setFolderChosen, type SourceSettings } from "../model/store";
 import type { FeedCache } from "../model/types";
 import { setViewedFolder, useViewedFolder } from "../model/viewedFolder";
@@ -95,7 +96,7 @@ export function SourcesDialog({ bookmarkTree, cache, open, settings, sources, on
   const folderLabel = useFolderLabel();
   const remembered = useViewedFolder();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const entries = listFolders(bookmarkTree);
+  const entries = deriveLocations(bookmarkTree);
   // The browser's root folders (Bookmarks bar, ...) only head a section; the folders under them are the choices.
   const folders = entries.filter((folder) => folder.depth > 0);
   const chosen = new Set(settings.folderIds ?? []);

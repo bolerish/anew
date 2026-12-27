@@ -143,7 +143,7 @@ type ItemStartDropZoneProps = {
 export function Folder({ folder, parentId, onMove }: FolderProps) {
   const UI_LANGUAGE = useLanguage();
   const { folderDividers } = usePreferences();
-  const { isSearchActive, isEditMode, onBookmarksChange } = useBookmarkContext();
+  const { isEditMode, onBookmarksChange } = useBookmarkContext();
   const { display, view } = useFolderDisplay(folder.id);
   const { drop, sort } = useFolderDnd(folder);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
@@ -172,9 +172,7 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
         {...stylex.props(styles.root)}
         ref={sort.ref}
       >
-        {sort.isDropTarget && sort.dropEdge ? (
-          <DropIndicator edge={sort.dropEdge} placement="outside" offset={sort.dropOffset} />
-        ) : null}
+        {sort.dropEdge ? <DropIndicator edge={sort.dropEdge} placement="outside" offset={sort.dropOffset} /> : null}
         {sort.isSelfDrop ? <DropIndicator edge="before" placement="inside" /> : null}
         <Accordion
           xstyle={[styles.accordion, sort.isDragSource && styles.draggingContent]}
@@ -212,7 +210,7 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                     </Fragment>
                   ))}
                   {view === "list" ? <ItemDropPlaceholder isActive={activeDropIndex === folder.items.length} /> : null}
-                  {view === "icons" && !isSearchActive ? (
+                  {view === "icons" ? (
                     <div {...stylex.props(styles.gridAdd)}>
                       <Popover
                         open={addForm.isAddingBookmark}
@@ -240,7 +238,6 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                                       type="button"
                                       variant="ghost"
                                       aria-label={UI_LANGUAGE.bookmark.addBookmark}
-                                      data-add-bookmark={folder.id}
                                     >
                                       <span
                                         {...stylex.props(tileStyles.content, styles.addLabel, styles.gridAddContent)}
@@ -266,7 +263,7 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                     </div>
                   ) : null}
                 </div>
-                {view === "list" && !isSearchActive ? (
+                {view === "list" ? (
                   <div {...stylex.props(styles.add)}>
                     {!addForm.isAddingBookmark ? (
                       <BookmarkRow size="xs" xstyle={rowStyles.inset}>
@@ -277,7 +274,6 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                           size="sm"
                           type="button"
                           variant="ghost"
-                          data-add-bookmark={folder.id}
                           onClick={addForm.toggleForm}
                         >
                           <span {...stylex.props(rowStyles.columns, styles.addLabel)}>
@@ -296,7 +292,7 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                 ) : null}
               </div>
             </AccordionContent>
-            {!isSearchActive && expanded.includes(folder.id) ? (
+            {expanded.includes(folder.id) ? (
               <button
                 type="button"
                 data-bookmark-resize=""

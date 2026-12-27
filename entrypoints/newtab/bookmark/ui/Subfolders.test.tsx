@@ -26,14 +26,13 @@ const subfolders: BookmarkSubfolder[] = [
   { id: "empty", title: "Empty", count: 0, items: [], subfolders: [] },
 ];
 
-function renderSubfolders({ isEditMode = false, isSearchActive = false } = {}) {
+function renderSubfolders({ isEditMode = false } = {}) {
   const view = render(
     <BookmarkProvider
       bookmarkIconMode="original"
       folderViews={{}}
       defaultView="list"
       folders={[]}
-      isSearchActive={isSearchActive}
       isEditMode={isEditMode}
       onBookmarksChange={async () => {}}
       visibleFolders={[]}
@@ -78,12 +77,6 @@ test("the name of a subfolder opens and closes it like its toggle", () => {
 
   fireEvent.click(getByRole("button", { name: "Tools", hidden: true }));
   expect(queryByText("Wiki")).toBeNull();
-});
-
-test("subfolders are hidden while searching", () => {
-  const { queryByRole } = renderSubfolders({ isSearchActive: true });
-
-  expect(queryByRole("button")).toBeNull();
 });
 
 test("the menu of a subfolder edits its name or deletes it", async () => {
