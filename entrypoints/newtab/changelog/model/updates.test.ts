@@ -23,7 +23,7 @@ test("the newest release matches the package version in every language", async (
   for (const language of ["ko", "en", "ja", "es", "zh"] as const) {
     const entries = getUpdateEntries(language);
     expect(entries[0].version).toBe(metadata.version);
-    expect(entries[0].sections.map((section) => section.items.length)).toEqual([5]);
+    expect(entries[0].sections.map((section) => section.items.length)).toEqual([6]);
     expect(entries[1].version).toBe("1.3.8");
     expect(entries[1].sections.map((section) => section.items.length)).toEqual([2]);
     expect(entries[2].version).toBe("1.3.7");
