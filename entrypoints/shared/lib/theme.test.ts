@@ -4,6 +4,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { storage } from "wxt/utils/storage";
 
+import { setTabHidden } from "~/tests/visibility";
+
 import { initializeTheme, useThemeSync } from "./theme";
 test("saved and system themes replace root classes and preserve unrelated classes", async () => {
   document.documentElement.classList.add("app");
@@ -33,4 +35,25 @@ test("saved and system themes replace root classes and preserve unrelated classe
   await storage.setItem("local:newtab:theme-mode", "system");
   await initializeTheme();
   expect(document.documentElement.style.colorScheme).toBe("dark");
+});
+
+test("a hidden tab that still has the old theme does not cache it when the system colors change", async () => {
+  // The next new tab paints the cached theme first, so an old one there would flash.
+  const cached = () => localStorage.getItem("newtab:theme-mode:cache");
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => media);
+  await storage.setItem("local:newtab:theme-mode", "system");
+  await initializeTheme();
+  renderHook(() => useThemeSync());
+  await act(async () => {});
+
+  setTabHidden(true);
+  await act(async () => storage.setItem("local:newtab:theme-mode", "light"));
+  localStorage.setItem("newtab:theme-mode:cache", "light"); // By the tab in front.
+  media.matches = true;
+  act(() => void media.dispatchEvent(new Event("change")));
+  expect(cached()).toBe("light");
+
+  setTabHidden(false);
+  expect(document.documentElement.style.colorScheme).toBe("light");
 });
