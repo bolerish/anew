@@ -24,6 +24,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    speedSections: [
+      {
+        title: "더 빨라졌어요",
+        items: [
+          "북마크가 많아도 새 탭이 훨씬 빨리 열려요.",
+          "북마크가 많을 때 이름을 고치거나 방향키로 이동해도 버벅이지 않아요.",
+          "북마크가 수천 개여도 검색창에 입력하는 동안 결과가 바로바로 나와요.",
+          "RSS에서 새 글을 확인하는 동안 화면이 멈추지 않아요. 새 글은 1초쯤마다 모아서 보여 주고, 글이 많은 목록도 더 빨리 열려요.",
+        ],
+      },
+    ],
     keyboardSections: [
       {
         title: "이렇게 나아졌어요",
@@ -164,6 +175,17 @@ export const updatesMessages = {
           "Stop requesting the unused browser search permission. Web search remains available through your selected search engine.",
           "Keep the new tab usable when a saved date format is invalid.",
           "Retry partially saved bookmark edits when Chrome normalizes whitespace in bookmark or folder titles, without creating duplicates.",
+        ],
+      },
+    ],
+    speedSections: [
+      {
+        title: "Faster with many bookmarks and feeds",
+        items: [
+          "New tabs open much faster when you have many bookmarks.",
+          "Renaming a bookmark and moving with the arrow keys no longer lag in a long list.",
+          "Search keeps up while you type, even with thousands of bookmarks.",
+          "RSS no longer freezes the page while it looks for new posts. New posts are added about once a second, and long lists open faster.",
         ],
       },
     ],
@@ -310,6 +332,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    speedSections: [
+      {
+        title: "もっと速くなりました",
+        items: [
+          "ブックマークが多くても、新しいタブがずっと速く開きます。",
+          "ブックマークが多いときも、名前の編集や矢印キーでの移動がもたつかなくなりました。",
+          "ブックマークが何千件あっても、検索欄に入力するとすぐに結果が表示されます。",
+          "RSSで新しい記事を確認している間も、画面が固まらなくなりました。新しい記事は約1秒ごとにまとめて表示され、記事の多い一覧も速く開きます。",
+        ],
+      },
+    ],
     keyboardSections: [
       {
         title: "よくなったところ",
@@ -453,6 +486,17 @@ export const updatesMessages = {
         ],
       },
     ],
+    speedSections: [
+      {
+        title: "Más rápido con muchos marcadores y fuentes",
+        items: [
+          "Las pestañas nuevas se abren mucho más rápido cuando tienes muchos marcadores.",
+          "Cambiar el nombre de un marcador y moverse con las flechas ya no va a tirones en las listas largas.",
+          "La búsqueda sigue tu ritmo mientras escribes, incluso con miles de marcadores.",
+          "RSS ya no congela la página mientras busca entradas nuevas. Las entradas nuevas se añaden más o menos cada segundo, y las listas largas se abren más rápido.",
+        ],
+      },
+    ],
     keyboardSections: [
       {
         title: "Qué mejoró",
@@ -593,6 +637,17 @@ export const updatesMessages = {
           "不再请求未使用的浏览器搜索权限。网页搜索仍可通过你选择的搜索引擎使用。",
           "即使保存的日期格式无效，新标签页也能继续使用。",
           "当 Chrome 规范化书签或文件夹标题中的空格时，会重新保存只保存了一部分的编辑，且不会产生重复项。",
+        ],
+      },
+    ],
+    speedSections: [
+      {
+        title: "速度更快了",
+        items: [
+          "书签很多时，新标签页的打开速度也快了很多。",
+          "书签很多时，修改名称或用方向键移动不再卡顿。",
+          "即使有数千个书签，在搜索框中输入时也能很快看到结果。",
+          "RSS 检查新文章时，页面不再卡住。新文章大约每秒集中显示一次，文章很多的列表也打开得更快。",
         ],
       },
     ],
