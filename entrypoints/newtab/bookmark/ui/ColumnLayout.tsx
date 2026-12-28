@@ -7,6 +7,9 @@ import { useLanguage } from "~shared/lib/preferences";
 import { resolveColumnLayout, moveLayoutFolder } from "../../settings/bookmark/lib/layout";
 import type { ColumnLayout as Layout } from "../../settings/bookmark/model/schema";
 import { saveColumnLayout } from "../../settings/bookmark/model/settings";
+import { pickFirstRows } from "../lib/first-rows";
+import { resolveBookmarkView } from "../lib/item-view";
+import { getInitialCollapsedFolders } from "../model/expansion";
 import { useBookmarkContext } from "../model/Provider";
 import type { BookmarkFolder } from "../model/types";
 import { useColumnDrop } from "../model/useColumnDrop";
@@ -58,12 +61,16 @@ export function ColumnLayout({
   sourceId,
   saved,
   initialColumns,
+  isFilled,
 }: {
   folders: readonly BookmarkFolder[];
   sourceId: string;
   saved?: Layout;
   initialColumns: number;
+  /** False while the page shows only the bookmarks at its top. */
+  isFilled: boolean;
 }) {
+  const { bookmarkIconMode, folderDisplays, folderViews, defaultView } = useBookmarkContext();
   const layout = resolveColumnLayout(
     folders.map((folder) => folder.id),
     saved,
@@ -74,11 +81,32 @@ export function ColumnLayout({
     const row = layout.rows?.[index] ?? 0;
     (rows[row] ??= []).push(index);
   });
+  let firstRows: ReadonlyMap<string, number> | undefined;
+  if (!isFilled) {
+    const collapsed = getInitialCollapsedFolders();
+    const foldersById = new Map(folders.map((folder) => [folder.id, folder]));
+    firstRows = pickFirstRows({
+      rows: rows.map((indices) => indices.map((index) => layout.columns[index].map((id) => foldersById.get(id)!))),
+      // Half a screen more than shows, so the first scroll has somewhere to go.
+      height: window.innerHeight * 1.5,
+      width: window.innerWidth,
+      isCollapsed: (id) => collapsed[id] === true,
+      isGrid: (id) =>
+        resolveBookmarkView(folderDisplays?.[id]?.icon ?? bookmarkIconMode, folderViews[id] ?? defaultView) === "icons",
+    });
+  }
   return (
     <div {...stylex.props(styles.rows)}>
       {rows.map((indices, row) => (
         <Fragment key={indices.map((index) => layout.columns[index].join(",")).join("|")}>
-          <ColumnRow folders={folders} sourceId={sourceId} layout={layout} indices={indices} row={row} />
+          <ColumnRow
+            folders={folders}
+            sourceId={sourceId}
+            layout={layout}
+            indices={indices}
+            row={row}
+            firstRows={firstRows}
+          />
           <Column index={layout.columns.length} row={row + 1} layout={layout} sourceId={sourceId} newRow>
             {null}
           </Column>
@@ -94,12 +122,15 @@ function ColumnRow({
   layout,
   indices,
   row,
+  firstRows,
 }: {
   folders: readonly BookmarkFolder[];
   sourceId: string;
   layout: Layout;
   indices: readonly number[];
   row: number;
+  /** How many bookmarks to show of each folder while the page builds the rest. All of them when it is not set. */
+  firstRows?: ReadonlyMap<string, number>;
 }) {
   const labels = useLanguage().settings;
   const { isEditMode } = useBookmarkContext();
@@ -163,12 +194,14 @@ function ColumnRow({
             ) : null}
             <Column index={index} row={row} layout={layout} sourceId={sourceId}>
               {ids.map((id) => {
+                if (firstRows && !firstRows.has(id)) return null;
                 const folder = folders.find((folder) => folder.id === id);
                 return folder ? (
                   <Folder
                     key={id}
                     folder={folder}
                     parentId={sourceId}
+                    firstRows={firstRows?.get(id)}
                     onMove={(direction) => moveFolder(id, index, direction)}
                   />
                 ) : null;
