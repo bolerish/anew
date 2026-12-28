@@ -4,12 +4,19 @@ import { updateStoredValue } from "~shared/lib/write-lock";
 
 import { storage } from "#imports";
 
-import { feedCacheSchema, type FeedCache } from "./types";
+import { feedCacheSchema, leftResultsSchema, type FeedCache, type LeftResults } from "./types";
 
 export const feedCacheStorage = storage.defineItem<FeedCache>("local:newtab:feed:cache:v1", { fallback: {} });
 
 export function sanitizeFeedCache(value: unknown): FeedCache {
   return feedCacheSchema.parse(value);
+}
+
+/** Written by a page that closes during a refresh, and emptied by the next refresh. */
+export const leftResultsStorage = storage.defineItem<LeftResults>("local:newtab:feed:left:v1", { fallback: null });
+
+export function sanitizeLeftResults(value: unknown): LeftResults {
+  return leftResultsSchema.parse(value);
 }
 
 let initialFeedCache: FeedCache = {};
@@ -21,11 +28,14 @@ export async function loadInitialFeedCache() {
   initialFeedCache = sanitizeFeedCache(await feedCacheStorage.getValue());
 }
 
-export async function changeFeedCache(change: (current: FeedCache) => FeedCache) {
+/** Resolves to whether the change was saved. */
+export async function changeFeedCache(change: (current: FeedCache) => FeedCache): Promise<boolean> {
   try {
     await updateStoredValue(feedCacheStorage, (current) => sanitizeFeedCache(change(sanitizeFeedCache(current))));
+    return true;
   } catch (error) {
     console.error("[feed] Could not save cached items", error);
+    return false;
   }
 }
 

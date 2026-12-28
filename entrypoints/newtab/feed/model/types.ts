@@ -19,8 +19,17 @@ export const feedStateSchema = z.object({
   items: z.array(feedItemSchema),
 });
 export const feedCacheSchema = z.record(z.string(), feedStateSchema).catch(() => ({}));
+/** What a run got for one feed. */
+const feedResultSchema = z.object({ key: z.string(), title: z.string(), state: feedStateSchema });
+/** Results that were not saved when a page closed, and what the cache held for those feeds when the run started. */
+export const leftResultsSchema = z
+  .object({ results: z.array(feedResultSchema), before: feedCacheSchema })
+  .nullable()
+  .catch(null);
 
 export type FeedItem = z.infer<typeof feedItemSchema>;
 export type FeedState = z.infer<typeof feedStateSchema>;
 export type FeedCache = z.infer<typeof feedCacheSchema>;
 export type FeedError = NonNullable<FeedState["error"]>;
+export type FeedResult = z.infer<typeof feedResultSchema>;
+export type LeftResults = z.infer<typeof leftResultsSchema>;

@@ -12,12 +12,14 @@ import {
   changeFeedCache,
   changeSources,
   feedCacheStorage,
+  leftResultsStorage,
   sanitizeFeedCache,
+  sanitizeLeftResults,
   sanitizeSources,
   setFeedsDisabled,
   sourcesStorage,
 } from "./store";
-import type { FeedError, FeedItem, FeedState } from "./types";
+import type { FeedCache, FeedError, FeedItem, FeedResult, FeedState } from "./types";
 
 /** Even the refresh button leaves a feed alone for this long after it was fetched. */
 export const MIN_REFETCH_MS = 2 * 60 * 1000;
@@ -25,6 +27,8 @@ export const MIN_REFETCH_MS = 2 * 60 * 1000;
 export const NOT_A_FEED_STALE_MS = 24 * 60 * 60 * 1000;
 export const MAX_ITEMS_PER_FEED = 30;
 const CONCURRENCY = 4;
+/** Results are saved together, this long apart: every save makes each open page read and show all the posts again. */
+const SAVE_INTERVAL_MS = 1000;
 
 let running: Promise<void> | null = null;
 /** Bookmarks that turned out not to be RSS and were switched off, until the page has told the reader. */
@@ -67,25 +71,148 @@ function isDue(state: FeedState | undefined, now: number, force: boolean, staleM
 }
 
 async function run(force: boolean) {
+  await saveLeftResults();
   const sources = await readSources();
   const cache = sanitizeFeedCache(await feedCacheStorage.getValue());
   const now = Date.now();
   const staleMs = sanitizePreferences(await preferenceStorage.getValue()).rssInterval * 60 * 1000;
   const queue = sources.feeds.filter((feed) => !feed.disabled && isDue(cache[feed.key], now, force, staleMs));
+  const results = collectResults(cache);
   const drain = async (): Promise<void> => {
     const feed = queue.shift();
     if (!feed) return;
-    await refreshOne(feed);
+    results.add({ key: feed.key, title: feed.title, state: await refreshOne(feed, cache[feed.key]) });
     return drain();
   };
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, drain));
-  const active = new Set(sources.feeds.map((feed) => feed.key));
-  await changeFeedCache((current) => Object.fromEntries(Object.entries(current).filter(([key]) => active.has(key))));
+  try {
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, drain));
+  } finally {
+    await results.finish();
+  }
+  await forgetRemovedFeeds();
   await pruneReadState();
 }
 
-async function refreshOne(source: FeedSource) {
-  const previous = sanitizeFeedCache(await feedCacheStorage.getValue())[source.key];
+/** Drop the saved posts of feeds that are gone by the end of the run, which may be later than it started. */
+async function forgetRemovedFeeds() {
+  // The cache is read before the bookmarks, so a feed another tab adds in between is never taken for a removed one.
+  const saved = sanitizeFeedCache(await feedCacheStorage.getValue());
+  const { feeds } = await readSources();
+  const active = new Set(feeds.map((feed) => feed.key));
+  const removed = new Set(Object.keys(saved).filter((key) => !active.has(key)));
+  if (removed.size === 0) return;
+  await changeFeedCache((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !removed.has(key))));
+}
+
+/** Results that a closed page had not saved yet. The next run saves them. */
+async function saveLeftResults() {
+  const left = sanitizeLeftResults(await leftResultsStorage.getValue());
+  if (!left) return;
+  await saveResults(left.results, left.before);
+  await leftResultsStorage.removeValue();
+}
+
+/**
+ * Saves the results of one run in batches: the first at once, so a first load shows posts early, and then
+ * whatever arrived since the last save. `finish` saves the rest and leaves no timer behind.
+ */
+function collectResults(before: FeedCache) {
+  let waiting: FeedResult[] = [];
+  let beingSaved: FeedResult[] = [];
+  let left = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let saving: Promise<void> | null = null;
+  let delay = 0;
+  let finished = false;
+
+  function schedule() {
+    if (finished || saving || timer !== undefined || waiting.length === 0) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      saving = save().finally(() => {
+        saving = null;
+        schedule();
+      });
+    }, delay);
+    delay = SAVE_INTERVAL_MS;
+  }
+  async function save() {
+    beingSaved = waiting;
+    waiting = [];
+    if (beingSaved.length > 0) await saveResults(beingSaved, before);
+    beingSaved = [];
+  }
+  // A page that closes has no time to lock, read and write the cache. One write to a place of its own does arrive.
+  function leaveResults() {
+    const results = [...beingSaved, ...waiting];
+    if (results.length === 0) return;
+    left = true;
+    const changed = results.flatMap(({ key }) => (before[key] ? [[key, before[key]]] : []));
+    void leftResultsStorage.setValue({ results, before: Object.fromEntries(changed) }).catch(() => {});
+  }
+  window.addEventListener("pagehide", leaveResults);
+
+  return {
+    add(result: FeedResult) {
+      waiting.push(result);
+      schedule();
+    },
+    async finish() {
+      finished = true;
+      clearTimeout(timer);
+      await saving;
+      await save();
+      window.removeEventListener("pagehide", leaveResults);
+      // The page was only put aside, and has now saved everything itself.
+      if (left) await leftResultsStorage.removeValue();
+    },
+  };
+}
+
+async function saveResults(batch: readonly FeedResult[], before: FeedCache) {
+  let merged: FeedCache = {};
+  const saved = await changeFeedCache((current) => (merged = mergeResults(current, batch, before)));
+  // Storage may be nearly full. Saved on their own, one after another, the results that still fit are kept.
+  if (!saved && batch.length > 1) {
+    await Promise.all(batch.map((result) => changeFeedCache((current) => mergeResults(current, [result], before))));
+  }
+  // A page that is not RSS is switched off, so it is not asked again every day. Other errors may pass,
+  // and so may this one when another tab has just read the feed.
+  const off = batch.filter(({ key, state }) => state.error === "parse" && merged[key]?.error !== null);
+  if (off.length === 0) return;
+  notFeeds.push(...off.map(({ title }) => title));
+  const keys = off.map(({ key }) => key);
+  await changeSources((current) => setFeedsDisabled(current, keys, true));
+}
+
+/** Add results to the cache, which may have been changed, by this page or another tab, since the run read it. */
+function mergeResults(current: FeedCache, batch: readonly FeedResult[], before: FeedCache): FeedCache {
+  const next = { ...current };
+  for (const { key, state } of batch) {
+    const previous = before[key];
+    const saved = current[key];
+    const savedElsewhere = saved !== undefined && saved.fetchedAt !== previous?.fetchedAt;
+    next[key] = savedElsewhere ? combine(state, saved, previous) : state;
+  }
+  return next;
+}
+
+/**
+ * Two tabs asked for the same feed. A success counts more than an error, and new posts count more than none. The clock
+ * only decides between equals, because it can be set back. New posts of the other one are added, so none is lost.
+ */
+function combine(mine: FeedState, theirs: FeedState, previous: FeedState | undefined): FeedState {
+  const old = new Set(previous?.items.map((item) => item.id));
+  const newItems = (state: FeedState) => state.items.filter((item) => !old.has(item.id));
+  const worth = (state: FeedState) => (state.error === null ? 2 : 0) + (newItems(state).length > 0 ? 1 : 0);
+  const isMine = worth(mine) === worth(theirs) ? mine.fetchedAt > theirs.fetchedAt : worth(mine) > worth(theirs);
+  const [base, other] = isMine ? [mine, theirs] : [theirs, mine];
+  const listed = new Set(base.items.map((item) => item.id));
+  const missing = newItems(other).filter((item) => !listed.has(item.id));
+  return missing.length === 0 ? base : { ...base, items: newestFirst([...base.items, ...missing]) };
+}
+
+async function refreshOne(source: FeedSource, previous: FeedState | undefined): Promise<FeedState> {
   let next: FeedState;
   try {
     const loaded = await load(previous?.feedUrl ?? source.url, source.url, previous);
@@ -115,12 +242,7 @@ async function refreshOne(source: FeedSource) {
       items: previous?.items ?? [],
     };
   }
-  await changeFeedCache((current) => ({ ...current, [source.key]: next }));
-  // A page that is not RSS is switched off, so it is not asked again every day. Other errors may pass.
-  if (next.error === "parse") {
-    notFeeds.push(source.title);
-    await changeSources((current) => setFeedsDisabled(current, [source.key], true));
-  }
+  return next;
 }
 
 /** Load a bookmark's feed, from the address it was last found at. */
@@ -146,5 +268,9 @@ async function load(
 export function mergeItems(previous: readonly FeedItem[], parsed: readonly ParsedItem[], now: number): FeedItem[] {
   const seen = new Map(previous.map((item) => [item.id, item.publishedAt]));
   const items = parsed.map((item) => ({ ...item, publishedAt: item.publishedAt ?? seen.get(item.id) ?? now }));
+  return newestFirst(items);
+}
+
+function newestFirst(items: readonly FeedItem[]): FeedItem[] {
   return items.toSorted((a, b) => b.publishedAt - a.publishedAt).slice(0, MAX_ITEMS_PER_FEED);
 }

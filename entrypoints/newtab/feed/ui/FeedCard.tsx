@@ -9,13 +9,14 @@ import {
 } from "@bolerish/tokens/semantic.stylex";
 import { Checkbox } from "@bolerish/ui/checkbox";
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
-import { useLanguage, usePreferences } from "~shared/lib/preferences";
+import { useState, type RefObject } from "react";
+import type { Language } from "~shared/lib/preferences";
 
 import { isGif } from "../lib/image";
 import type { FeedGroup } from "../lib/sources";
 import { formatClock, formatShortDate } from "../lib/time";
 import type { TimelineItem } from "../lib/timeline";
+import { useNearView } from "../model/useNearView";
 import { FeedCardMenu } from "./FeedCardMenu";
 import { HeroImage } from "./HeroImage";
 
@@ -40,6 +41,8 @@ const styles = stylex.create({
     fontSize: typo.fontSizeXs,
     lineHeight: typo.lineHeightNormal,
     height: "1lh",
+    // The width of the checkbox, so the text does not move when it is added.
+    minWidth: sizeVars.iconLg,
   },
   link: {
     display: "grid",
@@ -124,10 +127,16 @@ const styles = stylex.create({
   },
 });
 
-/** One post: hero image when the feed provides one, then source, title, and summary. Opened posts are dimmed. */
 type FeedCardProps = {
   groups: readonly FeedGroup[];
   item: TimelineItem;
+  language: Language;
+  /** Whether a GIF moves by itself. */
+  gifAutoplay: boolean;
+  selectLabel: string;
+  scrollArea: RefObject<HTMLElement | null>;
+  /** Show all of the post at once, without waiting for it to come near the visible part of the scroll area. */
+  complete: boolean;
   read: boolean;
   selected: boolean;
   /** Under a week or month heading, the day is not in the heading, so it is shown with the time. */
@@ -140,9 +149,19 @@ type FeedCardProps = {
   onUnfollow: () => void;
 };
 
+/**
+ * One post: hero image when the feed provides one, then source, title, and summary. Opened posts are dimmed.
+ * A long list shows only the text and link of a post far down, which is what searching the page, the arrow keys,
+ * and screen readers need. Its picture, checkbox, and menu cost far more, and are added when it comes near.
+ */
 export function FeedCard({
   groups,
   item,
+  language,
+  gifAutoplay,
+  selectLabel,
+  scrollArea,
+  complete,
   read,
   selected,
   showDate,
@@ -153,16 +172,16 @@ export function FeedCard({
   onToggleRead,
   onUnfollow,
 }: FeedCardProps) {
-  const copy = useLanguage().feed;
-  const { language, rssGifAutoplay } = usePreferences();
+  const { ref, near } = useNearView(scrollArea, complete);
   // A GIF that does not play by itself moves while the post is hovered or has focus.
   const [attended, setAttended] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const image = imageFailed ? null : item.image;
   const clock = formatClock(item.publishedAt, language);
-  const still = image !== null && isGif(image) && !rssGifAutoplay && !attended;
+  const still = image !== null && isGif(image) && !gifAutoplay && !attended;
   return (
     <article
+      ref={ref}
       data-read={read || undefined}
       onMouseEnter={() => setAttended(true)}
       onMouseLeave={() => setAttended(false)}
@@ -171,11 +190,13 @@ export function FeedCard({
       {...stylex.props(styles.article)}
     >
       <div {...stylex.props(styles.checkbox)}>
-        <Checkbox
-          aria-label={`${copy.selectPost}: ${item.title}`}
-          checked={selected}
-          onCheckedChange={(checked) => onSelectedChange(checked === true)}
-        />
+        {near ? (
+          <Checkbox
+            aria-label={`${selectLabel}: ${item.title}`}
+            checked={selected}
+            onCheckedChange={(checked) => onSelectedChange(checked === true)}
+          />
+        ) : null}
       </div>
       <a
         href={item.url}
@@ -199,24 +220,28 @@ export function FeedCard({
         </div>
         {image ? (
           <div {...stylex.props(styles.heroFrame)}>
-            <HeroImage
-              src={image}
-              still={still}
-              onError={() => setImageFailed(true)}
-              {...stylex.props(styles.hero, read && styles.heroRead)}
-            />
+            {near ? (
+              <HeroImage
+                src={image}
+                still={still}
+                onError={() => setImageFailed(true)}
+                {...stylex.props(styles.hero, read && styles.heroRead)}
+              />
+            ) : null}
           </div>
         ) : null}
       </a>
-      <FeedCardMenu
-        groups={groups}
-        item={item}
-        read={read}
-        onHide={onHide}
-        onMove={onMove}
-        onToggleRead={onToggleRead}
-        onUnfollow={onUnfollow}
-      />
+      {near ? (
+        <FeedCardMenu
+          groups={groups}
+          item={item}
+          read={read}
+          onHide={onHide}
+          onMove={onMove}
+          onToggleRead={onToggleRead}
+          onUnfollow={onUnfollow}
+        />
+      ) : null}
     </article>
   );
 }

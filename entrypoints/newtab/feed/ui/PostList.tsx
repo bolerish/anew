@@ -3,6 +3,7 @@ import { Button } from "@bolerish/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@bolerish/ui/empty";
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "@bolerish/ui/scroll-area";
 import * as stylex from "@stylexjs/stylex";
+import { useRef } from "react";
 import { useLanguage, usePreferences } from "~shared/lib/preferences";
 
 import { isRead, type ReadState } from "../lib/read";
@@ -12,7 +13,11 @@ import type { TimelineItem } from "../lib/timeline";
 import { moveFeeds, showFeeds } from "../model/feedActions";
 import { markItemsRead, markItemsUnread } from "../model/read";
 import type { FeedView } from "../model/useFeedView";
+import { bringNearOnFocus } from "../model/useNearView";
 import { FeedCard } from "./FeedCard";
+
+/** About as many posts as a tall screen shows. The others are completed when they come near the visible part. */
+const FIRST_SCREEN_POSTS = 12;
 
 const styles = stylex.create({
   scroll: { flex: 1, minHeight: 0 },
@@ -57,9 +62,12 @@ type PostListProps = {
 /** The posts in view, grouped by day for the last week and by month before that, or why there are none. */
 export function PostList({ view, sources, read, refreshing, onChooseFolders, onUnfollow }: PostListProps) {
   const copy = useLanguage().feed;
-  const { language } = usePreferences();
+  const { language, rssGifAutoplay } = usePreferences();
   const now = Date.now();
   const periods = groupByPeriod(view.items, now);
+  // Also the last post, which Shift+Tab reaches from below the list.
+  const completeFromStart = new Set([...view.items.slice(0, FIRST_SCREEN_POSTS), ...view.items.slice(-1)]);
+  const scrollArea = useRef<HTMLDivElement>(null);
 
   function toggleRead(item: TimelineItem) {
     const entry = [{ feedId: item.feed.key, itemId: item.id }];
@@ -68,7 +76,7 @@ export function PostList({ view, sources, read, refreshing, onChooseFolders, onU
 
   return (
     <ScrollArea xstyle={styles.scroll}>
-      <ScrollAreaViewport>
+      <ScrollAreaViewport ref={scrollArea}>
         <ScrollAreaContent xstyle={styles.fill}>
           {sources.groups.length === 0 ? (
             <Empty xstyle={styles.empty}>
@@ -91,7 +99,7 @@ export function PostList({ view, sources, read, refreshing, onChooseFolders, onU
               </EmptyContent>
             </Empty>
           ) : view.items.length > 0 ? (
-            <div {...stylex.props(styles.days)}>
+            <div onFocus={bringNearOnFocus} {...stylex.props(styles.days)}>
               {periods.map((period) => (
                 <section key={period.key} {...stylex.props(styles.day)}>
                   <h2 {...stylex.props(styles.dayHeading)}>
@@ -103,6 +111,11 @@ export function PostList({ view, sources, read, refreshing, onChooseFolders, onU
                         <FeedCard
                           groups={sources.groups}
                           item={item}
+                          language={language}
+                          gifAutoplay={rssGifAutoplay}
+                          selectLabel={copy.selectPost}
+                          scrollArea={scrollArea}
+                          complete={completeFromStart.has(item)}
                           read={isRead(read, item.feed.key, item.id)}
                           selected={view.isPicked(item)}
                           showDate={period.kind !== "day"}
