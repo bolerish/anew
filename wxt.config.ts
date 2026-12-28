@@ -13,7 +13,7 @@ export default defineConfig({
   manifestVersion: 3,
 
   autoIcons: {
-    baseIconPath: path.resolve(__dirname, "public/logo.png"),
+    baseIconPath: path.resolve(__dirname, "assets/logo.png"),
     developmentIndicator: false,
     sizes: [16, 32, 48, 96, 128],
   },
@@ -69,6 +69,7 @@ export default defineConfig({
       "types.d.ts",
       "wxt.config.ts",
       "entrypoints/**",
+      "assets/**",
       "public/**",
     ],
   },

@@ -46,7 +46,7 @@ Vite. The Vite pipeline does three things beyond bundling:
 
 WXT then writes `manifest.json` from `wxt.config.ts` and zips the output. The
 source is TypeScript and TSX under `entrypoints/`, with static files under
-`public/`.
+`public/`. The build generates the add-on icons from `assets/logo.png`.
 
 ## Network access
 
