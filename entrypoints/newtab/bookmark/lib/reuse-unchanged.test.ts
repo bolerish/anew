@@ -77,3 +77,9 @@ test("a reorder, a removal and an addition keep the new order and reuse the book
   // One bookmark moved to the end: the list is the same length and still a new list.
   expect(reuseUnchanged(previous, [previous[1], previous[2], previous[0]])).not.toBe(previous);
 });
+
+test("a list that holds an id twice settles, so the page cannot render without end", () => {
+  const read = () => [createItem("a", "work", 0), createItem("a", "work", 1)];
+  const shown = reuseUnchanged([], read());
+  expect(reuseUnchanged(shown, read())).toBe(shown);
+});

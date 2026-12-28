@@ -8,6 +8,7 @@ import { browser } from "#imports";
 import type { BookmarkSettings } from "../../settings/bookmark/model/schema";
 import { defaults } from "../../settings/bookmark/model/settings";
 import { deriveBookmarkItemView } from "../lib/item-view";
+import { beginEditing, cancelEditing, performBookmarkCommand, undoEditing } from "../model/edit-session";
 import type { BookmarkTreeNode } from "../model/types";
 import { useFolders } from "../model/useFolders";
 import { Bookmark } from "./Bookmark";
@@ -166,6 +167,68 @@ test("changes from elsewhere reach the rows while a form is open, and what was t
   act(() => reload());
   await waitFor(() => expect(screen.queryByDisplayValue("typed")).toBeNull());
   expect(getRowOrder()).toEqual(["first", "d", "c"]);
+});
+
+test("the form and the move keys of a row use the bookmark as it is after a change from elsewhere", async () => {
+  const move = vi.spyOn(browser.bookmarks, "move").mockResolvedValue({} as never);
+  await renderPage({ isEditMode: true });
+
+  // A new bookmark comes first and pushes the others down, and "a" gets a new name.
+  const work = tree[0].children![0].children![0];
+  const [a, b] = work.children!;
+  const added = { id: "new", index: 0, parentId: "work", title: "new", url: "https://new.example/" };
+  work.children = [added, { ...a, index: 1, title: "renamed" }, { ...b, index: 2 }];
+  act(() => reload());
+  await screen.findByRole("link", { name: "new" });
+
+  const handle = document.querySelector("#bookmark-a [data-bookmark-drag]")!;
+  fireEvent.keyDown(handle, { key: "ArrowDown", altKey: true });
+  await waitFor(() => expect(move).toHaveBeenCalledWith("a", { index: 3, parentId: "work" }));
+
+  fireEvent.click(link("renamed"));
+  expect(screen.getByDisplayValue("renamed")).toBeTruthy();
+});
+
+test("a bookmark moved to another folder while it is edited keeps its form and what was typed", async () => {
+  await renderPage({ isEditMode: true });
+  fireEvent.click(link("b"));
+  fireEvent.change(screen.getByDisplayValue("b"), { target: { value: "typed" } });
+
+  const [work, home] = tree[0].children![0].children!;
+  home.children!.push({ ...work.children!.pop()!, index: 2, parentId: "home" });
+  act(() => reload());
+
+  await waitFor(() => expect(document.querySelector("#folder-home #bookmark-b")).toBeTruthy());
+  expect(document.querySelectorAll("#bookmark-b")).toHaveLength(1);
+  expect(screen.getByDisplayValue("typed")).toBeTruthy();
+});
+
+test("a rename and a move in the edit session show at once, and undo brings the old rows back", async () => {
+  await renderPage();
+  await act(() => beginEditing(defaults));
+  await act(() => performBookmarkCommand({ type: "update", id: "a", input: { title: "draft" } }));
+  await act(() => performBookmarkCommand({ type: "move", id: "d", input: { parentId: "work", index: 0 } }));
+  expect(getRowOrder()).toEqual(["d", "draft", "b", "c"]);
+
+  act(() => undoEditing());
+  expect(getRowOrder()).toEqual(["draft", "b", "c", "d"]);
+  act(() => undoEditing());
+  expect(getRowOrder()).toEqual(["a", "b", "c", "d"]);
+  act(() => cancelEditing());
+});
+
+test("a bookmark renamed elsewhere is renamed inside an open folder of a folder", async () => {
+  const nested = { id: "e", index: 0, parentId: "deep", title: "e", url: "https://e.example/" };
+  const work = tree[0].children![0].children![0];
+  work.children!.push({ id: "deep", index: 2, parentId: "work", title: "Deep", children: [nested] });
+  await renderPage();
+  fireEvent.click(screen.getByRole("button", { name: "Deep Expand or collapse folder" }));
+  expect(link("e")).toBeTruthy();
+
+  nested.title = "renamed";
+  act(() => reload());
+  await screen.findByRole("link", { name: "renamed" });
+  expect(screen.queryByRole("link", { name: "e" })).toBeNull();
 });
 
 test("a changed folder display reaches the rows of that folder", async () => {
