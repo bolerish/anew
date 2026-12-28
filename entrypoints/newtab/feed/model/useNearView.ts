@@ -14,7 +14,13 @@ function getObserver(scrollArea: Element) {
       (entries) => {
         for (const entry of entries) if (entry.isIntersecting) arrivals.get(entry.target)?.();
       },
-      { root: scrollArea, rootMargin: MARGIN },
+      // With `scrollMargin`, no root is needed, and Chrome then does less work for each frame of a scroll. A browser
+      // without it needs the scroll area as the root, or a post is completed only when it is already visible.
+      {
+        root: "scrollMargin" in IntersectionObserver.prototype ? null : scrollArea,
+        rootMargin: MARGIN,
+        scrollMargin: MARGIN,
+      } as IntersectionObserverInit,
     );
     observers.set(scrollArea, observer);
   }
