@@ -573,3 +573,44 @@ test("a page that closes during a run leaves its results in one write, and the n
   expect(fetchFeed).not.toHaveBeenCalled();
   expect(await leftResultsStorage.getValue()).toBeNull();
 });
+
+test("feeds that another tab is loading are not requested again, also when the reader refreshes", async () => {
+  const { keys } = await follow("first", "second");
+  await feedCacheStorage.setValue(Object.fromEntries(keys.map((key) => [key, savedFeed(0, "old")])));
+  const fetchFeed = vi.fn<typeof fetch>(async () => new Response(RSS("new")));
+  vi.stubGlobal("fetch", fetchFeed);
+  let release: () => void = () => {};
+  const otherTab = navigator.locks.request(
+    "min:feed-refresh",
+    () => new Promise<void>((resolve) => (release = resolve)),
+  );
+
+  const running = refreshFeeds(true);
+  await feedCacheStorage.setValue({ [keys[0]!]: savedFeed(Date.now(), "read"), [keys[1]!]: savedFeed(0, "old") });
+  release();
+  await Promise.all([otherTab, running]);
+
+  expect(fetchFeed.mock.calls.map(([url]) => String(url))).toEqual([keys[1]]);
+  expect((await feedCacheStorage.getValue())[keys[0]!]?.items[0]?.id).toBe("read");
+});
+
+test("a page that another tab found not to be a feed is told to the reader of this tab too", async () => {
+  const { keys } = await follow("page", "off");
+  const [page, off] = keys as [string, string];
+  const notAFeed = (fetchedAt: number) => ({ ...savedFeed(fetchedAt), error: "parse" as const });
+  await feedCacheStorage.setValue({ [off]: notAFeed(Date.now() - 1000) });
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [off] });
+  let release: () => void = () => {};
+  const otherTab = navigator.locks.request(
+    "min:feed-refresh",
+    () => new Promise<void>((resolve) => (release = resolve)),
+  );
+
+  const running = refreshFeeds();
+  await feedCacheStorage.setValue({ [page]: notAFeed(Date.now()), [off]: notAFeed(Date.now() - 1000) });
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [off, page] });
+  release();
+  await Promise.all([otherTab, running]);
+
+  expect(takeNotFeeds()).toEqual(["page"]);
+});
