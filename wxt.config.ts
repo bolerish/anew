@@ -65,6 +65,7 @@ export default defineConfig({
       "*.md",
       "package.json",
       "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
       "tsconfig.json",
       "types.d.ts",
       "wxt.config.ts",
