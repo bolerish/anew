@@ -35,7 +35,6 @@ function renderSubfolders({ isEditMode = false } = {}) {
       folders={[]}
       isEditMode={isEditMode}
       onBookmarksChange={async () => {}}
-      visibleFolders={[]}
     >
       <Subfolders subfolders={subfolders} />
     </BookmarkProvider>,

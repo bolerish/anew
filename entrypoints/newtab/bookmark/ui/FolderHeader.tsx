@@ -6,7 +6,7 @@ import { stopInteraction } from "~shared/lib/event";
 import { useLanguage } from "~shared/lib/preferences";
 import { inputFocusStyles } from "~shared/styles/input-focus";
 
-import { useBookmarkContext } from "../model/Provider";
+import { useBookmarkContext, useIsEditing } from "../model/Provider";
 import { isRootBookmarkFolder, type BookmarkFolder } from "../model/types";
 import { DragHandle } from "./DragHandle";
 import { editorStyles } from "./editor-styles";
@@ -94,13 +94,13 @@ type FolderHeaderProps = {
 export function FolderHeader({ folder, handleRef, isDragging, onMove }: FolderHeaderProps) {
   const UI_LANGUAGE = useLanguage();
   const toggleRef = useRef<HTMLButtonElement | null>(null);
-  const { editor, isEditMode } = useBookmarkContext();
+  const { isEditMode, rowStore } = useBookmarkContext();
   const canModify = !isRootBookmarkFolder(folder);
-  const isEditing = editor.inlineEditingBookmark?.kind === "folder" && editor.inlineEditingBookmark.id === folder.id;
+  const isEditing = useIsEditing("folder", folder.id);
 
   function openEditor(event: MouseEvent<HTMLElement>) {
     stopInteraction(event);
-    editor.openInlineFolderEditor(folder);
+    rowStore.getState().editor.openInlineFolderEditor(folder);
   }
 
   const folderToggle = (

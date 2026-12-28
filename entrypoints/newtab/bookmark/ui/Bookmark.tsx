@@ -6,7 +6,7 @@ import { useLanguage } from "~shared/lib/preferences";
 
 import { resolveColumnLayout } from "../../settings/bookmark/lib/layout";
 import { type BookmarkSettings } from "../../settings/bookmark/model/schema";
-import { BookmarkProvider, useBookmarkContext } from "../model/Provider";
+import { BookmarkProvider, useBookmarkContext, useBookmarkInteraction } from "../model/Provider";
 import type { BookmarkFolder, BookmarkIconDisplayMode } from "../model/types";
 import { useAddForm } from "../model/useAddForm";
 import { useDndMove } from "../model/useDndMove";
@@ -68,7 +68,7 @@ type BookmarkProps = {
   visibleFolders: BookmarkFolder[];
 };
 
-type ContentProps = Pick<BookmarkProps, "rootTitle" | "selectedLocationId" | "settings">;
+type ContentProps = Pick<BookmarkProps, "folders" | "rootTitle" | "selectedLocationId" | "settings" | "visibleFolders">;
 
 type RootFolderProps = {
   parentId: string;
@@ -96,17 +96,21 @@ export function Bookmark({
         folders={folders}
         isEditMode={isEditMode}
         onBookmarksChange={onBookmarksChange}
-        visibleFolders={visibleFolders}
       >
-        <Content settings={settings} rootTitle={rootTitle} selectedLocationId={selectedLocationId} />
+        <Content
+          folders={folders}
+          visibleFolders={visibleFolders}
+          settings={settings}
+          rootTitle={rootTitle}
+          selectedLocationId={selectedLocationId}
+        />
       </BookmarkProvider>
     </div>
   );
 }
 
-function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
-  const { activeBookmark, editor, folders, isEditMode, onBookmarksChange, setActiveBookmark, visibleFolders } =
-    useBookmarkContext();
+function Content({ folders, rootTitle, selectedLocationId, settings, visibleFolders }: ContentProps) {
+  const { onBookmarksChange } = useBookmarkContext();
   const isFilled = useRowFill();
   useDndMove({ folders, onBookmarksChange });
 
@@ -116,10 +120,10 @@ function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
     settings.initialColumns,
   ).columns.flat();
   const orderedFolders = orderedIds.map((id) => visibleFolders.find((folder) => folder.id === id)!);
-  useKeyboardNavigation({ isEditMode, activeBookmark, editor, setActiveBookmark, visibleFolders: orderedFolders });
 
   return (
     <div {...stylex.props(styles.body)}>
+      <KeyboardNavigation folders={orderedFolders} />
       {visibleFolders.length > 1 ? <FolderContents folders={orderedFolders} /> : null}
       <ScrollArea xstyle={styles.scroll} scrollbars="both">
         <ScrollAreaViewport id="bookmark-content" tabIndex={-1} data-bookmark-scroll="">
@@ -142,6 +146,14 @@ function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
       </ScrollArea>
     </div>
   );
+}
+
+/** The keys of the list. It is a component of its own so that the folders do not render again with each key or letter. */
+function KeyboardNavigation({ folders }: { folders: readonly BookmarkFolder[] }) {
+  const { isEditMode } = useBookmarkContext();
+  useKeyboardNavigation({ ...useBookmarkInteraction(), isEditMode, visibleFolders: folders });
+
+  return null;
 }
 
 function RootFolder({ parentId, title }: RootFolderProps) {
