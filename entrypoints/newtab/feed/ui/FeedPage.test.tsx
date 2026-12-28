@@ -1015,20 +1015,27 @@ test("a long list has every post's link, completes a post when it comes near, an
   await waitFor(() => expect(getAllByRole("article")).toHaveLength(90));
   const posts = getAllByRole("article");
   expect(posts.every((post) => post.querySelector("a[data-feed-post] h3"))).toBe(true);
-  expect(posts[0]!.querySelector('[role="checkbox"]')).not.toBeNull();
+  const isComplete = (post: Element) =>
+    post.querySelector('[role="checkbox"]') !== null && post.querySelector("button") !== null;
+  expect(isComplete(posts[0]!)).toBe(true);
   const far = posts[80]!;
   expect(far.querySelector('[role="checkbox"], button, img')).toBeNull();
 
-  const link = far.querySelector("a")!;
-  link.focus();
   report(far, false);
-  expect(far.querySelector('[role="checkbox"]')).toBeNull();
+  expect(isComplete(far)).toBe(false);
   report(far, true);
-  expect(far.querySelector('[role="checkbox"]')).not.toBeNull();
-  expect(far.querySelector("button")).not.toBeNull();
+  expect(isComplete(far)).toBe(true);
   expect(far.querySelector("img")).not.toBeNull();
-  expect(document.activeElement).toBe(link);
 
+  // Focus does not wait for the observer: Tab and Shift+Tab must find the controls of the posts beside this one.
+  const link = posts[40]!.querySelector("a")!;
+  act(() => link.focus());
+  expect(posts.slice(38, 43).map(isComplete)).toEqual([false, true, true, true, false]);
+  expect(document.activeElement).toBe(link);
+  expect(isComplete(posts[89]!)).toBe(true);
+
+  // Selecting and marking work on all the posts, complete or not.
+  expect(posts.filter(isComplete).length).toBeLessThan(20);
   fireEvent.click(getByRole("checkbox", { name: "Select all posts" }));
   fireEvent.click(getByRole("button", { name: "Mark as read" }));
   await waitFor(() => expect(posts.every((post) => post.hasAttribute("data-read"))).toBe(true));

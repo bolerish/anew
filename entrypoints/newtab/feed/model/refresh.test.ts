@@ -6,7 +6,7 @@ import { preferenceDefaults, preferenceStorage } from "~shared/lib/preferences";
 import { browser } from "#imports";
 
 import { mergeItems, refreshFeeds, takeNotFeeds } from "./refresh";
-import { feedCacheStorage, sourcesStorage } from "./store";
+import { feedCacheStorage, leftResultsStorage, sourcesStorage } from "./store";
 
 /** Pretend the saved feeds were fetched a while ago. */
 async function ageCache(ms: number) {
@@ -451,4 +451,125 @@ test("when a batch does not fit in storage, the feeds that fit are saved, and no
     vi.useRealTimers();
   }
   expect(Object.keys(await feedCacheStorage.getValue())).toEqual([keys[0], keys[2]]);
+});
+
+/** What this run and another tab each got for one feed that was saved with the post "old" before both. */
+type Outcome = "downloaded" | "unchanged" | "failed";
+const outcomes: Outcome[] = ["downloaded", "unchanged", "failed"];
+const cases = outcomes.flatMap((mine) =>
+  outcomes.flatMap((theirs) => [1000, -60_000].map((clock) => ({ mine, theirs, clock }))),
+);
+
+test.each(cases)(
+  "no downloaded post is lost: this run $mine, another tab $theirs, its clock $clock ms away",
+  async ({ mine, theirs, clock }) => {
+    const { keys } = await follow("feed");
+    const key = keys[0]!;
+    await feedCacheStorage.setValue({ [key]: savedFeed(5, "old") });
+    const answer = Promise.withResolvers<void>();
+    const fetchFeed = vi.fn<typeof fetch>(async () => {
+      await answer.promise;
+      if (mine === "failed") throw new TypeError("offline");
+      return mine === "unchanged" ? new Response(null, { status: 304 }) : new Response(RSS("mine"));
+    });
+    vi.stubGlobal("fetch", fetchFeed);
+
+    const running = refreshFeeds();
+    await waitFor(() => expect(fetchFeed).toHaveBeenCalledTimes(1));
+    const other = savedFeed(Date.now() + clock, ...(theirs === "downloaded" ? ["theirs"] : ["old"]));
+    await feedCacheStorage.setValue({ [key]: { ...other, error: theirs === "failed" ? "network" : null } });
+    answer.resolve();
+    await running;
+
+    const state = (await feedCacheStorage.getValue())[key]!;
+    const titles = new Set(state.items.map((item) => item.title));
+    expect(titles.has("mine post")).toBe(mine === "downloaded");
+    expect(titles.has("theirs")).toBe(theirs === "downloaded");
+    // The posts from before only stay when nobody downloaded the feed again.
+    expect(titles.has("old")).toBe(mine !== "downloaded" && theirs !== "downloaded");
+    expect(state.error).toBe(mine === "failed" && theirs === "failed" ? "network" : null);
+  },
+);
+
+test("a feed that another tab has just read is not switched off", async () => {
+  const { keys } = await follow("feed");
+  const answer = Promise.withResolvers<void>();
+  const fetchFeed = vi.fn<typeof fetch>(async () => {
+    await answer.promise;
+    return new Response("<!doctype html><html><body>Sign in to this network</body></html>");
+  });
+  vi.stubGlobal("fetch", fetchFeed);
+
+  const running = refreshFeeds();
+  await waitFor(() => expect(fetchFeed).toHaveBeenCalledTimes(1));
+  await feedCacheStorage.setValue({ [keys[0]!]: savedFeed(Date.now(), "theirs") });
+  answer.resolve();
+  await running;
+
+  expect((await feedCacheStorage.getValue())[keys[0]!]?.items[0]?.id).toBe("theirs");
+  expect((await sourcesStorage.getValue()).disabled).toEqual([]);
+  expect(takeNotFeeds()).toEqual([]);
+});
+
+test("a feed switched off during a run keeps its posts, and one moved to a new address leaves no old copy", async () => {
+  const { keys } = await follow("off", "moved");
+  const answer = Promise.withResolvers<void>();
+  const fetchFeed = vi.fn<typeof fetch>(async (input) => {
+    await answer.promise;
+    return new Response(RSS(String(input).includes("off") ? "off" : "moved"));
+  });
+  vi.stubGlobal("fetch", fetchFeed);
+
+  const running = refreshFeeds();
+  await waitFor(() => expect(fetchFeed).toHaveBeenCalledTimes(2));
+  await sourcesStorage.setValue({ folderIds: ["20"], disabled: [keys[0]!] });
+  vi.mocked(browser.bookmarks.getTree).mockResolvedValue(
+    treeWith(mark("100", "off", keys[0]!), mark("101", "moved", "https://new.example/rss")) as never,
+  );
+  // Another tab has already loaded the new address.
+  await feedCacheStorage.setValue({ "https://new.example/rss": savedFeed(Date.now(), "at the new address") });
+  answer.resolve();
+  await running;
+
+  const saved = await feedCacheStorage.getValue();
+  expect(Object.keys(saved).toSorted()).toEqual(["https://new.example/rss", keys[0]]);
+  expect(saved[keys[0]!]?.items[0]?.title).toBe("off post");
+  expect((await sourcesStorage.getValue()).disabled).toEqual([keys[0]]);
+});
+
+test("a page that closes during a run leaves its results in one write, and the next run saves them", async () => {
+  const { keys } = await follow("quick", "waiting", "stuck");
+  await feedCacheStorage.setValue(Object.fromEntries(keys.map((key) => [key, savedFeed(0, "old")])));
+  const second = Promise.withResolvers<void>();
+  const never = Promise.withResolvers<void>();
+  const fetchFeed = vi.fn<typeof fetch>(async (input) => {
+    if (String(input) === keys[1]) await second.promise;
+    if (String(input) === keys[2]) await never.promise;
+    return new Response(RSS("new"));
+  });
+  vi.stubGlobal("fetch", fetchFeed);
+
+  const running = refreshFeeds();
+  await waitFor(async () => expect((await feedCacheStorage.getValue())[keys[0]!]!.fetchedAt).toBeGreaterThan(0));
+  second.resolve();
+  // The second result now waits for the next batch.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  window.dispatchEvent(new Event("pagehide"));
+  const left = await leftResultsStorage.getValue();
+  expect(left?.results.map((result) => result.key)).toEqual([keys[1]]);
+
+  // The page came back after all: it saves everything itself and leaves nothing behind.
+  never.resolve();
+  await running;
+  expect(await leftResultsStorage.getValue()).toBeNull();
+
+  // The page really closed: the cache is as it was, and another page starts a run.
+  await feedCacheStorage.setValue({ [keys[1]!]: savedFeed(0, "old") });
+  await leftResultsStorage.setValue(left);
+  await follow("waiting");
+  fetchFeed.mockClear();
+  await refreshFeeds();
+  expect((await feedCacheStorage.getValue())[keys[1]!]?.items.map((item) => item.title)).toEqual(["new post"]);
+  expect(fetchFeed).not.toHaveBeenCalled();
+  expect(await leftResultsStorage.getValue()).toBeNull();
 });

@@ -9,7 +9,7 @@ import {
 } from "@bolerish/tokens/semantic.stylex";
 import { Checkbox } from "@bolerish/ui/checkbox";
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import type { Language } from "~shared/lib/preferences";
 
 import { isGif } from "../lib/image";
@@ -134,7 +134,8 @@ type FeedCardProps = {
   /** Whether a GIF moves by itself. */
   gifAutoplay: boolean;
   selectLabel: string;
-  /** Show all of the post from the start, for the posts on the first screen. */
+  scrollArea: RefObject<HTMLElement | null>;
+  /** Show all of the post at once, without waiting for it to come near the visible part of the scroll area. */
   complete: boolean;
   read: boolean;
   selected: boolean;
@@ -159,6 +160,7 @@ export function FeedCard({
   language,
   gifAutoplay,
   selectLabel,
+  scrollArea,
   complete,
   read,
   selected,
@@ -170,7 +172,7 @@ export function FeedCard({
   onToggleRead,
   onUnfollow,
 }: FeedCardProps) {
-  const { ref, near } = useNearView(complete);
+  const { ref, near } = useNearView(scrollArea, complete);
   // A GIF that does not play by itself moves while the post is hovered or has focus.
   const [attended, setAttended] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
