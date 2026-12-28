@@ -107,7 +107,7 @@ export function Bookmark({
 function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
   const { activeBookmark, editor, folders, isEditMode, onBookmarksChange, setActiveBookmark, visibleFolders } =
     useBookmarkContext();
-  const { isFilled, fillRows } = useRowFill();
+  const isFilled = useRowFill();
   useDndMove({ folders, onBookmarksChange });
 
   const orderedIds = resolveColumnLayout(
@@ -116,18 +116,11 @@ function Content({ rootTitle, selectedLocationId, settings }: ContentProps) {
     settings.initialColumns,
   ).columns.flat();
   const orderedFolders = orderedIds.map((id) => visibleFolders.find((folder) => folder.id === id)!);
-  useKeyboardNavigation({
-    isEditMode,
-    activeBookmark,
-    editor,
-    setActiveBookmark,
-    visibleFolders: orderedFolders,
-    fillRows,
-  });
+  useKeyboardNavigation({ isEditMode, activeBookmark, editor, setActiveBookmark, visibleFolders: orderedFolders });
 
   return (
     <div {...stylex.props(styles.body)}>
-      {visibleFolders.length > 1 ? <FolderContents folders={orderedFolders} fillRows={fillRows} /> : null}
+      {visibleFolders.length > 1 ? <FolderContents folders={orderedFolders} /> : null}
       <ScrollArea xstyle={styles.scroll} scrollbars="both">
         <ScrollAreaViewport id="bookmark-content" tabIndex={-1} data-bookmark-scroll="">
           <ScrollAreaContent xstyle={styles.content}>

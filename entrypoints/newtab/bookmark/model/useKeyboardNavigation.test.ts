@@ -28,7 +28,6 @@ test("arrows skip collapsed items and move across adjacent columns", () => {
         editor,
         setActiveBookmark: selected,
         visibleFolders: [folder],
-        fillRows: () => {},
       });
     },
     { initialProps: { activeBookmark: null as InlineEditingBookmark | null } },

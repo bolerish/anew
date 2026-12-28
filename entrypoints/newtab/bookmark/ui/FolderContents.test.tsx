@@ -23,13 +23,13 @@ test("keeps the clicked folder active through automatic scroll events and resume
     scroll.append(element);
   }
   document.body.append(scroll);
-  const { getByRole, rerender } = render(<FolderContents folders={folders} fillRows={() => {}} />);
+  const { getByRole, rerender } = render(<FolderContents folders={folders} />);
   const work = getByRole("button", { name: "Work" });
   const learn = getByRole("button", { name: "Learn" });
   expect(learn.getAttribute("aria-current")).toBe("location");
   fireEvent.click(work);
   fireEvent.scroll(scroll);
-  rerender(<FolderContents folders={[...folders]} fillRows={() => {}} />);
+  rerender(<FolderContents folders={[...folders]} />);
   fireEvent.scroll(scroll);
   expect(work.getAttribute("aria-current")).toBe("location");
   expect(learn.hasAttribute("aria-current")).toBe(false);

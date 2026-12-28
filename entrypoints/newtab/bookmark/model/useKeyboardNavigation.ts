@@ -1,15 +1,13 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect } from "react";
 import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 
 import type { BookmarkContextValue } from "./Provider";
+import { findRow } from "./useRowFill";
 
 type UseBookmarkKeyboardNavigationInput = Pick<
   BookmarkContextValue,
   "isEditMode" | "activeBookmark" | "editor" | "setActiveBookmark" | "visibleFolders"
-> & {
-  /** Builds the rows that are not in the page yet, so an arrow can reach them. */
-  fillRows: () => void;
-};
+>;
 
 export function useKeyboardNavigation({
   isEditMode,
@@ -17,10 +15,8 @@ export function useKeyboardNavigation({
   editor,
   setActiveBookmark,
   visibleFolders,
-  fillRows,
 }: UseBookmarkKeyboardNavigationInput) {
   const keyboardItems = visibleFolders.flatMap((folder) => folder.items);
-  const fill = useEffectEvent(fillRows);
 
   useEffect(() => {
     if (keyboardItems.length === 0 || activeBookmark?.kind !== "item") {
@@ -55,10 +51,9 @@ export function useKeyboardNavigation({
         return;
       }
 
-      if (e.key.startsWith("Arrow")) fill();
-      const navigationItems = keyboardItems.filter(
-        (item) => document.getElementById(`bookmark-${item.id}`)?.getClientRects().length,
-      );
+      if (!e.key.startsWith("Arrow") && !(e.key === "Enter" && activeBookmark)) return;
+
+      const navigationItems = keyboardItems.filter((item) => findRow(`bookmark-${item.id}`)?.getClientRects().length);
       if (editor.inlineEditingBookmark || navigationItems.length === 0) {
         return;
       }
@@ -67,8 +62,7 @@ export function useKeyboardNavigation({
         activeBookmark?.kind === "item" ? navigationItems.findIndex((item) => item.id === activeBookmark.id) : -1;
 
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        const current =
-          activeItemIndex >= 0 ? document.getElementById(`bookmark-${navigationItems[activeItemIndex].id}`) : null;
+        const current = activeItemIndex >= 0 ? findRow(`bookmark-${navigationItems[activeItemIndex].id}`) : null;
         const column = current?.closest("[data-bookmark-column]");
         if (!current || !column?.parentElement) return;
         const columns = [...column.parentElement.querySelectorAll(":scope > [data-bookmark-column]")];
@@ -78,7 +72,7 @@ export function useKeyboardNavigation({
         let nearest = null;
         let distance = Infinity;
         for (const item of navigationItems) {
-          const element = document.getElementById(`bookmark-${item.id}`);
+          const element = findRow(`bookmark-${item.id}`);
           if (!element || !destination.contains(element)) continue;
           const delta = Math.abs(element.getBoundingClientRect().top - top);
           if (delta < distance) {
@@ -89,7 +83,7 @@ export function useKeyboardNavigation({
         if (nearest) {
           e.preventDefault();
           setActiveBookmark({ kind: "item", id: nearest.id });
-          document.getElementById(`bookmark-${nearest.id}`)?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
+          findRow(`bookmark-${nearest.id}`)?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
         }
         return;
       }
@@ -99,7 +93,7 @@ export function useKeyboardNavigation({
         const nextIndex = activeItemIndex < 0 ? 0 : Math.min(navigationItems.length - 1, activeItemIndex + 1);
         const item = navigationItems[nextIndex];
         setActiveBookmark({ kind: "item", id: item.id });
-        document.getElementById(`bookmark-${item.id}`)?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
+        findRow(`bookmark-${item.id}`)?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
         return;
       }
 
@@ -108,7 +102,7 @@ export function useKeyboardNavigation({
         const nextIndex = activeItemIndex < 0 ? navigationItems.length - 1 : Math.max(0, activeItemIndex - 1);
         const item = navigationItems[nextIndex];
         setActiveBookmark({ kind: "item", id: item.id });
-        document.getElementById(`bookmark-${item.id}`)?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
+        findRow(`bookmark-${item.id}`)?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
         return;
       }
 

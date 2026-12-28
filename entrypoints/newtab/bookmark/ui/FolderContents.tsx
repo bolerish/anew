@@ -48,13 +48,7 @@ const styles = stylex.create({
   },
   currentLine: { width: spacingVars.space6, backgroundColor: colorVars.fgPrimary },
 });
-type FolderContentsProps = {
-  folders: readonly BookmarkFolder[];
-  /** Builds the rows that are not in the page yet, so a folder far down can be scrolled to. */
-  fillRows: () => void;
-};
-
-export function FolderContents({ folders, fillRows }: FolderContentsProps) {
+export function FolderContents({ folders }: { folders: readonly BookmarkFolder[] }) {
   const labels = useLanguage().settings;
   const { active, focusFolder } = useFolderNavigation(folders);
 
@@ -74,10 +68,7 @@ export function FolderContents({ folders, fillRows }: FolderContentsProps) {
                     type="button"
                     aria-label={folder.displayTitle}
                     aria-current={active === folder.id ? "location" : undefined}
-                    onClick={() => {
-                      fillRows();
-                      focusFolder(folder.id);
-                    }}
+                    onClick={() => focusFolder(folder.id)}
                   >
                     <span
                       aria-hidden="true"
