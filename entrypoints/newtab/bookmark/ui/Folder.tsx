@@ -132,6 +132,8 @@ const styles = stylex.create({
 type FolderProps = {
   folder: BookmarkFolder;
   parentId: string;
+  /** How many of the bookmarks to show while the page builds the rest. All of them when it is not set. */
+  firstRows?: number;
   onMove: (direction: "down" | "up") => void;
 };
 
@@ -140,7 +142,7 @@ type ItemStartDropZoneProps = {
   onDropIndexChange: (index: number | null) => void;
 };
 
-export function Folder({ folder, parentId, onMove }: FolderProps) {
+export function Folder({ folder, parentId, firstRows, onMove }: FolderProps) {
   const UI_LANGUAGE = useLanguage();
   const { folderDividers } = usePreferences();
   const { isEditMode, onBookmarksChange } = useBookmarkContext();
@@ -193,7 +195,7 @@ export function Folder({ folder, parentId, onMove }: FolderProps) {
                 <Subfolders subfolders={folder.subfolders} xstyle={view === "list" ? styles.list : undefined} />
                 <div {...stylex.props(styles.items, view === "icons" ? styles.iconGrid : styles.list)}>
                   {view === "list" ? <ItemStartDropZone folderId={folder.id} onDropIndexChange={setDropIndex} /> : null}
-                  {folder.items.map((item, itemIndex) => (
+                  {folder.items.slice(0, firstRows).map((item, itemIndex) => (
                     <Fragment key={item.id}>
                       {view === "list" ? <ItemDropPlaceholder isActive={activeDropIndex === itemIndex} /> : null}
                       <Item

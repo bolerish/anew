@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { resolveActiveFolder } from "../lib/active-folder";
 import type { BookmarkFolder } from "./types";
+import { findBuiltRow, findRow } from "./useRowFill";
 
 const FOLDER_HIGHLIGHT_DURATION_MS = 1500;
 
@@ -25,12 +26,10 @@ export function useFolderNavigation(folders: readonly BookmarkFolder[]) {
     function update() {
       if (navigating.current && folders.some((folder) => folder.id === selectedFolder.current)) return;
       const top = scroll!.getBoundingClientRect().top;
-      const selectedColumn = document
-        .getElementById(`folder-${selectedFolder.current}`)
-        ?.closest("[data-bookmark-column]");
+      const selectedColumn = findBuiltRow(`folder-${selectedFolder.current}`)?.closest("[data-bookmark-column]");
       const positions: { id: string; top: number }[] = [];
       for (const folder of folders) {
-        const element = document.getElementById(`folder-${folder.id}`);
+        const element = findBuiltRow(`folder-${folder.id}`);
         if (!element || (selectedColumn && element.closest("[data-bookmark-column]") !== selectedColumn)) continue;
         positions.push({ id: folder.id, top: scroll!.scrollTop + element.getBoundingClientRect().top - top });
       }
@@ -72,7 +71,7 @@ export function useFolderNavigation(folders: readonly BookmarkFolder[]) {
   function focusFolder(id: string) {
     selectedFolder.current = id;
     navigating.current = true;
-    const target = document.getElementById(`folder-${id}`);
+    const target = findRow(`folder-${id}`);
     target?.scrollIntoView({
       block: "start",
       inline: "nearest",

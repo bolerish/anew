@@ -172,6 +172,48 @@ export const Item = memo(function Item({
 
   const { deleteItem, moveItem } = useItemActions({ item, itemIndex });
 
+  const link = (
+    <a
+      aria-label={label}
+      title={label}
+      href={item.url}
+      onClick={isEditMode ? openEditor : undefined}
+      {...stylex.props(
+        styles.linkArea,
+        displayMode !== "icons" && (showBookmarkIcon ? rowStyles.columns : styles.withoutIcon),
+        displayMode === "icons" && tileStyles.content,
+        displayMode === "icons" && iconMarker && styles.tileMarkerContent,
+      )}
+    >
+      {showBookmarkIcon ? (
+        <ItemIcon icon={icon} label={label} marker={iconMarker} size={displayMode === "icons" ? "grid" : "default"} />
+      ) : null}
+      {!hideTitle ? (
+        <span
+          {...stylex.props(
+            rowStyles.labelInset,
+            styles.link,
+            Boolean(domain) && styles.labelWithUrl,
+            displayMode === "icons" && iconMode === "original" && tileStyles.label,
+            displayMode === "icons" && !iconMarker && styles.tileLink,
+          )}
+        >
+          {domain ? (
+            <>
+              <span {...stylex.props(styles.titleText)}>{label}</span>
+              <span {...stylex.props(styles.domain)}>· {domain}</span>
+            </>
+          ) : (
+            label
+          )}
+        </span>
+      ) : (
+        // Keeps the room the name takes, so the icon stays where it is without the name.
+        <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
+      )}
+    </a>
+  );
+
   return (
     <div
       id={`bookmark-${item.id}`}
@@ -206,59 +248,17 @@ export const Item = memo(function Item({
             ]}
           >
             <ItemContent xstyle={[styles.titleArea, displayMode === "icons" && styles.tileTitleArea]}>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <a
-                        aria-label={label}
-                        title={label}
-                        href={item.url}
-                        onClick={isEditMode ? openEditor : undefined}
-                        {...stylex.props(
-                          styles.linkArea,
-                          displayMode !== "icons" && (showBookmarkIcon ? rowStyles.columns : styles.withoutIcon),
-                          displayMode === "icons" && tileStyles.content,
-                          displayMode === "icons" && iconMarker && styles.tileMarkerContent,
-                        )}
-                      >
-                        {showBookmarkIcon ? (
-                          <ItemIcon
-                            icon={icon}
-                            label={label}
-                            marker={iconMarker}
-                            size={displayMode === "icons" ? "grid" : "default"}
-                          />
-                        ) : null}
-                        {!hideTitle ? (
-                          <span
-                            {...stylex.props(
-                              rowStyles.labelInset,
-                              styles.link,
-                              Boolean(domain) && styles.labelWithUrl,
-                              displayMode === "icons" && iconMode === "original" && tileStyles.label,
-                              displayMode === "icons" && !iconMarker && styles.tileLink,
-                            )}
-                          >
-                            {domain ? (
-                              <>
-                                <span {...stylex.props(styles.titleText)}>{label}</span>
-                                <span {...stylex.props(styles.domain)}>· {domain}</span>
-                              </>
-                            ) : (
-                              label
-                            )}
-                          </span>
-                        ) : (
-                          // Keeps the room the name takes, so the icon stays where it is without the name.
-                          <span aria-hidden="true" {...stylex.props(tileStyles.label)} />
-                        )}
-                      </a>
-                    }
-                  />
-                  {hideTitle ? <TooltipContent>{label}</TooltipContent> : null}
-                </Tooltip>
-              </TooltipProvider>
+              {/* Only a tile without its name needs one: a tooltip for every row slows a page of many bookmarks. */}
+              {hideTitle ? (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger render={link} />
+                    <TooltipContent>{label}</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : (
+                link
+              )}
             </ItemContent>
             <ItemActions
               xstyle={[styles.actions, styles.actionVisibility, displayMode === "icons" && styles.floatingActions]}

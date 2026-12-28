@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { updateItem, updateTitle } from "../api/update";
 import { canNormalizeUrl } from "../lib/url";
 import { isRootBookmarkFolder, type BookmarkFolder, type BookmarkItem, type InlineEditingBookmark } from "./types";
+import { findRow } from "./useRowFill";
 
 /** What the title editor needs of a folder: a folder of a section, or one listed inside another. */
 type EditableFolder = Pick<BookmarkFolder, "id" | "parentId" | "title">;
@@ -122,7 +123,7 @@ export function useEditor() {
   function closeInlineEditor() {
     const current = currentInlineEditorRef.current;
     const prefix = current?.kind === "item" ? "bookmark" : "folder";
-    const targetId = current ? `${prefix}-${current.id}` : null;
+    const targetId = current ? (`${prefix}-${current.id}` as const) : null;
     setInlineEditingBookmarkState(null);
     setInlineTitle("");
     setInlineUrl("");
@@ -131,7 +132,7 @@ export function useEditor() {
     // away: its form is a popover, and a ring around the tile after Escape reads as a leftover of the form.
     if (targetId)
       requestAnimationFrame(() => {
-        const target = document.getElementById(targetId);
+        const target = findRow(targetId);
         if (target?.hasAttribute("data-form-popover")) return;
         target?.querySelector<HTMLElement>("a[href], [data-folder-trigger]")?.focus({ preventScroll: true });
       });

@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const b64 = async (p) => `data:image/png;base64,${(await readFile(p)).toString("base64")}`;
 const [logo, rss, bm] = await Promise.all([
-  "/Users/jeongmin-yeong/Developer.localized/bolerish/anew/public/logo.png", "raw-rss.png", "raw-bookmarks.png",
+  "/Users/jeongmin-yeong/Developer.localized/bolerish/anew/assets/logo.png", "raw-rss.png", "raw-bookmarks.png",
 ].map(b64));
 const browser = await chromium.launch({
   executablePath: "/Users/jeongmin-yeong/Library/Caches/ms-playwright/chromium-1155/chrome-mac/Chromium.app/Contents/MacOS/Chromium",

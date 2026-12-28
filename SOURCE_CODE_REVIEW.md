@@ -8,7 +8,7 @@ contacts.
 
 - Node.js 24.15.0. The repository pins it in `.node-version`, which this
   archive leaves out with the other dotfiles.
-- pnpm 10.27.0, as pinned by `packageManager` in `package.json`. With
+- pnpm 12.21.0, as pinned by `packageManager` in `package.json`. With
   Corepack enabled (`corepack enable`), running `pnpm` in this folder uses that
   version.
 - macOS, Linux, or Windows. The build needs no other system tools.
@@ -46,7 +46,7 @@ Vite. The Vite pipeline does three things beyond bundling:
 
 WXT then writes `manifest.json` from `wxt.config.ts` and zips the output. The
 source is TypeScript and TSX under `entrypoints/`, with static files under
-`public/`.
+`public/`. The build generates the add-on icons from `assets/logo.png`.
 
 ## Network access
 

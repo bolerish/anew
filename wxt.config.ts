@@ -13,7 +13,7 @@ export default defineConfig({
   manifestVersion: 3,
 
   autoIcons: {
-    baseIconPath: path.resolve(__dirname, "public/logo.png"),
+    baseIconPath: path.resolve(__dirname, "assets/logo.png"),
     developmentIndicator: false,
     sizes: [16, 32, 48, 96, 128],
   },
@@ -65,10 +65,12 @@ export default defineConfig({
       "*.md",
       "package.json",
       "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
       "tsconfig.json",
       "types.d.ts",
       "wxt.config.ts",
       "entrypoints/**",
+      "assets/**",
       "public/**",
     ],
   },

@@ -1,6 +1,7 @@
 import { spacingVars } from "@bolerish/tokens/semantic.stylex";
 import {
   Combobox,
+  ComboboxCollection,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
@@ -10,6 +11,7 @@ import {
 import { Kbd } from "@bolerish/ui/kbd";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 import { inputFocusStyles } from "~shared/styles/input-focus";
 
@@ -23,6 +25,9 @@ const styles = stylex.create({
   form: { marginInline: spacingVars.space4, flexShrink: 0 },
   formFlushEnd: { marginInlineEnd: 0 },
 });
+
+/** Results mounted at first, and added each time the reader gets near the end of the mounted ones. */
+const RESULTS_STEP = 50;
 
 type SearchFieldProps<T> = {
   ariaLabel: string;
@@ -62,6 +67,7 @@ export function SearchField<T>({
   flushEnd = false,
 }: SearchFieldProps<T>) {
   const [open, setOpen] = useState(false);
+  const [mountedCount, setMountedCount] = useState(RESULTS_STEP);
   const highlighted = useRef<T | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -87,12 +93,23 @@ export function SearchField<T>({
     }
   }, []);
 
+  const changeValue = (next: string) => {
+    onValueChange(next);
+    setMountedCount(RESULTS_STEP);
+    highlighted.current = undefined;
+  };
+
   const handleKeyDown: NonNullable<ComponentProps<typeof ComboboxInput>["onKeyDown"]> = (e) => {
     if (e.nativeEvent.isComposing) return;
     if (e.key === "Enter" && !highlighted.current) {
       e.preventDefault();
       e.preventBaseUIHandler();
       onSubmit?.();
+      return;
+    }
+    if (e.key === "ArrowUp" && !highlighted.current && mountedCount < items.length) {
+      // Up from the field goes to the last result, so that one must be in the list before the combobox moves.
+      flushSync(() => setMountedCount(items.length));
       return;
     }
     if (e.key !== "Escape") {
@@ -103,27 +120,26 @@ export function SearchField<T>({
     e.stopPropagation();
     inputRef.current?.blur();
     setOpen(false);
-    highlighted.current = undefined;
-    onValueChange("");
+    changeValue("");
   };
 
   return (
     <Combobox<T>
       items={items}
+      limit={mountedCount}
       filter={null}
       autoHighlight={false}
       highlightItemOnHover={false}
       value={null}
       inputValue={value}
-      onInputValueChange={(next) => {
-        onValueChange(next);
-        highlighted.current = undefined;
-      }}
+      onInputValueChange={changeValue}
       open={open && Boolean(value.trim())}
       onOpenChange={setOpen}
       itemToStringLabel={itemLabel}
-      onItemHighlighted={(item) => {
+      onItemHighlighted={(item, { index }) => {
         highlighted.current = item;
+        // Stay ahead of a held arrow key, which can outrun the scroll observer.
+        if (index >= mountedCount - RESULTS_STEP / 2) setMountedCount(mountedCount + RESULTS_STEP);
       }}
       onValueChange={(item) => {
         if (item) onSelect(item);
@@ -151,13 +167,63 @@ export function SearchField<T>({
       <ComboboxPopup xstyle={styles.popup}>
         <ComboboxEmpty>{emptyLabel}</ComboboxEmpty>
         <ComboboxList>
-          {(item: T) => (
-            <ComboboxItem key={itemKey(item)} value={item}>
-              {renderItem(item)}
-            </ComboboxItem>
-          )}
+          <ComboboxCollection>
+            {(item: T, index: number) => (
+              <Result
+                key={itemKey(item)}
+                item={item}
+                position={index + 1}
+                total={items.length}
+                renderItem={renderItem}
+              />
+            )}
+          </ComboboxCollection>
+          {mountedCount < items.length ? (
+            // A new key observes again, so results keep coming while the end is still in view.
+            <ResultsEnd key={mountedCount} onNear={() => setMountedCount(mountedCount + RESULTS_STEP)} />
+          ) : null}
         </ComboboxList>
       </ComboboxPopup>
     </Combobox>
   );
+}
+
+/** Its own component, so that mounting more results does not render the mounted ones again. */
+function Result<T>({
+  item,
+  position,
+  total,
+  renderItem,
+}: {
+  item: T;
+  position: number;
+  total: number;
+  renderItem: (item: T) => ReactNode;
+}) {
+  // Only some results are mounted, so each one states its place among all of them.
+  return (
+    <ComboboxItem value={item} aria-posinset={position} aria-setsize={total}>
+      {renderItem(item)}
+    </ComboboxItem>
+  );
+}
+
+/** Marks the end of the mounted results and reports when it is within one list height of the visible part. */
+function ResultsEnd({ onNear }: { onNear: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const end = ref.current;
+    if (!end) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) onNear();
+      },
+      { root: end.parentElement, rootMargin: "0px 0px 100% 0px" },
+    );
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [onNear]);
+
+  return <div ref={ref} aria-hidden="true" />;
 }
