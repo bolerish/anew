@@ -17,6 +17,8 @@ Released on 2026-12-28.
 - RSS opens faster and uses less memory when there are many posts. You can still
     search the page, jump to the end, and move through every post with the arrow
     keys.
+- With several new tabs open, RSS asks each site for new posts once instead of
+    once per tab. The posts still appear in every tab.
 
 ## Version v1.3.8
 
