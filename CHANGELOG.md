@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## Version v1.3.9
+
+Released on 2026-12-28.
 
 ### What got better
 
 <!-- prettier-ignore -->
+- New tabs open much faster when you have many bookmarks.
+- Renaming a bookmark and moving with the arrow keys no longer lag in a long
+    list.
+- Search keeps up while you type, even with thousands of bookmarks.
 - RSS no longer freezes the page while it looks for new posts. If you follow
     many feeds, new posts are now added about once a second instead of feed by
     feed.
