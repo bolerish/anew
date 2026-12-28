@@ -2,12 +2,14 @@ import { preferenceStorage, sanitizePreferences } from "~shared/lib/preferences"
 
 import { browser } from "#imports";
 
-import { FeedLoadError } from "../api/load";
+import { FeedLoadError, type ServerState } from "../api/load";
 import { hasFeedAccess } from "../api/permission";
 import { loadResolvedFeed, type ResolvedFeed } from "../api/resolve";
 import type { ParsedItem } from "../lib/parse";
 import { deriveSources, type FeedSource, type SourceSet } from "../lib/sources";
+import { loadInQueue } from "./loadQueue";
 import { pruneReadState } from "./read";
+import { refreshInTurn } from "./refreshTurn";
 import {
   changeFeedCache,
   changeSources,
@@ -26,7 +28,6 @@ export const MIN_REFETCH_MS = 2 * 60 * 1000;
 /** Pages that turned out not to be feeds are checked again rarely. */
 export const NOT_A_FEED_STALE_MS = 24 * 60 * 60 * 1000;
 export const MAX_ITEMS_PER_FEED = 30;
-const CONCURRENCY = 4;
 /** Results are saved together, this long apart: every save makes each open page read and show all the posts again. */
 const SAVE_INTERVAL_MS = 1000;
 
@@ -43,11 +44,13 @@ export function takeNotFeeds(): string[] {
 
 /**
  * Refresh feeds whose cache is stale, or all of them when forced.
- * A call made during a run waits for it and then runs again, so feeds added in the meantime are not missed.
+ * A call made during a run, here or in another tab, waits for it and then runs again, so feeds added in the meantime
+ * are not missed.
  */
 export function refreshFeeds(force = false): Promise<void> {
   if (running) return running.then(() => refreshFeeds(force));
-  const current = run(force).finally(() => {
+  const askedAt = Date.now();
+  const current = refreshInTurn(() => run(force, askedAt)).finally(() => {
     running = null;
   });
   running = current.catch(() => {});
@@ -70,22 +73,25 @@ function isDue(state: FeedState | undefined, now: number, force: boolean, staleM
   return age > (state.error === "parse" || state.error === "tooLarge" ? NOT_A_FEED_STALE_MS : staleMs);
 }
 
-async function run(force: boolean) {
+async function run(force: boolean, askedAt: number) {
   await saveLeftResults();
   const sources = await readSources();
   const cache = sanitizeFeedCache(await feedCacheStorage.getValue());
+  // Another tab may have switched these off while this one waited. The reader may be looking at this one.
+  const offElsewhere = sources.feeds.filter(({ key, disabled }) => {
+    const state = cache[key];
+    return disabled && state?.error === "parse" && state.fetchedAt >= askedAt;
+  });
+  notFeeds.push(...offElsewhere.map((feed) => feed.title));
   const now = Date.now();
   const staleMs = sanitizePreferences(await preferenceStorage.getValue()).rssInterval * 60 * 1000;
   const queue = sources.feeds.filter((feed) => !feed.disabled && isDue(cache[feed.key], now, force, staleMs));
   const results = collectResults(cache);
-  const drain = async (): Promise<void> => {
-    const feed = queue.shift();
-    if (!feed) return;
-    results.add({ key: feed.key, title: feed.title, state: await refreshOne(feed, cache[feed.key]) });
-    return drain();
-  };
+  const hostOf = (feed: FeedSource) => new URL(addressOf(feed, cache[feed.key])).host;
   try {
-    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, drain));
+    await loadInQueue(queue, hostOf, async (feed, onServerState) => {
+      results.add({ key: feed.key, title: feed.title, state: await refreshOne(feed, cache[feed.key], onServerState) });
+    });
   } finally {
     await results.finish();
   }
@@ -212,10 +218,17 @@ function combine(mine: FeedState, theirs: FeedState, previous: FeedState | undef
   return missing.length === 0 ? base : { ...base, items: newestFirst([...base.items, ...missing]) };
 }
 
-async function refreshOne(source: FeedSource, previous: FeedState | undefined): Promise<FeedState> {
+/** Where the feed was last found, which may be another address than the bookmark's. */
+const addressOf = (source: FeedSource, previous: FeedState | undefined) => previous?.feedUrl ?? source.url;
+
+async function refreshOne(
+  source: FeedSource,
+  previous: FeedState | undefined,
+  onServerState: (state: ServerState) => void,
+): Promise<FeedState> {
   let next: FeedState;
   try {
-    const loaded = await load(previous?.feedUrl ?? source.url, source.url, previous);
+    const loaded = await load(addressOf(source, previous), source.url, previous, onServerState);
     if (loaded.type === "unchanged" && previous) {
       next = { ...previous, fetchedAt: Date.now(), error: null };
     } else if (loaded.type === "feed") {
@@ -250,12 +263,13 @@ async function load(
   address: string,
   original: string,
   previous: FeedState | undefined,
+  onServerState: (state: ServerState) => void,
 ): Promise<Extract<ResolvedFeed, { type: "feed" | "unchanged" }>> {
   if (!(await hasFeedAccess([address]))) throw new FeedLoadError("permission");
   // Validators only apply to the address they came from.
   const validators =
     previous?.feedUrl === address || (!previous?.feedUrl && address === original) ? previous : undefined;
-  const resolved = await loadResolvedFeed(address, validators);
+  const resolved = await loadResolvedFeed(address, validators, onServerState);
   // The bookmark's own page waits for access to its feed. A feed found earlier that now lists others is not RSS.
   if (resolved.type === "noAccess") {
     throw new FeedLoadError(address === original ? "permission" : "parse", resolved.urls[0]);

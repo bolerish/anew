@@ -1,16 +1,26 @@
 # Changelog
 
-## Unreleased
+## Version v1.3.9
+
+Released on 2026-12-28.
 
 ### What got better
 
 <!-- prettier-ignore -->
+- New tabs open much faster when you have many bookmarks.
+- Renaming a bookmark and moving with the arrow keys no longer lag in a long
+    list.
+- Search keeps up while you type, even with thousands of bookmarks.
 - RSS no longer freezes the page while it looks for new posts. If you follow
     many feeds, new posts are now added about once a second instead of feed by
     feed.
 - RSS opens faster and uses less memory when there are many posts. You can still
     search the page, jump to the end, and move through every post with the arrow
     keys.
+- With several new tabs open, RSS asks each site for new posts once instead of
+    once per tab. The posts still appear in every tab.
+- A site that does not answer no longer holds up the posts of the others. They
+    used to wait up to 15 seconds for it.
 
 ## Version v1.3.8
 
