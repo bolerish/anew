@@ -11,6 +11,8 @@
 - RSS opens faster and uses less memory when there are many posts. You can still
     search the page, jump to the end, and move through every post with the arrow
     keys.
+- A site that does not answer no longer holds up the posts of the others. They
+    used to wait up to 15 seconds for it.
 
 ## Version v1.3.8
 
