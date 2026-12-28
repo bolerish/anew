@@ -4,6 +4,9 @@ import { closePartialFeed } from "../lib/partial";
 import type { FeedError } from "../model/types";
 
 const TIMEOUT_MS = 15_000;
+/** A server that has not started to answer by now is silent. It may still answer before the timeout. */
+const SILENT_MS = 2_000;
+export type ServerState = "silent" | "answered";
 /** Only this much of a download is read: the newest posts come first, and some feeds are tens of megabytes. */
 const MAX_BYTES = 3_000_000;
 const ACCEPT =
@@ -46,17 +49,25 @@ async function readHead(response: Response, limit: number): Promise<{ text: stri
 /**
  * Download and parse one feed. A web page that advertises feeds resolves to their addresses instead.
  * Passing the validators from the last download makes the server answer "not modified" when nothing changed.
+ * `onServerState` hears when the server has been silent for a while, and when it starts its answer.
  */
-export async function loadFeed(url: string, previous?: Partial<Validators>): Promise<LoadedFeed> {
+export async function loadFeed(
+  url: string,
+  previous?: Partial<Validators>,
+  onServerState: (state: ServerState) => void = () => {},
+): Promise<LoadedFeed> {
   let text: string;
   let truncated: boolean;
   let finalUrl = url;
   let validators: Validators = { etag: null, lastModified: null };
+  const silent = setTimeout(() => onServerState("silent"), SILENT_MS);
   try {
     const headers: Record<string, string> = { accept: ACCEPT };
     if (previous?.etag) headers["if-none-match"] = previous.etag;
     if (previous?.lastModified) headers["if-modified-since"] = previous.lastModified;
     const response = await fetch(url, { credentials: "omit", headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    clearTimeout(silent);
+    onServerState("answered");
     if (response.status === 304) return { type: "unchanged" };
     if (!response.ok) throw new FeedLoadError("network");
     ({ text, truncated } = await readHead(response, MAX_BYTES));
@@ -64,6 +75,8 @@ export async function loadFeed(url: string, previous?: Partial<Validators>): Pro
     validators = { etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") };
   } catch (error) {
     throw error instanceof FeedLoadError ? error : new FeedLoadError("network");
+  } finally {
+    clearTimeout(silent);
   }
   if (looksLikeHtml(text)) {
     const urls = discoverFeedUrls(text, finalUrl);

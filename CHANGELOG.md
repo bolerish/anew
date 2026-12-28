@@ -19,6 +19,8 @@ Released on 2026-12-28.
     keys.
 - With several new tabs open, RSS asks each site for new posts once instead of
     once per tab. The posts still appear in every tab.
+- A site that does not answer no longer holds up the posts of the others. They
+    used to wait up to 15 seconds for it.
 
 ## Version v1.3.8
 
