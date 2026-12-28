@@ -8,6 +8,7 @@ import { loadResolvedFeed, type ResolvedFeed } from "../api/resolve";
 import type { ParsedItem } from "../lib/parse";
 import { deriveSources, type FeedSource, type SourceSet } from "../lib/sources";
 import { pruneReadState } from "./read";
+import { refreshInTurn } from "./refreshTurn";
 import {
   changeFeedCache,
   changeSources,
@@ -43,11 +44,13 @@ export function takeNotFeeds(): string[] {
 
 /**
  * Refresh feeds whose cache is stale, or all of them when forced.
- * A call made during a run waits for it and then runs again, so feeds added in the meantime are not missed.
+ * A call made during a run, here or in another tab, waits for it and then runs again, so feeds added in the meantime
+ * are not missed.
  */
 export function refreshFeeds(force = false): Promise<void> {
   if (running) return running.then(() => refreshFeeds(force));
-  const current = run(force).finally(() => {
+  const askedAt = Date.now();
+  const current = refreshInTurn(() => run(force, askedAt)).finally(() => {
     running = null;
   });
   running = current.catch(() => {});
@@ -70,10 +73,16 @@ function isDue(state: FeedState | undefined, now: number, force: boolean, staleM
   return age > (state.error === "parse" || state.error === "tooLarge" ? NOT_A_FEED_STALE_MS : staleMs);
 }
 
-async function run(force: boolean) {
+async function run(force: boolean, askedAt: number) {
   await saveLeftResults();
   const sources = await readSources();
   const cache = sanitizeFeedCache(await feedCacheStorage.getValue());
+  // Another tab may have switched these off while this one waited. The reader may be looking at this one.
+  const offElsewhere = sources.feeds.filter(({ key, disabled }) => {
+    const state = cache[key];
+    return disabled && state?.error === "parse" && state.fetchedAt >= askedAt;
+  });
+  notFeeds.push(...offElsewhere.map((feed) => feed.title));
   const now = Date.now();
   const staleMs = sanitizePreferences(await preferenceStorage.getValue()).rssInterval * 60 * 1000;
   const queue = sources.feeds.filter((feed) => !feed.disabled && isDue(cache[feed.key], now, force, staleMs));
