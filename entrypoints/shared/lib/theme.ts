@@ -71,10 +71,9 @@ export function useThemeSync() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  useLayoutEffect(() => {
-    cacheTheme(theme);
-    return syncThemeStyles(theme, systemDark);
-  }, [theme, systemDark]);
+  // Not when only the system's colors change: a hidden tab may still have the theme from before a change.
+  useLayoutEffect(() => cacheTheme(theme), [theme]);
+  useLayoutEffect(() => syncThemeStyles(theme, systemDark), [theme, systemDark]);
 }
 
 export function useTheme() {

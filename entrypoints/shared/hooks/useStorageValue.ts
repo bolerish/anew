@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { notifyError } from "~shared/lib/notify-error";
+import { cancelWhenVisible, whenVisible } from "~shared/lib/when-visible";
 
 type StorageValue<T> = {
   getValue: () => Promise<T>;
@@ -16,9 +17,10 @@ export function useStorageValue<T>(storageValue: StorageValue<T>, getInitialValu
   useEffect(() => {
     let isMounted = true;
     let changed = false;
+    const show = () => setValue(latestValues.get(storageValue) as T);
     function receive(nextValue: T) {
       latestValues.set(storageValue, nextValue);
-      if (isMounted) setValue(nextValue);
+      if (isMounted) whenVisible(show);
     }
     const unwatch = storageValue.watch((nextValue) => {
       changed = true;
@@ -35,6 +37,7 @@ export function useStorageValue<T>(storageValue: StorageValue<T>, getInitialValu
 
     return () => {
       isMounted = false;
+      cancelWhenVisible(show);
       unwatch();
     };
   }, [storageValue]);

@@ -2,9 +2,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
 import { browser } from "#imports";
+import { setTabHidden } from "~/tests/visibility";
 
 import type { BookmarkTreeNode } from "./types";
-import { useTree } from "./useTree";
+import { loadInitialBookmarkTree, useTree } from "./useTree";
 
 function titles(nodes: readonly BookmarkTreeNode[]): string[] {
   return nodes.flatMap((node) => [node.title, ...titles(node.children ?? [])]);
@@ -56,4 +57,36 @@ test("the tree listens for reorders where the browser reports them, and stops on
   expect(reorder.removeListener).not.toHaveBeenCalled();
   unmount();
   expect(reorder.removeListener).toHaveBeenCalledWith(reorder.addListener.mock.calls[0][0]);
+});
+
+test("a hidden tab reads the bookmarks once, when it is shown, however often they changed", async () => {
+  const { events, tree } = stubBookmarks(undefined);
+  await loadInitialBookmarkTree();
+  const { result } = renderHook(() => useTree());
+  await act(async () => {});
+  setTabHidden(true);
+  vi.mocked(browser.bookmarks.getTree).mockClear();
+  for (const title of ["First", "Second", "Third"]) {
+    tree[0].children![0].children!.push({ id: title, title, url: "https://hello.example.com/" });
+    act(() => events.onCreated.fire());
+  }
+  expect(browser.bookmarks.getTree).not.toHaveBeenCalled();
+
+  setTabHidden(false);
+  await waitFor(() => expect(titles(result.current.bookmarkTree)).toContain("Third"));
+  expect(browser.bookmarks.getTree).toHaveBeenCalledOnce();
+});
+
+test("a component that mounts after a change shows the changed bookmarks", async () => {
+  // As the RSS page does when a tab is shown again after the view and the bookmarks changed elsewhere.
+  const { events, tree } = stubBookmarks(undefined);
+  await loadInitialBookmarkTree();
+  renderHook(() => useTree());
+  setTabHidden(true);
+  tree[0].children![0].children!.push({ id: "2", title: "Hello", url: "https://hello.example.com/" });
+  act(() => events.onCreated.fire());
+  setTabHidden(false);
+
+  const { result } = renderHook(() => useTree());
+  await waitFor(() => expect(titles(result.current.bookmarkTree)).toContain("Hello"));
 });
