@@ -11,6 +11,7 @@ import type { BookmarkTreeNode } from "../model/types";
 import { useEditMode } from "../model/useEditMode";
 import { useFolders } from "../model/useFolders";
 import { BookmarkPage } from "./BookmarkPage";
+import { EditToolbar } from "./EditToolbar";
 
 vi.mock("~shared/lib/preferences", () => ({
   useLanguage: () => getMessages("en"),
@@ -60,8 +61,18 @@ beforeEach(() => {
 function Page() {
   const bookmarks = useFolders();
   const search = useSearch(bookmarks.folders);
-  const { session } = useEditMode({ settingsOpen: false, enabled: true, loadBookmarks: bookmarks.loadBookmarks });
-  return <BookmarkPage bookmarks={bookmarks} search={search} session={session} bookmarkIconMode="dash" />;
+  const { session, ...editing } = useEditMode({
+    settingsOpen: false,
+    enabled: true,
+    loadBookmarks: bookmarks.loadBookmarks,
+  });
+  return (
+    <>
+      <BookmarkPage bookmarks={bookmarks} search={search} session={session} bookmarkIconMode="dash" />
+      <EditToolbar session={session} {...editing} />
+      <button data-settings-trigger="">Settings</button>
+    </>
+  );
 }
 
 async function renderPage() {
@@ -218,3 +229,50 @@ test.each(["Resize folder height", "Resize column width"])(
     expect(setSettings).not.toHaveBeenCalled();
   },
 );
+
+/** Saves a rename of `a`, and stops at `b`, which was deleted elsewhere in the meantime. */
+async function saveWithDeletedBookmark() {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await renderPage();
+  await startEditing();
+  await act(() => performBookmarkCommand({ type: "update", id: "a", input: { title: "renamed" } }));
+  await act(() => performBookmarkCommand({ type: "update", id: "b", input: { title: "gone" } }));
+  const work = tree[0].children![0].children![0];
+  vi.mocked(browser.bookmarks.update).mockImplementation(async (id, input) => {
+    if (id === "b") {
+      work.children = work.children!.filter((node) => node.id !== "b");
+      throw new Error("Can't find bookmark for id.");
+    }
+    return Object.assign(
+      work.children!.find((node) => node.id === id)!,
+      input,
+    );
+  });
+  press("Enter");
+  expect(await screen.findByText(getMessages("en").bookmark.saveOutdated)).toBeTruthy();
+}
+
+/** Clicks a toolbar button with the focus on it, as the keyboard does. */
+function clickFocused(name: string) {
+  const button = screen.getByRole("button", { name });
+  button.focus();
+  fireEvent.click(button);
+}
+
+test.each([
+  { way: "Escape", leave: () => press("Escape"), focused: "body" },
+  { way: "Cancel", leave: () => clickFocused("Cancel"), focused: "[data-settings-trigger]" },
+])("$way leaves a save that a deleted bookmark stopped, and the page follows the browser", async (exit) => {
+  await saveWithDeletedBookmark();
+  // Saving again cannot work, and says so again.
+  press("Enter");
+  expect(await screen.findByText(getMessages("en").bookmark.saveOutdated)).toBeTruthy();
+
+  exit.leave();
+  expect(getEditSession()).toMatchObject({ active: false, failed: false });
+  expect(document.activeElement).toBe(document.querySelector(exit.focused));
+  await waitFor(() => expect(screen.queryByRole("link", { name: "gone" })).toBeNull());
+  expect(link("renamed")).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "b" })).toBeNull();
+  expect(screen.queryByText(getMessages("en").bookmark.saveOutdated)).toBeNull();
+});

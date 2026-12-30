@@ -194,7 +194,7 @@ export function EditToolbar({
                   shape="circle"
                   variant="ghost"
                   aria-label={UI_LANGUAGE.bookmark.cancel}
-                  disabled={session.busy || session.failed}
+                  disabled={session.busy}
                   onClick={discardEditing}
                 >
                   <XIcon aria-hidden="true" />
