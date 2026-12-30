@@ -9,11 +9,12 @@ import type { ColumnLayout as Layout } from "../../settings/bookmark/model/schem
 import { saveColumnLayout } from "../../settings/bookmark/model/settings";
 import { pickFirstRows } from "../lib/first-rows";
 import { resolveBookmarkView } from "../lib/item-view";
-import { getInitialCollapsedFolders } from "../model/expansion";
+import { getCollapsedFolders } from "../model/expansion";
 import { useBookmarkContext, useIsEditMode, useResetOnEditModeChange } from "../model/Provider";
 import type { BookmarkFolder } from "../model/types";
 import { useColumnDrop } from "../model/useColumnDrop";
 import { useColumnResize, MIN_COLUMN_RATIO, MAX_COLUMN_RATIO } from "../model/useColumnResize";
+import { useRowFill } from "../model/useRowFill";
 import { useStableKeys } from "../model/useStableKeys";
 import { DropIndicator } from "./DropIndicator";
 import { Folder } from "./Folder";
@@ -62,16 +63,14 @@ export function ColumnLayout({
   sourceId,
   saved,
   initialColumns,
-  isFilled,
 }: {
   folders: readonly BookmarkFolder[];
   sourceId: string;
   saved?: Layout;
   initialColumns: number;
-  /** False while the page shows only the bookmarks at its top. */
-  isFilled: boolean;
 }) {
   const { bookmarkIconMode, folderDisplays, folderViews, defaultView } = useBookmarkContext();
+  const isFilled = useRowFill();
   const layout = resolveColumnLayout(
     folders.map((folder) => folder.id),
     saved,
@@ -85,12 +84,14 @@ export function ColumnLayout({
   const rowKeys = useStableKeys(rows.map((indices) => indices.flatMap((index) => layout.columns[index])));
   let firstRows: ReadonlyMap<string, number> | undefined;
   if (!isFilled) {
-    const collapsed = getInitialCollapsedFolders();
+    // The page keeps its scroll position when the source changes, so the rows above it are needed too.
+    const scrollTop = document.querySelector("[data-bookmark-scroll]")?.scrollTop ?? 0;
+    const collapsed = getCollapsedFolders();
     const foldersById = new Map(folders.map((folder) => [folder.id, folder]));
     firstRows = pickFirstRows({
       rows: rows.map((indices) => indices.map((index) => layout.columns[index].map((id) => foldersById.get(id)!))),
       // Half a screen more than shows, so the first scroll has somewhere to go.
-      height: window.innerHeight * 1.5,
+      height: scrollTop + window.innerHeight * 1.5,
       width: window.innerWidth,
       isCollapsed: (id) => collapsed[id] === true,
       isGrid: (id) =>

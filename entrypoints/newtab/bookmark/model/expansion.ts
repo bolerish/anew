@@ -12,14 +12,16 @@ export const collapsedFoldersStorage = validateStorage(
   }),
   collapsedFoldersSchema,
 );
-let initialCollapsedFolders: Record<string, boolean> = {};
+let collapsedFolders: Record<string, boolean> = {};
 
 export async function loadInitialCollapsedFolders() {
-  initialCollapsedFolders = (await collapsedFoldersStorage.getValue()) ?? {};
+  collapsedFoldersStorage.watch((next) => (collapsedFolders = next));
+  collapsedFolders = (await collapsedFoldersStorage.getValue()) ?? {};
 }
 
-export function getInitialCollapsedFolders() {
-  return initialCollapsedFolders;
+/** The folders that are collapsed now, for the first render of a list. It cannot wait for the storage. */
+export function getCollapsedFolders() {
+  return collapsedFolders;
 }
 
 /** Save viewing state independently of the bookmark edit session. */

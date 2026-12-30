@@ -31,7 +31,6 @@ const folders = ["work", "home"].map((id): BookmarkFolder => {
 
 beforeEach(() => {
   transitions.length = 0;
-  // The page builds its first rows only once.
   vi.resetModules();
   vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([new DOMRect()] as unknown as DOMRectList);
   HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
@@ -39,7 +38,7 @@ beforeEach(() => {
 
 async function renderBookmarks() {
   const { Bookmark } = await import("../ui/Bookmark");
-  const createPage = (key: string) => (
+  const createPage = (key: string, sourceId = "1") => (
     <Bookmark
       key={key}
       bookmarkIconMode="dash"
@@ -48,14 +47,18 @@ async function renderBookmarks() {
       isEditMode={false}
       onBookmarksChange={async () => {}}
       rootTitle={null}
-      selectedLocationId="1"
+      selectedLocationId={sourceId}
       visibleFolders={folders}
     />
   );
   const view = render(createPage("first"));
   expect(countRows()).toBeGreaterThan(20);
   expect(countRows()).toBeLessThan(100);
-  return { ...view, mountAgain: () => view.rerender(createPage("second")) };
+  return {
+    ...view,
+    mountAgain: () => view.rerender(createPage("second")),
+    selectSource: (id: string) => view.rerender(createPage("first", id)),
+  };
 }
 
 function countRows() {
@@ -108,19 +111,44 @@ test("a press on a drag handle builds every bookmark, so it can be dropped anywh
   expect(countRows()).toBe(400);
 });
 
-test("a page that mounts again builds every bookmark, before and after the first page was filled", async () => {
-  const first = await renderBookmarks();
-  first.mountAgain();
+test("a page that mounts again, as after RSS, shows the bookmarks at its top first", async () => {
+  const view = await renderBookmarks();
+  fireEvent.keyDown(document.body, { key: "End" });
+  expect(countRows()).toBe(400);
+
+  view.mountAgain();
   expect(countRows()).toBeLessThan(100);
   act(() => transitions.at(-1)!());
   expect(countRows()).toBe(400);
-  first.unmount();
+});
 
-  vi.resetModules();
-  const second = await renderBookmarks();
+test("another source shows the bookmarks at its top first, and a key reaches the rest", async () => {
+  const view = await renderBookmarks();
   fireEvent.keyDown(document.body, { key: "End" });
-  second.mountAgain();
+
+  view.selectSource("2");
+  expect(countRows()).toBeLessThan(100);
+  fireEvent.keyDown(document.body, { key: "End" });
   expect(countRows()).toBe(400);
+});
+
+test("another source builds the rows down to the scroll position, which the page keeps", async () => {
+  const view = await renderBookmarks();
+  document.querySelector("[data-bookmark-scroll]")!.scrollTop = 3600;
+
+  view.selectSource("2");
+  expect(countRows()).toBeGreaterThan(100);
+  expect(countRows()).toBeLessThan(400);
+});
+
+test("a folder that was collapsed after the page opened leaves no gap in another source", async () => {
+  const view = await renderBookmarks();
+  const { loadInitialCollapsedFolders, setFolderExpanded } = await import("./expansion");
+  await loadInitialCollapsedFolders();
+  await act(() => setFolderExpanded("work", false));
+
+  view.selectSource("2");
+  expect(document.querySelectorAll('[id^="bookmark-home-"]').length).toBeGreaterThan(20);
 });
 
 test("code looks up a row only through findRow, which builds the row first", () => {

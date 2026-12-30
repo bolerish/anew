@@ -17,7 +17,6 @@ import type { BookmarkFolder, BookmarkIconDisplayMode } from "../model/types";
 import { useAddForm } from "../model/useAddForm";
 import { useDndMove } from "../model/useDndMove";
 import { useKeyboardNavigation } from "../model/useKeyboardNavigation";
-import { useRowFill } from "../model/useRowFill";
 import { AddFolder } from "./AddFolder";
 import { AddForm } from "./AddForm";
 import { ColumnLayout } from "./ColumnLayout";
@@ -117,7 +116,6 @@ export function Bookmark({
 
 function Content({ folders, rootTitle, selectedLocationId, settings, visibleFolders }: ContentProps) {
   const { onBookmarksChange } = useBookmarkContext();
-  const isFilled = useRowFill();
   useDndMove({ folders, onBookmarksChange });
 
   const orderedIds = resolveColumnLayout(
@@ -141,7 +139,6 @@ function Content({ folders, rootTitle, selectedLocationId, settings, visibleFold
                 sourceId={selectedLocationId}
                 saved={settings.layouts[selectedLocationId]}
                 initialColumns={settings.initialColumns}
-                isFilled={isFilled}
               />
             ) : null}
 
