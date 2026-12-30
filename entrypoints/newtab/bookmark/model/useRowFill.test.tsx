@@ -141,6 +141,14 @@ test("another source builds the rows down to the scroll position, which the page
   expect(countRows()).toBeLessThan(400);
 });
 
+test("another source builds every row at once when a bookmark is highlighted, so the page does not jump to it", async () => {
+  const view = await renderBookmarks();
+  fireEvent.keyDown(document.body, { key: "ArrowUp" });
+
+  view.selectSource("2");
+  expect(countRows()).toBe(400);
+});
+
 test("a folder that was collapsed after the page opened leaves no gap in another source", async () => {
   const view = await renderBookmarks();
   const { loadInitialCollapsedFolders, setFolderExpanded } = await import("./expansion");

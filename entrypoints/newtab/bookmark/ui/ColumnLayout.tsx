@@ -69,8 +69,9 @@ export function ColumnLayout({
   saved?: Layout;
   initialColumns: number;
 }) {
-  const { bookmarkIconMode, folderDisplays, folderViews, defaultView } = useBookmarkContext();
-  const isFilled = useRowFill();
+  const { bookmarkIconMode, folderDisplays, folderViews, defaultView, rowStore } = useBookmarkContext();
+  // A highlighted bookmark scrolls into view as it mounts. If it came with the rest, the page would jump to it.
+  const isFilled = useRowFill(rowStore.getState().activeBookmark !== null);
   const layout = resolveColumnLayout(
     folders.map((folder) => folder.id),
     saved,

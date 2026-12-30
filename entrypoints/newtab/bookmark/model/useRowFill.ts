@@ -12,12 +12,13 @@ let fillRows = () => {};
  * Code that has to reach a row uses `findRow`. The browser's own ways to get there, such as find in page, the End
  * key, or a drag, are covered here.
  *
+ * @param startsFilled Builds every row at once. For a list that has to scroll to a row as it mounts.
  * @returns False while the page shows only the bookmarks at its top.
  * @example
- * const isFilled = useRowFill();
+ * const isFilled = useRowFill(false);
  */
-export function useRowFill(): boolean {
-  const [isFilled, setIsFilled] = useState(false);
+export function useRowFill(startsFilled: boolean): boolean {
+  const [isFilled, setIsFilled] = useState(startsFilled);
 
   useEffect(() => {
     if (isFilled) return;
