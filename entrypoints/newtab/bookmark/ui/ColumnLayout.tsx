@@ -147,7 +147,6 @@ function ColumnRow({
     handleResizeEnd,
     cancelResize,
   } = useColumnResize({ layout, indices, sourceId });
-  const columnKeys = useStableKeys(indices.map((index) => layout.columns[index]));
   function moveFolder(id: string, index: number, direction: "up" | "down") {
     const ids = layout.columns[index];
     const position = ids.indexOf(id);
@@ -158,6 +157,7 @@ function ColumnRow({
       void saveColumnLayout(sourceId, moveLayoutFolder(layout, id, index, ids[position + 2]));
     }
   }
+  const columnKeys = useStableKeys(indices.map((index) => layout.columns[index]));
   let totalWidth = 0;
   for (const index of indices) totalWidth += widths[index];
   const tracks = indices.flatMap((index, position) =>
