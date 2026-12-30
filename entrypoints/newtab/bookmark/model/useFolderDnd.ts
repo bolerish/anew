@@ -101,6 +101,8 @@ export function useFolderDnd(folder: BookmarkFolder) {
             onDrop: () => {
               setIsFolderDragSource(false);
               setIsSelfDrop(false);
+              // The press that started the drag focused the handle, and a focused button takes Enter and E from the page.
+              handleElement.blur();
             },
           })
         : () => {},

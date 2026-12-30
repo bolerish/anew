@@ -131,3 +131,20 @@ test("item self-drop feedback clears as soon as the pointer enters another targe
   act(() => source.onDrop?.(inside));
   expect(result.current.isSelfDrop).toBe(false);
 });
+
+test("a dropped folder releases the focus its handle took, so Enter and E reach the page", () => {
+  const folder = { id: "folder", parentId: "root", title: "Folder", displayTitle: "Folder", items: [], subfolders: [] };
+  const { result } = renderHook(() => useFolderDnd(folder));
+  const handle = document.body.appendChild(document.createElement("button"));
+  act(() => {
+    result.current.sort.ref(document.createElement("section"));
+    result.current.sort.handleRef(handle);
+  });
+  handle.focus();
+
+  const source = vi.mocked(draggable).mock.calls.at(-1)![0];
+  act(() => source.onDrop?.({} as Parameters<NonNullable<typeof source.onDrop>>[0]));
+
+  expect(document.activeElement).toBe(document.body);
+  handle.remove();
+});
