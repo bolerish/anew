@@ -14,6 +14,7 @@ import { useBookmarkContext } from "../model/Provider";
 import type { BookmarkFolder } from "../model/types";
 import { useColumnDrop } from "../model/useColumnDrop";
 import { useColumnResize, MIN_COLUMN_RATIO, MAX_COLUMN_RATIO } from "../model/useColumnResize";
+import { useStableKeys } from "../model/useStableKeys";
 import { DropIndicator } from "./DropIndicator";
 import { Folder } from "./Folder";
 import { resizeStyles } from "./resize-styles";
@@ -81,6 +82,7 @@ export function ColumnLayout({
     const row = layout.rows?.[index] ?? 0;
     (rows[row] ??= []).push(index);
   });
+  const rowKeys = useStableKeys(rows.map((indices) => indices.flatMap((index) => layout.columns[index])));
   let firstRows: ReadonlyMap<string, number> | undefined;
   if (!isFilled) {
     const collapsed = getInitialCollapsedFolders();
@@ -98,7 +100,7 @@ export function ColumnLayout({
   return (
     <div {...stylex.props(styles.rows)}>
       {rows.map((indices, row) => (
-        <Fragment key={indices.map((index) => layout.columns[index].join(",")).join("|")}>
+        <Fragment key={rowKeys[row]}>
           <ColumnRow
             folders={folders}
             sourceId={sourceId}
@@ -145,6 +147,7 @@ function ColumnRow({
     handleResizeEnd,
     cancelResize,
   } = useColumnResize({ layout, indices, sourceId });
+  const columnKeys = useStableKeys(indices.map((index) => layout.columns[index]));
   function moveFolder(id: string, index: number, direction: "up" | "down") {
     const ids = layout.columns[index];
     const position = ids.indexOf(id);
@@ -167,7 +170,7 @@ function ColumnRow({
       {indices.map((index, position) => {
         const ids = layout.columns[index];
         return (
-          <Fragment key={ids[0] ?? index}>
+          <Fragment key={columnKeys[position]}>
             {position > 0 ? (
               <div
                 role="separator"

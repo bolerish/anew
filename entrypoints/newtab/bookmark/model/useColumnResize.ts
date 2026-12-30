@@ -1,5 +1,5 @@
 import { clamp, sumBy } from "es-toolkit";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import type { ColumnLayout } from "../../settings/bookmark/model/schema";
 import { saveColumnLayout } from "../../settings/bookmark/model/settings";
@@ -27,6 +27,10 @@ export function useColumnResize({
   const container = useRef<HTMLDivElement>(null);
   const liveWidths = useRef<number[]>(layout.widths);
   const widths = resizing ?? layout.widths;
+  const folderIds = indices.map((index) => layout.columns[index].join(",")).join("|");
+  const handleFoldersChange = useEffectEvent(cancelResize);
+  // The widths of a resize belong to the columns it started with. Saved after a change, they would go to others.
+  useLayoutEffect(() => handleFoldersChange(), [folderIds]);
 
   function resetWidths() {
     resize.current = null;

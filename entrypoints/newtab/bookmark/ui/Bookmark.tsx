@@ -130,6 +130,7 @@ function Content({ folders, rootTitle, selectedLocationId, settings, visibleFold
           <ScrollAreaContent xstyle={styles.content}>
             {selectedLocationId && visibleFolders.length ? (
               <ColumnLayout
+                key={selectedLocationId}
                 folders={visibleFolders}
                 sourceId={selectedLocationId}
                 saved={settings.layouts[selectedLocationId]}
