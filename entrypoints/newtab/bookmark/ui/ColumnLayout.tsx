@@ -10,7 +10,7 @@ import { saveColumnLayout } from "../../settings/bookmark/model/settings";
 import { pickFirstRows } from "../lib/first-rows";
 import { resolveBookmarkView } from "../lib/item-view";
 import { getInitialCollapsedFolders } from "../model/expansion";
-import { useBookmarkContext } from "../model/Provider";
+import { useBookmarkContext, useIsEditMode, useResetOnEditModeChange } from "../model/Provider";
 import type { BookmarkFolder } from "../model/types";
 import { useColumnDrop } from "../model/useColumnDrop";
 import { useColumnResize, MIN_COLUMN_RATIO, MAX_COLUMN_RATIO } from "../model/useColumnResize";
@@ -133,7 +133,7 @@ function ColumnRow({
   firstRows?: ReadonlyMap<string, number>;
 }) {
   const labels = useLanguage().settings;
-  const { isEditMode } = useBookmarkContext();
+  const isEditMode = useIsEditMode();
   const {
     container,
     widths,
@@ -145,6 +145,7 @@ function ColumnRow({
     handleResizeEnd,
     cancelResize,
   } = useColumnResize({ layout, indices, sourceId });
+  useResetOnEditModeChange(cancelResize);
   function moveFolder(id: string, index: number, direction: "up" | "down") {
     const ids = layout.columns[index];
     const position = ids.indexOf(id);

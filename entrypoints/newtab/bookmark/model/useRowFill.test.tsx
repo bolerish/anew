@@ -39,23 +39,23 @@ beforeEach(() => {
 
 async function renderBookmarks() {
   const { Bookmark } = await import("../ui/Bookmark");
-  const createPage = (isEditMode: boolean) => (
+  const createPage = (key: string) => (
     <Bookmark
-      key={String(isEditMode)}
+      key={key}
       bookmarkIconMode="dash"
       settings={defaults}
       folders={folders}
-      isEditMode={isEditMode}
+      isEditMode={false}
       onBookmarksChange={async () => {}}
       rootTitle={null}
       selectedLocationId="1"
       visibleFolders={folders}
     />
   );
-  const view = render(createPage(false));
+  const view = render(createPage("first"));
   expect(countRows()).toBeGreaterThan(20);
   expect(countRows()).toBeLessThan(100);
-  return { ...view, startEditing: () => view.rerender(createPage(true)) };
+  return { ...view, mountAgain: () => view.rerender(createPage("second")) };
 }
 
 function countRows() {
@@ -110,7 +110,7 @@ test("a press on a drag handle builds every bookmark, so it can be dropped anywh
 
 test("a page that mounts again builds every bookmark, before and after the first page was filled", async () => {
   const first = await renderBookmarks();
-  first.startEditing();
+  first.mountAgain();
   expect(countRows()).toBeLessThan(100);
   act(() => transitions.at(-1)!());
   expect(countRows()).toBe(400);
@@ -119,7 +119,7 @@ test("a page that mounts again builds every bookmark, before and after the first
   vi.resetModules();
   const second = await renderBookmarks();
   fireEvent.keyDown(document.body, { key: "End" });
-  second.startEditing();
+  second.mountAgain();
   expect(countRows()).toBe(400);
 });
 

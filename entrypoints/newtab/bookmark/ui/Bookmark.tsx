@@ -6,7 +6,13 @@ import { useLanguage } from "~shared/lib/preferences";
 
 import { resolveColumnLayout } from "../../settings/bookmark/lib/layout";
 import { type BookmarkSettings } from "../../settings/bookmark/model/schema";
-import { BookmarkProvider, useBookmarkContext, useBookmarkInteraction } from "../model/Provider";
+import {
+  BookmarkProvider,
+  useBookmarkContext,
+  useBookmarkInteraction,
+  useIsEditMode,
+  useResetOnEditModeChange,
+} from "../model/Provider";
 import type { BookmarkFolder, BookmarkIconDisplayMode } from "../model/types";
 import { useAddForm } from "../model/useAddForm";
 import { useDndMove } from "../model/useDndMove";
@@ -87,7 +93,7 @@ export function Bookmark({
   visibleFolders,
 }: BookmarkProps) {
   return (
-    <div inert={disabled} {...stylex.props(styles.root)}>
+    <div inert={disabled} data-bookmark-editing={isEditMode} {...stylex.props(styles.root)}>
       <BookmarkProvider
         bookmarkIconMode={bookmarkIconMode}
         folderDisplays={settings.folderDisplays}
@@ -150,8 +156,16 @@ function Content({ folders, rootTitle, selectedLocationId, settings, visibleFold
 
 /** The keys of the list. It is a component of its own so that the folders do not render again with each key or letter. */
 function KeyboardNavigation({ folders }: { folders: readonly BookmarkFolder[] }) {
-  const { isEditMode } = useBookmarkContext();
-  useKeyboardNavigation({ ...useBookmarkInteraction(), isEditMode, visibleFolders: folders });
+  const isEditMode = useIsEditMode();
+  const interaction = useBookmarkInteraction();
+  useKeyboardNavigation({ ...interaction, isEditMode, visibleFolders: folders });
+  useResetOnEditModeChange(() => {
+    interaction.setActiveBookmark(null);
+    interaction.editor.dropInlineEditor();
+    // Enter saves the edits, so the focus must not stay on a link or button here, which would take the key.
+    const { activeElement } = document;
+    if (activeElement instanceof HTMLElement && activeElement.closest("[data-bookmark-editing]")) activeElement.blur();
+  });
 
   return null;
 }
@@ -159,6 +173,7 @@ function KeyboardNavigation({ folders }: { folders: readonly BookmarkFolder[] })
 function RootFolder({ parentId, title }: RootFolderProps) {
   const { onBookmarksChange } = useBookmarkContext();
   const form = useAddForm({ parentId, onCreated: onBookmarksChange });
+  useResetOnEditModeChange(form.closeForm);
   const UI_LANGUAGE = useLanguage();
   return (
     <section {...stylex.props(styles.section)}>

@@ -5,6 +5,7 @@ type RowState = {
   activeBookmark: InlineEditingBookmark | null;
   editor: ReturnType<typeof useEditor>;
   folders: readonly BookmarkFolder[];
+  isEditMode: boolean;
 };
 
 export type RowStore = ReturnType<typeof createRowStore>;
@@ -16,7 +17,7 @@ export type RowStore = ReturnType<typeof createRowStore>;
  * @param initial The state of the first render.
  * @returns The store: `getState`, `subscribe`, and `update`, which tells the subscribers.
  * @example
- * const store = createRowStore({ activeBookmark: null, editor, folders });
+ * const store = createRowStore({ activeBookmark: null, editor, folders, isEditMode: false });
  */
 export function createRowStore(initial: RowState) {
   let state = initial;

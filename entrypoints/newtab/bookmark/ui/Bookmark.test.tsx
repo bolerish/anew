@@ -231,6 +231,14 @@ test("a bookmark renamed elsewhere is renamed inside an open folder of a folder"
   expect(screen.queryByRole("link", { name: "e" })).toBeNull();
 });
 
+test("starting and leaving edit mode renders no row again, with an equal copy of the settings", async () => {
+  const view = await renderPage();
+  view.rerender(<Page isEditMode settings={structuredClone(defaults)} />);
+  expect(takeRenderedRows()).toEqual([]);
+  view.rerender(<Page />);
+  expect(takeRenderedRows()).toEqual([]);
+});
+
 test("a changed folder display reaches the rows of that folder", async () => {
   const view = await renderPage();
   const folderDisplays = { work: { icon: "original", showTitle: true, showUrl: true } } as const;

@@ -9,7 +9,7 @@ import { inputFocusStyles } from "~shared/styles/input-focus";
 
 import { deleteFolder } from "../api/update";
 import { deriveBookmarkItemView, deriveItemLabel } from "../lib/item-view";
-import { useBookmarkContext, useIsEditing } from "../model/Provider";
+import { useBookmarkContext, useIsEditing, useIsEditMode } from "../model/Provider";
 import type { BookmarkFolder, BookmarkItem, BookmarkSubfolder } from "../model/types";
 import { editorStyles } from "./editor-styles";
 import { FolderActionsMenu } from "./FolderActionsMenu";
@@ -136,7 +136,8 @@ function SubfolderList({ subfolders, xstyle }: SubfoldersProps) {
 
 function SubfolderNode({ subfolder }: { subfolder: BookmarkSubfolder }) {
   const UI_LANGUAGE = useLanguage();
-  const { isEditMode, rowStore } = useBookmarkContext();
+  const { rowStore } = useBookmarkContext();
+  const isEditMode = useIsEditMode();
   const toggleRef = useRef<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const hasContent = subfolder.items.length > 0 || subfolder.subfolders.length > 0;

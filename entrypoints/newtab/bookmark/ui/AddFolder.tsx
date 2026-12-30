@@ -12,7 +12,7 @@ import { useLanguage } from "~shared/lib/preferences";
 import { inputFocusStyles } from "~shared/styles/input-focus";
 
 import { isFolderDragData } from "../lib/dnd";
-import { useBookmarkContext } from "../model/Provider";
+import { useBookmarkContext, useResetOnEditModeChange } from "../model/Provider";
 import { useAddFolder } from "../model/useAddFolder";
 import { useFormFocus } from "../model/useFormFocus";
 import { editorStyles } from "./editor-styles";
@@ -59,6 +59,7 @@ export function AddFolder({ index, parentId }: AddFolderProps) {
   const UI_LANGUAGE = useLanguage();
   const { onBookmarksChange } = useBookmarkContext();
   const form = useAddFolder({ index, parentId, onCreated: onBookmarksChange });
+  useResetOnEditModeChange(form.closeForm);
   const [isHovered, setIsHovered] = useState(false);
   const [isFolderDragging, setIsFolderDragging] = useState(false);
   useEffect(
