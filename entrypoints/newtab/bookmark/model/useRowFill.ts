@@ -2,7 +2,7 @@ import { startTransition, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 
-/** Once every row has been built, a page that mounts again, as when editing starts, builds them all at once. */
+/** Once every row has been built, a page that mounts again, as after RSS, builds them all at once. */
 let hasFilled = false;
 /** Builds the rows that the page on screen has not built yet. */
 let fillRows = () => {};

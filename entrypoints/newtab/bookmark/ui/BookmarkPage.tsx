@@ -60,7 +60,6 @@ export function BookmarkPage({
       ) : null}
       <Bookmark
         disabled={session.busy || session.failed}
-        key={String(isEditMode)}
         isEditMode={isEditMode && !session.busy && !session.failed}
         settings={session.draft?.settings ?? storedSettings}
         bookmarkIconMode={bookmarkIconMode}

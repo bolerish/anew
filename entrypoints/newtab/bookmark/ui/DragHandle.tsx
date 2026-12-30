@@ -11,13 +11,17 @@ const styles = stylex.create({
     top: 0,
     insetInlineStart: `calc(${sizeVars.controlSm} * -1)`,
     zIndex: 1,
-    opacity: { default: "var(--bookmark-actions-opacity, 0)", ":hover": 1, ":focus-within": 1 },
+    opacity: {
+      default: "var(--bookmark-actions-opacity, 0)",
+      ":hover": 1,
+      ":focus-within": 1,
+      ':is([data-bookmark-editing="true"] *)': 1,
+    },
     pointerEvents: "auto",
   },
   floating: { top: 0, margin: 0, transform: "none", insetInlineStart: `calc(${tileSizes.action} * -1)` },
   compactHandle: { margin: 0, width: tileSizes.action, height: tileSizes.action },
   dragging: { opacity: 1 },
-  editing: { opacity: 1, pointerEvents: "auto" },
   suppressed: { opacity: 0, ":focus-within": { opacity: 1 } },
   icon: { width: sizeVars.iconMd, height: sizeVars.iconMd },
   folderWrapper: { top: "50%", transform: "translateY(-50%)", insetInlineStart: `calc(${sizeVars.controlSm} * -1)` },
@@ -46,7 +50,6 @@ const styles = stylex.create({
 type DragHandleProps = {
   floating?: boolean;
   isDragging?: boolean;
-  isEditMode?: boolean;
   suppressActions?: boolean;
   kind: "folder" | "item";
   label: string;
@@ -57,7 +60,6 @@ type DragHandleProps = {
 export function DragHandle({
   floating = false,
   isDragging = false,
-  isEditMode = false,
   kind,
   label,
   onMove,
@@ -79,7 +81,6 @@ export function DragHandle({
         styles.wrapper,
         kind === "folder" && styles.folderWrapper,
         floating && styles.floating,
-        isEditMode && styles.editing,
         isDragging && styles.dragging,
         suppressActions && styles.suppressed,
       )}

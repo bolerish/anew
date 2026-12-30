@@ -124,9 +124,7 @@ export function useEditor() {
     const current = currentInlineEditorRef.current;
     const prefix = current?.kind === "item" ? "bookmark" : "folder";
     const targetId = current ? (`${prefix}-${current.id}` as const) : null;
-    setInlineEditingBookmarkState(null);
-    setInlineTitle("");
-    setInlineUrl("");
+    dropInlineEditor();
     // Back to the bookmark's link or the folder's title. The drag handle comes first in the row, so the first
     // button there would show the handle and its menu as if they were chosen. A tile of the grid keeps the focus
     // away: its form is a popover, and a ring around the tile after Escape reads as a leftover of the form.
@@ -136,6 +134,13 @@ export function useEditor() {
         if (target?.hasAttribute("data-form-popover")) return;
         target?.querySelector<HTMLElement>("a[href], [data-folder-trigger]")?.focus({ preventScroll: true });
       });
+  }
+
+  /** Closes the form and leaves the focus where it is. */
+  function dropInlineEditor() {
+    setInlineEditingBookmarkState(null);
+    setInlineTitle("");
+    setInlineUrl("");
   }
 
   function setInlineEditingBookmarkState(bookmark: CurrentInlineEditor | null) {
@@ -155,6 +160,7 @@ export function useEditor() {
   return {
     hasSaveError,
     cancelInlineEditor: closeInlineEditor,
+    dropInlineEditor,
     openInlineFolderEditor,
     openInlineItemEditor,
     inlineEditingBookmark,

@@ -138,7 +138,7 @@ export const Item = memo(function Item({
 }: ItemProps) {
   const UI_LANGUAGE = useLanguage();
   const label = deriveItemLabel(item);
-  const { isEditMode, rowStore } = useBookmarkContext();
+  const { rowStore } = useBookmarkContext();
   const { display, view: displayMode } = useFolderDisplay(item.parentId);
   const { icon: iconMode } = display;
   let domain = "";
@@ -161,6 +161,10 @@ export const Item = memo(function Item({
     rowStore.getState().editor.openInlineItemEditor(item);
   }
 
+  function handleLinkClick(event: MouseEvent<HTMLElement>) {
+    if (rowStore.getState().isEditMode) openEditor(event);
+  }
+
   const { handleRef, isDragSource, isSelfDrop, setItemElement } = useItemDnd({
     horizontal: displayMode === "icons",
     isActive,
@@ -177,7 +181,7 @@ export const Item = memo(function Item({
       aria-label={label}
       title={label}
       href={item.url}
-      onClick={isEditMode ? openEditor : undefined}
+      onClick={handleLinkClick}
       {...stylex.props(
         styles.linkArea,
         displayMode !== "icons" && (showBookmarkIcon ? rowStyles.columns : styles.withoutIcon),
@@ -230,7 +234,6 @@ export const Item = memo(function Item({
             floating={displayMode === "icons"}
             kind="item"
             isDragging={isDragSource}
-            isEditMode={isEditMode}
             label={UI_LANGUAGE.bookmark.move}
             onMove={moveItem}
             ref={handleRef}

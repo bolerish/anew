@@ -1,8 +1,11 @@
+import { isEqual } from "es-toolkit";
 import {
   createContext,
   useContext,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -15,7 +18,6 @@ import { useEditor } from "./useEditor";
 /** What the page's folders and rows share. It stays the same while the user types, moves the highlight, or bookmarks change. */
 export type BookmarkContextValue = {
   onBookmarksChange: () => Promise<void>;
-  isEditMode: boolean;
   bookmarkIconMode: BookmarkIconDisplayMode;
   folderDisplays?: import("../../settings/bookmark/model/schema").BookmarkSettings["folderDisplays"];
   folderViews: Record<string, "list" | "icons">;
@@ -33,6 +35,7 @@ export type BookmarkInteractionValue = {
 type BookmarkProviderProps = Omit<BookmarkContextValue, "rowStore"> & {
   children: ReactNode;
   folders: BookmarkFolder[];
+  isEditMode: boolean;
 };
 
 const BookmarkContext = createContext<BookmarkContextValue | null>(null);
@@ -50,16 +53,26 @@ export function BookmarkProvider({
 }: BookmarkProviderProps) {
   const editor = useEditor();
   const [activeBookmark, setActiveBookmark] = useState<InlineEditingBookmark | null>(null);
-  const [rowStore] = useState(() => createRowStore({ activeBookmark, editor, folders }));
+  const [rowStore] = useState(() => createRowStore({ activeBookmark, editor, folders, isEditMode }));
   // Before the browser paints, so the rows and the open form change in the same frame.
   useLayoutEffect(
-    () => rowStore.update({ activeBookmark, editor, folders }),
-    [rowStore, activeBookmark, editor, folders],
+    () => rowStore.update({ activeBookmark, editor, folders, isEditMode }),
+    [rowStore, activeBookmark, editor, folders, isEditMode],
   );
 
+  // An edit session works on a copy of the settings. An equal copy must not render every row again.
+  const shownDisplays = useKeepEqual(folderDisplays);
+  const shownViews = useKeepEqual(folderViews);
   const value = useMemo(
-    () => ({ bookmarkIconMode, folderDisplays, folderViews, defaultView, onBookmarksChange, isEditMode, rowStore }),
-    [bookmarkIconMode, folderDisplays, folderViews, defaultView, onBookmarksChange, isEditMode, rowStore],
+    () => ({
+      bookmarkIconMode,
+      folderDisplays: shownDisplays,
+      folderViews: shownViews,
+      defaultView,
+      onBookmarksChange,
+      rowStore,
+    }),
+    [bookmarkIconMode, shownDisplays, shownViews, defaultView, onBookmarksChange, rowStore],
   );
   const interaction = useMemo(() => ({ activeBookmark, editor, setActiveBookmark }), [activeBookmark, editor]);
 
@@ -88,6 +101,46 @@ export function useBookmarkInteraction(): BookmarkInteractionValue {
   }
 
   return context;
+}
+
+/** Returns the value of the last render for as long as the new one has the same content. */
+function useKeepEqual<T>(value: T): T {
+  const [kept, setKept] = useState(value);
+  if (kept === value || isEqual(kept, value)) return kept;
+  setKept(value);
+  return value;
+}
+
+/**
+ * Whether bookmarks are being edited. The caller renders again when that changes, so a row does not use it: there are
+ * too many of them. A row's handlers read `rowStore` when they run, and its style follows `data-bookmark-editing`.
+ *
+ * @returns True while the page is in edit mode. False while the edits are saved.
+ * @example
+ * const isEditMode = useIsEditMode();
+ */
+export function useIsEditMode(): boolean {
+  const { rowStore } = useBookmarkContext();
+  return useSyncExternalStore(rowStore.subscribe, () => rowStore.getState().isEditMode);
+}
+
+/**
+ * Drops what the user had not finished when edit mode starts or ends, such as an open form or a resize. The page
+ * stays mounted, so it would otherwise be written to the other side: to the browser instead of the draft, or back.
+ *
+ * @param reset Closes or cancels it. Runs before the browser paints.
+ * @example
+ * useResetOnEditModeChange(form.closeForm);
+ */
+export function useResetOnEditModeChange(reset: () => void) {
+  const isEditMode = useIsEditMode();
+  const lastEditMode = useRef(isEditMode);
+  const handleChange = useEffectEvent(reset);
+  useLayoutEffect(() => {
+    if (lastEditMode.current === isEditMode) return;
+    lastEditMode.current = isEditMode;
+    handleChange();
+  }, [isEditMode]);
 }
 
 /**
