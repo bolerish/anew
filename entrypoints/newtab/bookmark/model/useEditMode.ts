@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLanguage } from "~shared/lib/preferences";
 
 import { saveEditedBookmarkSettings, useBookmarkSettings } from "../../settings/bookmark/model/settings";
-import { useEditSession, beginEditing, saveEditing, cancelEditing } from "./edit-session";
+import { getEditSession, useEditSession, beginEditing, saveEditing, cancelEditing } from "./edit-session";
 import { useEditShortcuts } from "./useEditShortcuts";
 import { useHasDraft } from "./useHasDraft";
 import { useUnsavedGuard } from "./useUnsavedGuard";
@@ -36,10 +36,7 @@ export function useEditMode({
       });
     },
     onSave: () => void finishEditing(),
-    onCancel: () => {
-      cancelEditing();
-      setEditMessage("");
-    },
+    onCancel: leaveEditing,
   });
 
   function restoreToolbarFocus() {
@@ -62,13 +59,18 @@ export function useEditMode({
       await loadBookmarks();
     } catch (error) {
       console.error("[bookmark] Could not save editing", error);
-      setEditMessage(UI_LANGUAGE.bookmark.saveError);
+      setEditMessage(getEditSession().outdated ? UI_LANGUAGE.bookmark.saveOutdated : UI_LANGUAGE.bookmark.saveError);
     }
+  }
+  function leaveEditing() {
+    cancelEditing();
+    setEditMessage("");
+    // Part of the edits may be saved, so the page must not go back to the bookmarks from before the save.
+    if (session.failed) void loadBookmarks();
   }
   function discardEditing() {
     restoreToolbarFocus();
-    cancelEditing();
-    setEditMessage("");
+    leaveEditing();
   }
 
   return { session, hasDraft, editMessage, finishEditing, discardEditing };

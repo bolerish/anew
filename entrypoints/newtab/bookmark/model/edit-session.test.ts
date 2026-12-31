@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { browser, type Browser } from "wxt/browser";
 
 import type { BookmarkSettings } from "../../settings/bookmark/model/schema";
@@ -79,8 +79,6 @@ test("deferred edits, undo/redo, retry after partial save and external conflict"
     /offline/,
   );
   assert.equal(session.getEditSession().failed, true);
-  session.cancelEditing();
-  assert.equal(session.getEditSession().active, true, "Partial saves cannot be silently discarded");
   failUpdate = false;
   let saved: BookmarkSettings | undefined;
   await session.saveEditing(async (value) => {
@@ -367,4 +365,110 @@ test("invalid draft commands throw and leave the draft unchanged", async () => {
   expect(session.getEditSession().draft).toBe(before);
   expect(session.getEditSession().canUndo).toBe(false);
   session.cancelEditing();
+});
+
+describe("after a save stopped partway", () => {
+  const settings: BookmarkSettings = { folderViews: {}, layouts: {}, defaultView: "list", initialColumns: 1 };
+  const link = (id: string) => ({ id, parentId: "1", title: id, url: `https://${id}.com` });
+  const noSettings = async () => {};
+  type Outside = Record<"delete" | "rename" | "create", (id: string, title?: string) => void>;
+
+  /** Saves a new bookmark, then fails at the rename of `a`. `whileSaving` runs just before that rename. */
+  async function stopPartway(whileSaving: (outside: Outside) => void = () => {}) {
+    const bar: BookmarkTreeNode = { id: "1", title: "Bar", children: [link("a"), link("b")] };
+    const titles = () => bar.children!.map((node) => node.title);
+    const outside: Outside = {
+      delete: (id) => void (bar.children = bar.children!.filter((node) => node.id !== id)),
+      rename: (id, title = "") => void (bar.children!.find((node) => node.id === id)!.title = title),
+      create: (id) => void bar.children!.push(link(id)),
+    };
+    vi.spyOn(browser.bookmarks, "getTree").mockImplementation(async () => structuredClone([bar]));
+    const create = vi.spyOn(browser.bookmarks, "create").mockImplementation(async (input) => {
+      const node = { ...input, id: "real", title: input.title ?? "" };
+      bar.children!.push(node);
+      return node;
+    });
+    const update = vi.spyOn(browser.bookmarks, "update").mockImplementation(async (id, input) => {
+      const node = bar.children!.find((child) => child.id === id);
+      if (!node) throw new Error("Can't find bookmark for id.");
+      return Object.assign(node, input);
+    });
+    await session.beginEditing(settings);
+    const input = { parentId: "1", title: "new", url: "https://new.com" };
+    await session.performBookmarkCommand({ type: "create", id: "temp", input });
+    await session.performBookmarkCommand({ type: "update", id: "a", input: { title: "a renamed" } });
+    await session.performBookmarkCommand({ type: "update", id: "temp", input: { title: "new renamed" } });
+    update.mockImplementationOnce(async () => {
+      whileSaving(outside);
+      throw new Error("write failed");
+    });
+    await expect(session.saveEditing(noSettings)).rejects.toThrow("write failed");
+    return { create, outside, titles };
+  }
+
+  test("a temporary failure can be retried, and saves nothing twice", async () => {
+    const { create, titles } = await stopPartway();
+    expect(session.getEditSession()).toMatchObject({ active: true, failed: true, outdated: false });
+
+    await session.saveEditing(noSettings);
+    expect(titles()).toEqual(["a renamed", "b", "new renamed"]);
+    expect(create).toHaveBeenCalledOnce();
+    expect(session.getEditSession()).toMatchObject({ active: false, failed: false });
+  });
+
+  test("a temporary failure can be left, which keeps what was saved, and the next session starts clean", async () => {
+    const { create, titles } = await stopPartway();
+    session.cancelEditing();
+    expect(session.getEditSession()).toMatchObject({ active: false, failed: false, draft: null });
+    expect(titles()).toEqual(["a", "b", "new"]);
+
+    await session.beginEditing(settings);
+    await session.performBookmarkCommand({ type: "update", id: "real", input: { title: "again" } });
+    await session.saveEditing(noSettings);
+    expect(titles()).toEqual(["a", "b", "again"]);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  test.each([
+    ["delete", "a", undefined, ["b", "new"]],
+    ["rename", "b", "theirs", ["a", "theirs", "new"]],
+    ["create", "theirs", undefined, ["a", "b", "new", "theirs"]],
+  ] as const)("an outside %s refuses the retry, stays, and leaves a way out", async (change, id, title, expected) => {
+    const { create, outside, titles } = await stopPartway();
+    outside[change](id, title);
+
+    await expect(session.saveEditing(noSettings)).rejects.toThrow("outside");
+    expect(session.getEditSession()).toMatchObject({ active: true, busy: false, failed: true, outdated: true });
+    expect(titles()).toEqual(expected);
+
+    session.cancelEditing();
+    expect(session.getEditSession()).toMatchObject({ active: false, failed: false, outdated: false });
+    expect(titles()).toEqual(expected);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  test("a failure caused by an outside change is known at once, without a retry", async () => {
+    await stopPartway((outside) => outside.delete("a"));
+    expect(session.getEditSession()).toMatchObject({ failed: true, outdated: true });
+    session.cancelEditing();
+  });
+
+  test("an unreadable tree does not lock the session", async () => {
+    await stopPartway(() => vi.spyOn(browser.bookmarks, "getTree").mockRejectedValueOnce(new Error("unreadable")));
+    expect(session.getEditSession()).toMatchObject({ busy: false, failed: true, outdated: false });
+    session.cancelEditing();
+    expect(session.getEditSession().active).toBe(false);
+  });
+
+  test("bookmarks that were all saved stay when the settings were not and the user leaves", async () => {
+    const { titles } = await stopPartway();
+    const failSettings = async () => {
+      throw new Error("quota");
+    };
+    await expect(session.saveEditing(failSettings)).rejects.toThrow("quota");
+    expect(session.getEditSession()).toMatchObject({ active: true, failed: true, outdated: false });
+    session.cancelEditing();
+    expect(session.getEditSession().active).toBe(false);
+    expect(titles()).toEqual(["a renamed", "b", "new renamed"]);
+  });
 });

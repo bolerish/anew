@@ -15,7 +15,17 @@ let cursor = -1;
 let baseline = "";
 let completed = 0;
 const createdIds = new Map<string, string>();
-let state = { active: false, busy: false, failed: false, canUndo: false, canRedo: false, draft: null as Draft | null };
+let state = {
+  active: false,
+  busy: false,
+  /** A save stopped partway: some changes are in the browser. The user can save the rest or leave. */
+  failed: false,
+  /** Bookmarks also changed elsewhere since then, so the rest cannot be saved. The user can only leave. */
+  outdated: false,
+  canUndo: false,
+  canRedo: false,
+  draft: null as Draft | null,
+};
 export type EditSession = typeof state;
 export const getEditSession = () => state;
 export function subscribeEditSession(listener: () => void) {
@@ -48,7 +58,7 @@ export async function beginEditing(settings: BookmarkSettings) {
     cursor = 0;
     completed = 0;
     createdIds.clear();
-    state = { ...state, active: true, failed: false };
+    state = { ...state, active: true };
   } finally {
     state = { ...state, busy: false };
     publish();
@@ -71,11 +81,12 @@ export function redoEditing() {
     publish();
   }
 }
+/** Ends the session without saving. What a save that stopped partway already wrote stays in the browser. */
 export function cancelEditing() {
-  if (state.busy || state.failed) return;
+  if (state.busy) return;
   history = [];
   cursor = -1;
-  state = { ...state, active: false };
+  state = { ...state, active: false, failed: false, outdated: false };
   publish();
 }
 export function stageBookmarkSettings(settings: BookmarkSettings): boolean {
@@ -93,6 +104,15 @@ export async function performBookmarkCommand(command: BookmarkCommand) {
   if (state.busy || state.failed) throw new Error("Finish saving before editing again.");
   const current = history[cursor];
   push({ ...current, tree: applyCommand(current.tree, command), commands: [...current.commands, command] });
+}
+/** Whether the browser's bookmarks differ from what this session last read or wrote. */
+async function hasOutsideChange(): Promise<boolean> {
+  try {
+    return fingerprint(await browser.bookmarks.getTree()) !== baseline;
+  } catch {
+    // Unknown. The next save compares again before it writes.
+    return false;
+  }
 }
 export async function saveEditing(saveSettings: (settings: BookmarkSettings, base: BookmarkSettings) => Promise<void>) {
   if (!state.active || state.busy) return;
@@ -115,9 +135,10 @@ export async function saveEditing(saveSettings: (settings: BookmarkSettings, bas
     });
     history = [];
     cursor = -1;
-    state = { ...state, active: false, failed: false };
+    state = { ...state, active: false, failed: false, outdated: false };
   } catch (error) {
-    state = { ...state, failed: completed > 0 };
+    const failed = completed > 0;
+    state = { ...state, failed, outdated: failed && (await hasOutsideChange()) };
     throw error;
   } finally {
     state = { ...state, busy: false };

@@ -5,6 +5,8 @@ export const bookmarkMessages = {
     undo: "실행 취소",
     redo: "다시 실행",
     saveError: "변경사항을 모두 저장하지 못했습니다. 저장하지 못한 내용은 유지됩니다. 다시 저장해 주세요.",
+    saveOutdated:
+      "일부 변경사항만 저장했습니다. 다른 곳에서 북마크가 바뀌어 나머지는 저장할 수 없습니다. 취소를 누르면 저장한 내용은 그대로 두고 편집을 끝냅니다.",
     addBookmark: "북마크 추가",
     addFolder: "폴더 추가",
     cancel: "취소",
@@ -40,6 +42,8 @@ export const bookmarkMessages = {
     undo: "Undo",
     redo: "Redo",
     saveError: "Some changes could not be saved. Unsaved changes are kept. Try saving again.",
+    saveOutdated:
+      "Only some changes were saved. The rest cannot be saved because bookmarks were changed somewhere else. Select Cancel to stop editing and keep what was saved.",
     addBookmark: "Add bookmark",
     addFolder: "Add folder",
     cancel: "Cancel",
@@ -76,6 +80,8 @@ export const bookmarkMessages = {
     undo: "元に戻す",
     redo: "やり直す",
     saveError: "一部の変更を保存できませんでした。未保存の変更は保持されています。もう一度保存してください。",
+    saveOutdated:
+      "一部の変更だけを保存しました。別の場所でブックマークが変更されたため、残りは保存できません。「キャンセル」を押すと、保存済みの変更を残して編集を終了します。",
     addBookmark: "ブックマークを追加",
     addFolder: "フォルダを追加",
     cancel: "キャンセル",
@@ -112,6 +118,8 @@ export const bookmarkMessages = {
     redo: "Rehacer",
     saveError:
       "No se pudieron guardar todos los cambios. Los cambios pendientes se conservan. Intenta guardarlos de nuevo.",
+    saveOutdated:
+      "Solo se guardaron algunos cambios. El resto no se puede guardar porque los marcadores se modificaron en otro lugar. Pulsa Cancelar para salir de la edición y conservar lo guardado.",
     addBookmark: "Añadir marcador",
     addFolder: "Añadir carpeta",
     cancel: "Cancelar",
@@ -148,6 +156,8 @@ export const bookmarkMessages = {
     undo: "撤销",
     redo: "重做",
     saveError: "部分更改未能保存。未保存的内容已保留，请重新保存。",
+    saveOutdated:
+      "仅保存了部分更改。书签已在其他位置发生变化，其余更改无法保存。点按“取消”即可结束编辑，已保存的更改会保留。",
     addBookmark: "添加书签",
     addFolder: "添加文件夹",
     cancel: "取消",
