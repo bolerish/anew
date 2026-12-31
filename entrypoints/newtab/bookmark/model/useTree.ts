@@ -27,12 +27,29 @@ export function useTree() {
   }, []);
 
   useEffect(() => {
-    if (!initialTree || isInitialTreeOld) void loadBookmarks();
+    let isReading = false;
+    let changedWhileReading = false;
+    // An import, a sync or a bulk delete reports each bookmark separately. One read shows all changes made before it.
+    function load() {
+      if (isReading) {
+        changedWhileReading = true;
+        return;
+      }
+      isReading = true;
+      changedWhileReading = false;
+      void loadBookmarks()
+        .catch((error) => console.error("[bookmark] Could not read the bookmarks", error))
+        .finally(() => {
+          isReading = false;
+          if (changedWhileReading) whenVisible(load);
+        });
+    }
 
-    const load = () => void loadBookmarks();
+    if (!initialTree || isInitialTreeOld) load();
     const stopListening = listenForBookmarkChanges(() => whenVisible(load));
 
     return () => {
+      changedWhileReading = false;
       cancelWhenVisible(load);
       stopListening();
     };

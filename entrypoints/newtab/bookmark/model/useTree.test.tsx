@@ -109,3 +109,74 @@ test("a page that starts while nothing changes reads the bookmarks once", async 
   await act(async () => {});
   expect(browser.bookmarks.getTree).toHaveBeenCalledOnce();
 });
+
+/** A page that shows its first bookmarks, whose next reads end only when the test ends them. */
+async function renderWithHeldReads() {
+  const { events, tree } = stubBookmarks(undefined);
+  await loadInitialBookmarkTree();
+  const { result, unmount } = renderHook(() => useTree());
+  const reads: { end: () => Promise<void>; fail: () => Promise<void> }[] = [];
+  vi.mocked(browser.bookmarks.getTree).mockImplementation(() => {
+    const read = Promise.withResolvers<BookmarkTreeNode[]>();
+    const answer = structuredClone(tree);
+    reads.push({
+      end: () => act(async () => read.resolve(answer)),
+      fail: () => act(async () => read.reject(new Error("No answer"))),
+    });
+    return read.promise;
+  });
+  function add(title: string) {
+    tree[0].children![0].children!.push({ id: title, title, url: "https://hello.example.com/" });
+    act(() => events.onCreated.fire());
+  }
+  return { add, reads, result, unmount };
+}
+
+test("many changes at once cost two reads, and the last change is shown", async () => {
+  const { add, reads, result } = await renderWithHeldReads();
+  for (let index = 1; index <= 50; index++) add(`New ${index}`);
+  expect(reads).toHaveLength(1);
+
+  await reads[0].end();
+  expect(titles(result.current.bookmarkTree)).toContain("New 1");
+  expect(reads).toHaveLength(2);
+
+  await reads[1].end();
+  expect(titles(result.current.bookmarkTree)).toContain("New 50");
+  expect(reads).toHaveLength(2);
+});
+
+test("a read that fails does not stop the next one", async () => {
+  const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { add, reads, result } = await renderWithHeldReads();
+  add("First");
+  add("Second");
+  expect(reads).toHaveLength(1);
+
+  await reads[0].fail();
+  expect(logError).toHaveBeenCalledOnce();
+  await reads[1].end();
+  expect(titles(result.current.bookmarkTree)).toContain("Second");
+});
+
+test("a page that is gone does not read again for changes made during its last read", async () => {
+  const { add, reads, unmount } = await renderWithHeldReads();
+  add("First");
+  add("Second");
+  unmount();
+  await reads[0].end();
+  expect(reads).toHaveLength(1);
+});
+
+test("a tab hidden during a read shows the later changes when it is shown again", async () => {
+  const { add, reads, result } = await renderWithHeldReads();
+  add("First");
+  add("Second");
+  setTabHidden(true);
+  await reads[0].end();
+  expect(reads).toHaveLength(1);
+
+  setTabHidden(false);
+  await reads[1].end();
+  expect(titles(result.current.bookmarkTree)).toContain("Second");
+});
