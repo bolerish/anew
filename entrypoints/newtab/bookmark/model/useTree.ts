@@ -8,7 +8,13 @@ import type { BookmarkTreeNode } from "./types";
 let initialTree: BookmarkTreeNode[] | undefined;
 /** Bookmarks changed after `initialTree` was read, so a component that mounts now has to read them again. */
 let isInitialTreeOld = false;
+function markInitialTreeOld() {
+  isInitialTreeOld = true;
+}
 export async function loadInitialBookmarkTree() {
+  isInitialTreeOld = false;
+  // Before the read: the page may wait for another tab's save before it renders, and that save changes bookmarks.
+  listenForBookmarkChanges(markInitialTreeOld);
   initialTree = await browser.bookmarks.getTree();
 }
 export function useTree() {
@@ -24,30 +30,35 @@ export function useTree() {
     if (!initialTree || isInitialTreeOld) void loadBookmarks();
 
     const load = () => void loadBookmarks();
-    const handleBookmarksChanged = () => {
-      isInitialTreeOld = true;
-      whenVisible(load);
-    };
-
-    browser.bookmarks.onCreated.addListener(handleBookmarksChanged);
-    browser.bookmarks.onRemoved.addListener(handleBookmarksChanged);
-    browser.bookmarks.onChanged.addListener(handleBookmarksChanged);
-    browser.bookmarks.onMoved.addListener(handleBookmarksChanged);
-    // Chrome only. Firefox reports a reorder through `onMoved`.
-    browser.bookmarks.onChildrenReordered?.addListener(handleBookmarksChanged);
+    const stopListening = listenForBookmarkChanges(() => whenVisible(load));
 
     return () => {
       cancelWhenVisible(load);
-      browser.bookmarks.onCreated.removeListener(handleBookmarksChanged);
-      browser.bookmarks.onRemoved.removeListener(handleBookmarksChanged);
-      browser.bookmarks.onChanged.removeListener(handleBookmarksChanged);
-      browser.bookmarks.onMoved.removeListener(handleBookmarksChanged);
-      browser.bookmarks.onChildrenReordered?.removeListener(handleBookmarksChanged);
+      stopListening();
     };
   }, [loadBookmarks]);
 
   return {
     bookmarkTree: session.draft?.tree ?? bookmarkTree,
     loadBookmarks,
+  };
+}
+
+/** Call `listener` after every bookmark change, in this tab or elsewhere. Returns a function that stops it. */
+function listenForBookmarkChanges(listener: () => void) {
+  const { onCreated, onRemoved, onChanged, onMoved, onChildrenReordered } = browser.bookmarks;
+  onCreated.addListener(listener);
+  onRemoved.addListener(listener);
+  onChanged.addListener(listener);
+  onMoved.addListener(listener);
+  // Chrome only. Firefox reports a reorder through `onMoved`.
+  onChildrenReordered?.addListener(listener);
+
+  return () => {
+    onCreated.removeListener(listener);
+    onRemoved.removeListener(listener);
+    onChanged.removeListener(listener);
+    onMoved.removeListener(listener);
+    onChildrenReordered?.removeListener(listener);
   };
 }

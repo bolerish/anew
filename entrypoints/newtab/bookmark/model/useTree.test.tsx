@@ -90,3 +90,22 @@ test("a component that mounts after a change shows the changed bookmarks", async
   const { result } = renderHook(() => useTree());
   await waitFor(() => expect(titles(result.current.bookmarkTree)).toContain("Hello"));
 });
+
+test("a page that starts while bookmarks change shows the changed bookmarks", async () => {
+  // As a tab does that is opened while another tab saves many edits: it reads the bookmarks, then waits for the save.
+  const { events, tree } = stubBookmarks(undefined);
+  await loadInitialBookmarkTree();
+  tree[0].children![0].children!.push({ id: "2", title: "Hello", url: "https://hello.example.com/" });
+  events.onCreated.fire();
+
+  const { result } = renderHook(() => useTree());
+  await waitFor(() => expect(titles(result.current.bookmarkTree)).toContain("Hello"));
+});
+
+test("a page that starts while nothing changes reads the bookmarks once", async () => {
+  stubBookmarks(undefined);
+  await loadInitialBookmarkTree();
+  renderHook(() => useTree());
+  await act(async () => {});
+  expect(browser.bookmarks.getTree).toHaveBeenCalledOnce();
+});
