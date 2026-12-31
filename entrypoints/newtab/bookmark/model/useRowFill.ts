@@ -2,30 +2,26 @@ import { startTransition, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { isKeyboardShortcutTarget } from "~shared/lib/keyboard";
 
-/** Once every row has been built, a page that mounts again, as after RSS, builds them all at once. */
-let hasFilled = false;
 /** Builds the rows that the page on screen has not built yet. */
 let fillRows = () => {};
 
 /**
- * Lets the page show the bookmarks at its top first, and build the rest right after in a transition, which gives way
- * to typing and clicks.
+ * Lets a list show the bookmarks at its top first, and build the rest right after in a transition, which gives way
+ * to typing and clicks. Every list that mounts starts this way: a new tab, another source, and the return from RSS.
  *
  * Code that has to reach a row uses `findRow`. The browser's own ways to get there, such as find in page, the End
  * key, or a drag, are covered here.
  *
+ * @param startsFilled Builds every row at once. For a list that has to scroll to a row as it mounts.
  * @returns False while the page shows only the bookmarks at its top.
  * @example
- * const isFilled = useRowFill();
+ * const isFilled = useRowFill(false);
  */
-export function useRowFill(): boolean {
-  const [isFilled, setIsFilled] = useState(hasFilled);
+export function useRowFill(startsFilled: boolean): boolean {
+  const [isFilled, setIsFilled] = useState(startsFilled);
 
   useEffect(() => {
-    if (isFilled) {
-      hasFilled = true;
-      return;
-    }
+    if (isFilled) return;
     const fill = () => flushSync(() => setIsFilled(true));
     function handleKeyDown(e: KeyboardEvent) {
       if (reachesAnyRow(e)) fill();
